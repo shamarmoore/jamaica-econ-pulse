@@ -79,6 +79,11 @@ class Data:
                         bid.setdefault(s, {})[pd.Timestamp(d)] = q[0]; ask.setdefault(s, {})[pd.Timestamp(d)] = q[1]
         self.BID = pd.DataFrame(bid).reindex(index=idx, columns=syms)
         self.ASK = pd.DataFrame(ask).reindex(index=idx, columns=syms)
+        import tslib
+        for s, day, k in tslib.splits():   # quotes before a split on the same footing as the split-adjusted closes
+            if s in self.BID.columns:
+                for F in (self.BID, self.ASK):
+                    F.loc[F.index < day, s] /= k
         mid = (self.BID + self.ASK) / 2
         self.SPR = (self.ASK - self.BID) / mid
         self.MID = mid.ffill(limit=5)
