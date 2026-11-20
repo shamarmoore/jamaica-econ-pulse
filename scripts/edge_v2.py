@@ -357,6 +357,16 @@ def v1_ranks(df, Z, chosen):
     return {t: list(df.loc[g.index].assign(e=e[g.index]).sort_values('e', ascending=False).sym) for t, g in df.groupby('t')}
 
 
+def _quote(D, side, d, s):
+    """Closing ask (buy) or bid (sell) on day d; when the quote is missing, the close moved by the stock's usual spread."""
+    q = (D.ASK if side == 'buy' else D.BID).iloc[d][s]
+    if q > 0:
+        return q
+    sp = D.SPR20.iloc[d][s]
+    sp = sp if pd.notna(sp) else UNKNOWN_SPREAD
+    return D.fs.P.iloc[d][s] * (1 + sp if side == 'buy' else 1 - sp)
+
+
 def simulate(D, df, ranks, top=TOP, keep=None, lag=0, fee=FEE, honest=True):
     """Hold the top-N for 63 days in three interleaved sequences. When keep > top, existing holdings stay in the
     portfolio as long as they remain inside the top `keep` ranks (reduces bid/ask spread churn). New names are bought
@@ -371,7 +381,8 @@ def simulate(D, df, ranks, top=TOP, keep=None, lag=0, fee=FEE, honest=True):
         picks, prev_hold = [], []
         for t in seq:
             e = t + 1 + lag
-            ok = [s for s in ranks[t] if s in elig[t] and (not honest or D.ASK.iloc[e][s] > 0)] if e + HOLD < N else []
+            # buyable = it had a seller's quote at the decision day's close (tomorrow's order book isn't known yet)
+            ok = [s for s in ranks[t] if s in elig[t] and (not honest or D.ASK.iloc[t][s] > 0)] if e + HOLD < N else []
             if len(ok) < top:
                 picks.append(None); prev_hold = []
                 continue
@@ -395,13 +406,9 @@ def simulate(D, df, ranks, top=TOP, keep=None, lag=0, fee=FEE, honest=True):
                 gross = TRI.iloc[x][s] / TRI.iloc[e][s]
                 new, leaving = s not in prev, s not in nxt
                 if honest and new:
-                    gross *= P.iloc[e][s] / D.ASK.iloc[e][s]
+                    gross *= P.iloc[e][s] / _quote(D, 'buy', e, s)
                 if honest and leaving:
-                    bid = D.BID.iloc[x][s]
-                    if not bid > 0:
-                        sp = D.SPR20.iloc[x][s]
-                        bid = P.iloc[x][s] * (1 - (sp if pd.notna(sp) else UNKNOWN_SPREAD))
-                    gross *= bid / P.iloc[x][s]
+                    gross *= _quote(D, 'sell', x, s) / P.iloc[x][s]
                 r.append(min(gross - 1, 1.0) - fee * new - fee * leaving)
             g = df[(df.t == t) & df.sym.isin(elig[t])]
             mk = float((TRI.iloc[x][g.sym] / TRI.iloc[e][g.sym] - 1).clip(upper=1.0).mean())
@@ -441,7 +448,7 @@ def asymmetric_rank(sub):
 def asymmetric_study(D, df, sc_map, idx, y26, top=5, keep=8):
     """Honest walk-forward back-test of the Asymmetric Top 5 (hold until #8) over both 3-month (63d) and 6-month (126d)
     horizons, buying at closing ask and selling at closing bid with 0.5% fees each side and dividends included."""
-    fs = D.fs; P, TRI, BID, ASK, SPR20, V, N = fs.P, fs.TRI, D.BID, D.ASK, D.SPR20, fs.V, fs.N
+    fs = D.fs; P, TRI, BID, ASK, V, N = fs.P, fs.TRI, D.BID, D.ASK, fs.V, fs.N
     all_t = sorted(sc_map.keys())
     out = {'top': top, 'keep': keep,
            'rule': 'Inside Edge v2 top 20 (liquid, calm hype < 45, at most 1 loss quarter): rank by 50% Edge v2 net alpha + 30% fair-value margin of safety + 20% profit YoY; buy top 5, hold until rank drops below #8'}
@@ -458,7 +465,7 @@ def asymmetric_study(D, df, sc_map, idx, y26, top=5, keep=8):
                 sc_t = sc_map[t].set_index('sym')
                 f = fs.features(t)
                 traded = (V.iloc[t - 59:t + 1] > 0).mean()
-                elig = [s for s in sc_t.index if s in f.index and traded[s] >= MIN_TRADED and ASK.iloc[e][s] > 0 and P.iloc[e][s] > 0]
+                elig = [s for s in sc_t.index if s in f.index and traded[s] >= MIN_TRADED and ASK.iloc[t][s] > 0 and P.iloc[e][s] > 0]
                 if len(elig) < 15:
                     picks.append(None); prev_hold = []; continue
                 sub = f.loc[elig].copy()
@@ -487,17 +494,13 @@ def asymmetric_study(D, df, sc_map, idx, y26, top=5, keep=8):
                 for s in pk:
                     gross = TRI.iloc[x][s] / TRI.iloc[e][s]
                     new, leaving = s not in prev, s not in nxt
+                    ask_e = _quote(D, 'buy', e, s)
                     if new:
-                        gross *= P.iloc[e][s] / ASK.iloc[e][s]
+                        gross *= P.iloc[e][s] / ask_e
                     if leaving:
-                        bid = BID.iloc[x][s]
-                        if not (bid > 0):
-                            sp = SPR20.iloc[x][s]
-                            bid = P.iloc[x][s] * (1 - (sp if pd.notna(sp) else UNKNOWN_SPREAD))
-                        gross *= bid / P.iloc[x][s]
+                        gross *= _quote(D, 'sell', x, s) / P.iloc[x][s]
                     nr = min(gross - 1, 1.5) - FEE * new - FEE * leaving
                     rs.append(nr)
-                    ask_e = ASK.iloc[e][s]
                     hit20.append(bool((BID[s].iloc[e + 1:x + 1] >= ask_e * 1.20 / ((1 - FEE) ** 2)).any()))
                     end20.append(nr >= 0.20)
                     loss15.append(nr <= -0.15)
