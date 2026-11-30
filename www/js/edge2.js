@@ -7,6 +7,7 @@ const ABLATION_LABEL = {
   no_spread: 'Ranked by score, ignoring trading costs',
   last_trade_pullback: 'Pullbacks measured on the last trade, not the quote midpoint',
   equal_theme_weights: 'Every theme weighted the same',
+  old_theme_buckets: 'Old equal-floor theme buckets (before IC shrinkage)',
   flat_v1_signals: 'No themes: v1’s signals refit every quarter',
 };
 const pctCell = (v) => (v == null ? '—' : `<b class="${v >= 0 ? 'good' : 'bad'}">${signed(v, 1)}</b>`);
@@ -19,11 +20,13 @@ function compareRows(C) {
     ['Edge v1, as the app tested it (last price, 1% costs)', C.v1Close],
     ['Edge v1, realistic fills', C.v1],
     ['<b>Edge v2</b>, realistic fills', C.v2],
+    ['<b>Edge v2 (hold until #15)</b>, realistic fills', C.v2Keep],
     ['Edge v2 top 5, realistic fills', C.v2Top5],
     ['Edge v1, buying a day later', C.v1SkipDay],
     ['Edge v2, buying a day later', C.v2SkipDay],
     ['Edge v1, only buys made in 2026', C.v1Since2026],
-    ['Edge v2, only buys made in 2026 (no forecast history yet)', C.v2Since2026],
+    ['Edge v2, only buys made in 2026', C.v2Since2026],
+    ['Edge v2 (hold until #15), only buys made in 2026', C.v2KeepSince2026],
   ].filter(([, r]) => r);
   return `<div class="tblwrap"><table class="yt"><thead><tr><th>Back-test</th><th>Per year</th><th>Market</th><th>Beat it</th></tr></thead><tbody>
     ${rows.map(([l, r]) => `<tr><td>${l}</td><td>${pctCell(r.annNet)}</td><td>${signed(r.annMarket, 1)}</td><td>${r.beatPct}%</td></tr>`).join('')}
@@ -33,14 +36,14 @@ function compareRows(C) {
 export function edge2Card(F, held = new Set()) {
   const I = F?.edge2Info; if (!I) return '';
   const top = edge2Ranked(F).slice(0, 10);
-  const C = I.compare || {}; const w = C.v2Walk; const R = I.registry || {}; const T = I.track;
+  const C = I.compare || {}; const w = C.v2KeepWalk || C.v2Walk; const R = I.registry || {}; const T = I.track;
   const themes = Object.entries(I.themes || {}).filter(([, t]) => t.weight > 0).sort((a, b) => b[1].weight - a[1].weight);
   const ab = Object.entries(I.ablations || {}).filter(([, r]) => r);
-  const v2 = C.v2; const v1 = C.v1;
-  const ahead = v2 && v1 ? v2.annNet - v1.annNet : null;
+  const v2 = C.v2; const v2Best = C.v2Keep || C.v2; const v1 = C.v1;
+  const ahead = v2Best && v1 ? v2Best.annNet - v1.annNet : null;
   const chip = ahead == null ? ['ok', 'Not tested yet'] : ahead >= 1 ? ['good', 'Ahead of v1'] : ahead <= -1 ? ['bad', 'Behind v1'] : ['ok', 'About level with v1'];
-  return `<h2 class="sec">Edge v2 <small>picks after trading costs · runs next to the original Edge</small></h2>
-    <p class="fine">Edge v2 groups the signals into themes and refits their weights every quarter from what already happened. It measures pullbacks on the bid/ask midpoint instead of the last trade, adds Timestral’s forecast and company announcements, and ranks by the expected 3-month gain over the market <b>minus</b> the cost of buying at the ask and selling at the bid. Model as of ${fd(I.fitTo)}.</p>
+  return `<h2 class="sec">Edge v2 <small>IC-shrunk picks after trading costs · runs next to Edge v1</small></h2>
+    <p class="fine">Edge v2 shrinks each signal smoothly by its past reliability (no hard cliff or equal floor for rare flags), penalises speculative spikes, measures pullbacks on the bid/ask midpoint, adds Timestral’s forecast and company announcements, and ranks by z-calibrated 3-month alpha <b>minus</b> trading costs. Model as of ${fd(I.fitTo)}.</p>
     ${top.length ? `<div class="tblwrap"><table class="yt pick"><thead><tr><th>#</th><th>Stock</th><th>Expected</th><th>Cost</th><th>Net</th><th>v1 #</th></tr></thead><tbody>
       ${top.map(([s, v]) => `<tr data-sym="${esc(s)}"><td>${v.edge2.rank}</td><td><b>${esc(s)}</b>${held.has(s) ? ' <span class="tag good">held</span>' : ''}</td><td>${signed(v.edge2.exp, 1)}</td><td>${fmt(v.edge2.cost, 1)}%</td><td>${pctCell(v.edge2.net)}</td><td>${v.edge?.rank ?? '—'}</td></tr>`).join('')}
     </tbody></table></div>

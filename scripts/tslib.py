@@ -5,6 +5,8 @@ import pandas as pd
 
 MODEL_ID = 'mistralai/Timestral-209M'
 LEVELS = np.array([0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.99])
+COMPACT_LEVELS = np.array([0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99])
+COMPACT_IDX = [int(np.argmin(np.abs(LEVELS - lv))) for lv in COMPACT_LEVELS]
 
 
 def load_history(path='data/jse_history.json'):
@@ -28,34 +30,61 @@ _model = None
 def model():
     global _model
     if _model is None:
+        import torch
         from timestral import TimestralForecaster
         _model = TimestralForecaster.from_pretrained(MODEL_ID, device='cpu')
+        if os.environ.get('TIMESTRAL_INT8') == '1':
+            try:
+                _model.model = torch.ao.quantization.quantize_dynamic(_model.model, {torch.nn.Linear}, dtype=torch.qint8)
+            except Exception:
+                pass
     return _model
 
 
-def forecast(ctx_list, h, max_ctx=1024, cov_list=None):
+def forecast(ctx_list, h, max_ctx=512, cov_list=None, batch_size=32):
     """ctx_list: list of 1-D price arrays (may differ in length). cov_list (optional): list of (C, len) arrays of past
-    covariates aligned to each context (NaN = unknown). Returns quantiles (n, h, 21) in price units."""
-    L = min(max(len(c) for c in ctx_list), max_ctx)
-    arr = np.full((len(ctx_list), 1, L), np.nan, dtype=np.float32)
-    for i, c in enumerate(ctx_list):
-        c = np.asarray(c, dtype=np.float32)[-L:]
-        arr[i, 0, L - len(c):] = c
-    mask = ~np.isnan(arr)
-    cov = None
-    if cov_list is not None:
-        C = cov_list[0].shape[0]
-        cov = np.zeros((len(ctx_list), C, L), dtype=np.float32)
-        for i, cv in enumerate(cov_list):
-            cv = np.asarray(cv, dtype=np.float32)[:, -L:]
-            cv = np.where(np.isnan(cv), 0.0, cv)  # unknown → neutral 0 (features are centred)
-            cov[i, :, L - cv.shape[1]:] = cv
-    out = []
-    for i in range(0, len(arr), 64):
-        kw = {'past_covariates': cov[i:i + 64]} if cov is not None else {}
-        f = model().forecast(np.nan_to_num(arr[i:i + 64]), prediction_length=h, observation_mask=mask[i:i + 64], **kw)
-        out.append(f.quantiles[:, 0].detach().cpu().numpy())
-    return np.concatenate(out)  # (n, h, 21)
+    covariates aligned to each context (NaN = unknown). Returns quantiles (n, h, 21) in price units.
+    Speedups: max_ctx=512 (~2 yrs), length-bucketed batching, torch.inference_mode() + CPU bfloat16 autocast."""
+    import torch
+    n = len(ctx_list)
+    if n == 0:
+        return np.empty((0, h, len(LEVELS)), dtype=np.float32)
+    lens = [min(len(c), max_ctx) for c in ctx_list]
+    order = np.argsort(lens)  # bucket similar lengths together so short histories aren't padded to max_ctx
+    out = [None] * n
+    use_bf16 = os.environ.get('TIMESTRAL_FP32') != '1'
+    m = model()
+    with torch.inference_mode():
+        for start in range(0, n, batch_size):
+            b_idx = order[start:start + batch_size]
+            L = max(lens[k] for k in b_idx)
+            arr = np.full((len(b_idx), 1, L), np.nan, dtype=np.float32)
+            for bi, k in enumerate(b_idx):
+                c = np.asarray(ctx_list[k], dtype=np.float32)[-L:]
+                arr[bi, 0, L - len(c):] = c
+            mask = ~np.isnan(arr)
+            kw = {}
+            if cov_list is not None:
+                C = cov_list[0].shape[0]
+                cov = np.zeros((len(b_idx), C, L), dtype=np.float32)
+                for bi, k in enumerate(b_idx):
+                    cv = np.asarray(cov_list[k], dtype=np.float32)[:, -L:]
+                    cv = np.where(np.isnan(cv), 0.0, cv)
+                    cov[bi, :, L - cv.shape[1]:] = cv
+                kw['past_covariates'] = cov
+            if use_bf16:
+                try:
+                    with torch.autocast('cpu', dtype=torch.bfloat16):
+                        f = m.forecast(np.nan_to_num(arr), prediction_length=h, observation_mask=mask, **kw)
+                except Exception:
+                    use_bf16 = False
+                    f = m.forecast(np.nan_to_num(arr), prediction_length=h, observation_mask=mask, **kw)
+            else:
+                f = m.forecast(np.nan_to_num(arr), prediction_length=h, observation_mask=mask, **kw)
+            q_batch = f.quantiles[:, 0].float().detach().cpu().numpy()
+            for bi, k in enumerate(b_idx):
+                out[k] = q_batch[bi]
+    return np.stack(out, axis=0)  # (n, h, 21)
 
 
 def exceed_prob(q_step, target):

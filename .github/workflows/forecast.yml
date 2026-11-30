@@ -5,56 +5,75 @@ on:
     inputs:
       start: { description: 'History start date', default: '2021-01-04' }
       maxdays: { description: 'Max trading days to fetch this run', default: '120' }
-      backtest: { description: 'Re-run the back-test (yes/no)', default: 'no' }
+      backtest: { description: 'Re-run full back-tests (yes/no)', default: 'no' }
       detailpages: { description: 'Max quote pages to re-read for bid/ask + indices', default: '120' }
   schedule:
     - cron: '23 23 * * 1-5'   # 6:23 pm Jamaica, weekdays, after JSE quotes post
 
-concurrency: { group: forecast, cancel-in-progress: false }
+concurrency: { group: 'forecast-${{ github.ref_name }}', cancel-in-progress: false }
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 120
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Update JSE daily history
-        run: node scripts/jse_history.mjs "${{ inputs.start || '2021-01-04' }}" "${{ inputs.maxdays || '120' }}"
-      - name: Index values, bid/ask and day range (backfills gently)
-        run: node scripts/jse_detail.mjs "${{ inputs.detailpages || '120' }}" || echo "detail skipped"
-      - name: Company announcements (insider trades, results, dividends)
-        run: node scripts/jse_announcements.mjs 160 || echo "announcements skipped"
-      - name: Read new financial reports (AI balance-sheet reader)
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - name: Cache HuggingFace Timestral weights
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-timestral-209m-v1
+          restore-keys: hf-timestral-
+      - name: Scrape JSE + Macro (macro & fundamentals in parallel with JSE quotes)
+        run: |
+          node scripts/macro_history.mjs > /tmp/macro.log 2>&1 &
+          PID_MACRO=$!
+          node scripts/jse_history.mjs "${{ inputs.start || '2021-01-04' }}" "${{ inputs.maxdays || '120' }}"
+          node scripts/jse_detail.mjs "${{ inputs.detailpages || '120' }}" || echo "detail skipped"
+          node scripts/jse_announcements.mjs 160 || echo "announcements skipped"
+          node scripts/jse_fundamentals.mjs 6 || echo "financials update skipped"
+          wait $PID_MACRO || echo "macro skipped"
+          cat /tmp/macro.log || true
+      - name: Read new financial reports (main Mondays only; use reports.yml for backfills)
+        if: github.ref_name == 'main' && (github.event_name == 'workflow_dispatch' || true)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
-          python scripts/read_reports.py 120 2 || echo "report reader skipped"
-      - name: Macro history (USD/JMD, T-bills, Junior Market list)
-        run: node scripts/macro_history.mjs || echo "macro skipped"
-      - name: Update company financials (weekly per stock)
-        run: node scripts/jse_fundamentals.mjs 6 || echo "financials update skipped"
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
-      - name: Install Timestral (CPU)
+          if [ "${{ inputs.backtest }}" = "yes" ] || [ "$(date -u +%u)" = 1 ]; then
+            sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
+            python scripts/read_reports.py 60 2 || echo "report reader skipped"
+          else
+            echo "skipping AI report reader on Tue–Fri (runs Mondays + reports.yml)"
+          fi
+      - name: Install Timestral (CPU, cached)
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q numpy pandas scipy huggingface_hub "git+https://github.com/mistralai/timestral"
-      - name: Back-test (first Monday of each month, or on request)
+      - name: Incremental Timestral back-test (first Monday of month, or on request)
         run: |
-          if [ "${{ inputs.backtest }}" = "yes" ] || { [ "$(date -u +%d)" -le 07 ] && [ "$(date -u +%u)" = 1 ]; }; then python scripts/backtest_ts.py 21 120 && python scripts/factor_study.py > /dev/null && python scripts/chance_model.py; else echo "not this run"; fi
-      - name: Signal study + Edge score inputs (fast)
-        run: python scripts/factor_study.py > /dev/null && echo "study ok"
-      - name: Idea tests (macro, sectors, spreads, events)
+          if [ "${{ inputs.backtest }}" = "yes" ] || { [ "$(date -u +%d)" -le 07 ] && [ "$(date -u +%u)" = 1 ]; }; then
+            python scripts/backtest_ts.py 21 120 --no-ablation
+          else
+            echo "not this run"
+          fi
+      - name: Refresh insiders feed
+        run: python scripts/insiders.py || echo "announcement feed skipped"
+      - name: Full factor, idea, Edge v2 & Chance studies (Mondays or on request)
         run: |
-          python scripts/insiders.py || echo "announcement feed skipped"
-          python scripts/idea_tests.py > /dev/null && echo "ideas ok" || echo "idea tests skipped"
-      - name: Edge v2 study (walk-forward, realistic fills) + test registry
-        run: python scripts/edge_v2.py > /dev/null && echo "edge v2 ok" || echo "edge v2 study skipped"
-      - name: Forecast every stock
+          if [ "${{ inputs.backtest }}" = "yes" ] || [ "$(date -u +%u)" = 1 ] || [ ! -f data/edge_v2.json ] || [ ! -f data/chance_model.json ]; then
+            python scripts/factor_study.py > /dev/null && echo "study ok"
+            python scripts/idea_tests.py > /dev/null && echo "ideas ok" || echo "idea tests skipped"
+            python scripts/edge_v2.py > /dev/null && echo "edge v2 ok" || echo "edge v2 study skipped"
+            python scripts/chance_model.py && echo "chance ok" || echo "chance model skipped"
+          else
+            echo "reusing saved weekly models on Tue–Fri (fast nightly scoring)"
+          fi
+      - name: Forecast every stock (incremental Timestral + Edge + Chance + Alerts)
         run: if [ -f scripts/forecast.py ]; then python scripts/forecast.py; fi
       - name: Save
         run: |

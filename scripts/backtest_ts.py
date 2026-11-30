@@ -1,31 +1,47 @@
 """Walk-forward test of Timestral on JSE daily closes, with and without company financial-health inputs.
 Realistic scoring: you see the forecast after the close and buy at the NEXT day's close (so stale last-trade prices
-can't flatter the result). Checks: ranking power (IC, top-third vs market), range calibration, target-odds calibration,
-whether financial health or speculation scores help. Writes data/forecast_backtest.json for the app.
-Usage: python scripts/backtest_ts.py [step=10] [min_ctx=120]"""
-import json, sys, time
+can't flatter the result). Incremental: reuses cached origins from data/forecast_backtest_rows.csv unless --fresh is
+passed, cutting monthly updates from hours to <1 minute. Writes data/forecast_backtest.json and updates data/ts_hist.json.
+Usage: python scripts/backtest_ts.py [step=21] [min_ctx=120] [--fresh] [--no-ablation]"""
+import json, os, sys, time
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 sys.path.insert(0, 'scripts')
 from tslib import load_history, load_fundamentals, fundamental_series, forecast, hit_odds, hype, health, FEATS, is_pref
 
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+FRESH = '--fresh' in sys.argv
+NO_ABLATION = '--no-ablation' in sys.argv
 close, vol = load_history()
 FUND = load_fundamentals()
 idx = close.index
 N = len(idx)
 H = 63
-STEP = int(sys.argv[1]) if len(sys.argv) > 1 else 10
-MIN_CTX = int(sys.argv[2]) if len(sys.argv) > 2 else 120
+STEP = int(args[0]) if len(args) > 0 else 21
+MIN_CTX = int(args[1]) if len(args) > 1 else 120
 ff = close.ffill()
 first_valid = close.apply(lambda s: s.first_valid_index())
 feats = {s: fundamental_series(FUND.get(s), ff[s], idx) for s in close.columns}
 print(f'{N} trading days {idx[0].date()} → {idx[-1].date()}, {close.shape[1]} symbols, fundamentals for {sum(1 for s in close.columns if s in FUND)}')
 
+CSV_PATH = 'data/forecast_backtest_rows.csv'
+cached_df = pd.DataFrame()
+cached_dates = set()
+if not FRESH and os.path.exists(CSV_PATH):
+    try:
+        cached_df = pd.read_csv(CSV_PATH)
+        cached_dates = set(cached_df['date'].astype(str).unique())
+        print(f'reusing {len(cached_dates)} cached origins ({len(cached_df)} rows) from {CSV_PATH}')
+    except Exception:
+        cached_df = pd.DataFrame(); cached_dates = set()
+
 rows = []
 t0 = time.time()
 for o in range(max(MIN_CTX, 130), N - H - 1, STEP):
     d0 = idx[o]
+    if str(d0.date()) in cached_dates:
+        continue
     syms = [s for s in close.columns if not is_pref(s) and first_valid[s] is not None and idx.get_loc(first_valid[s]) <= o - MIN_CTX
             and ff[s].iloc[o] > 0 and vol[s].iloc[o - 60:o + 1].gt(0).mean() > 0.2]
     if len(syms) < 12:
@@ -37,8 +53,8 @@ for o in range(max(MIN_CTX, 130), N - H - 1, STEP):
         cv = feats[s].iloc[a:o + 1][FEATS].values.T.copy()
         cv[3] = cv[3] / 4.0  # loss quarters → 0..1
         covs.append(cv)
-    Q0 = forecast(ctx, H)
     Q1 = forecast(ctx, H, cov_list=covs)
+    Q0 = Q1 if NO_ABLATION else forecast(ctx, H)
     for i, s in enumerate(syms):
         c0 = ff[s].iloc[o]; c1 = ff[s].iloc[o + 1]
         path = ff[s].iloc[o + 1:o + H + 2].values  # day o+1 … o+H+1
@@ -68,8 +84,20 @@ for o in range(max(MIN_CTX, 130), N - H - 1, STEP):
         rows.append(rec)
     print(f'origin {d0.date()}: {len(syms)} stocks, {time.time() - t0:.0f}s', flush=True)
 
-df = pd.DataFrame(rows)
-df.to_csv('data/forecast_backtest_rows.csv', index=False)
+df_new = pd.DataFrame(rows)
+df = pd.concat([cached_df, df_new], ignore_index=True) if len(cached_df) and len(df_new) else (df_new if len(df_new) else cached_df)
+df = df.sort_values(['date', 'sym']).drop_duplicates(subset=['date', 'sym'], keep='last').reset_index(drop=True)
+df.to_csv(CSV_PATH, index=False)
+# Keep compact ts_hist.json synced for Edge v2 and Chance models
+ts_cache = {}
+if os.path.exists('data/ts_hist.json'):
+    try:
+        ts_cache = json.load(open('data/ts_hist.json', encoding='utf-8'))
+    except Exception:
+        ts_cache = {}
+for d, g in df.groupby('date'):
+    ts_cache[str(d)] = {s: round(float(v), 4) for s, v in zip(g.sym, g.p1_63) if pd.notna(v)}
+json.dump(ts_cache, open('data/ts_hist.json', 'w'), separators=(',', ':'))
 
 
 def rank_stats(d, score, h):
