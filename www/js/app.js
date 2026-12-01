@@ -443,7 +443,7 @@ function bindFin(v) {
 }
 
 // ---------- Listings near work ----------
-const GEO_KEY = 'ep_geo_v1'; const DRV_KEY = 'ep_drive_v1';
+const GEO_KEY = 'ep_geo_v2'; const DRV_KEY = 'ep_drive_v1';
 let geoCache = load(GEO_KEY, {}); let drvCache = load(DRV_KEY, {});
 let listFilter = { type: 'all', outside: false };
 let enrich = { running: false, done: 0, total: 0, error: null };
@@ -483,14 +483,20 @@ async function enrichListings() {
       let w = null; try { w = await geocode(wq); } catch (_) { /* fallback */ }
       geoCache['@work'] = w || WORK_FALLBACK; geoCache['@workq'] = wq; drvCache = {};
     }
-    const qs = [...new Set(L.map((x) => x.loc?.query).filter((q) => q && !(q in geoCache)))].slice(0, 80);
+    // Seed built-in community & Kingston postal-zone coordinates instantly (no Nominatim wait)
+    for (const x of L) if (x.loc?.query && x.loc.coords) geoCache[x.loc.query] = x.loc.coords;
+    const qs = [...new Set(L.map((x) => x.loc?.query).filter((q) => q && !(q in geoCache)))];
     enrich.total = qs.length;
     for (const q of qs) {
-      try { geoCache[q] = (await geocode(q)) || 0; } catch (_) { geoCache[q] = 0; }
+      try {
+        geoCache[q] = (await geocode(q)) || 0;
+      } catch (e) {
+        if (/HTTP (429|629|503)/.test(String(e.message || e))) break; // stop politely on rate limit; retry next visit
+      }
       enrich.done++; if (enrich.done % 5 === 0) save2(); enrichUi();
       await new Promise((r) => setTimeout(r, 1100)); // OpenStreetMap usage policy: max 1 request/second
     }
-    const need = [...new Set(Object.entries(geoCache).filter(([k, g]) => !k.startsWith('@') && g && !(ck(g) in drvCache)).map(([, g]) => ck(g)))];
+    const need = [...new Set(L.map((x) => x.loc?.coords || (x.loc?.query ? geoCache[x.loc.query] : null)).filter((g) => g && !(ck(g) in drvCache)).map((g) => ck(g)))];
     if (need.length) {
       const pts = need.map((k) => k.split(',').map(Number));
       const res = await driveTimes(geoCache['@work'], pts);
@@ -506,11 +512,11 @@ function save2() { try { localStorage.setItem(GEO_KEY, JSON.stringify(geoCache))
 function viewListings(d) {
   const L = d.listings?.items;
   if (!L) return empty(running.has('listings') ? 'Searching listings…' : 'Listings haven’t loaded yet — tap refresh.');
-  if (!enrich.running && L.some((x) => x.loc?.query && !(x.loc.query in geoCache))) setTimeout(enrichListings, 50);
+  if (!enrich.running && L.some((x) => (x.loc?.coords && !(ck(x.loc.coords) in drvCache)) || (x.loc?.query && !x.loc.coords && !(x.loc.query in geoCache)))) setTimeout(enrichListings, 50);
   const opts = { nht: nhtOpts(), bankRateLive: liveMort(d) };
   const minM = +fin.minMin || 0; const maxM = +fin.maxMin || 999; const traffic = +fin.traffic || 1.4;
   const rows = L.filter((x) => listFilter.type === 'all' || x.type === listFilter.type).map((x) => {
-    const g = x.loc?.query ? geoCache[x.loc.query] : null; const dr = g ? drvCache[ck(g)] : null;
+    const g = x.loc?.coords || (x.loc?.query ? geoCache[x.loc.query] : null); const dr = g ? drvCache[ck(g)] : null;
     const best = x.price ? bestScenario(x.price, fin, { ...opts, land: x.type === 'land' }) : null;
     return { x, min: dr?.min ?? null, km: dr?.km ?? null, best };
   });
@@ -527,7 +533,7 @@ function viewListings(d) {
       <b class="l-t">${esc(r.x.title)}</b>
       <div class="l-p">${r.x.price ? J(r.x.price) : /\d[1-9]|[1-9]/.test(r.x.priceText || '') ? esc(r.x.priceText) : r.x.src === 'PropertyAdsJa' ? 'Price on request' : 'Price not listed'} <span class="tag">${r.x.type}</span></div>
       <div class="fine">${esc(r.x.where || r.x.loc?.place || '')}${r.x.loc?.parish && !(r.x.where || '').includes(r.x.loc.parish) ? ` · ${esc(r.x.loc.parish)}` : ''}</div>
-      ${r.min != null ? `<div class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to work (no traffic) · ~${fmt(r.min * traffic, 0)} min rush hour · ${fmt(r.km, 1)} km</div>` : `<div class="l-d fine">Commute unknown — ${r.x.loc?.precision === 'parish' ? 'only the parish is given' : 'no location in the ad'}</div>`}
+      ${r.min != null ? `<div class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to work (no traffic) · ~${fmt(r.min * traffic, 0)} min rush hour · ${fmt(r.km, 1)} km</div>` : `<div class="l-d fine">Commute unknown — ${enrich.running && r.x.loc?.query ? 'looking up location…' : r.x.loc?.precision === 'parish' ? 'only the parish is given' : r.x.loc?.place ? `“${esc(r.x.loc.place)}” not found on map` : 'no location in the ad'}</div>`}
       ${r.best && r.best.income ? `<div class="l-f">Best option: <b>${MODE_NAME[r.best.mode]}</b> · ${J(r.best.monthly)}/mo · cash needed ${J(r.best.cash)}</div>` : ''}
       <div class="fine">${esc(r.x.src)}${r.x.date ? ` · posted ${fd(r.x.date)}` : ''} · <u>tap for cost breakdown</u></div></li>`;
   };

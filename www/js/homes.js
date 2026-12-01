@@ -98,23 +98,162 @@ export function bestScenario(P, f, opts) {
   return modes.map((m) => scenario(P, f, m, opts)).sort((a, b) => (rank[a.verdict] - rank[b.verdict]) || (a.cash - b.cash) || (a.monthly - b.monthly))[0];
 }
 
-// ---------- Locality gazetteer (names only; coordinates come from OpenStreetMap at runtime) ----------
-export const PREFERRED = /(st\.?\s*thomas|bull\s*bay|seven\s*mile|eight\s*mile|nine\s*mile|ten\s*mile|eleven\s*mile|yallahs|albion|grants\s*pen|cane\s*river|rest\s*haven)/i;
+// ---------- Locality gazetteer + built-in centroids for Jamaica communities & Kingston zones ----------
+export const PREFERRED = /(st\.?\s*thomas|bull\s*bay|seven\s*mile|eight\s*mile|nine\s*mile|ten\s*mile|eleven\s*mile|yallahs|albion|grants\s*pen|cane\s*river|rest\s*haven|lyss?ons|morant\s*bay|white\s*horses|pamphret|llandewey|cedar\s*valley)/i;
 const PLACES = {
-  'St. Thomas': ['Yallahs', 'Albion', 'Morant Bay', 'Easington', 'Pamphret', 'Lyssons', 'Llandewey', 'White Horses', 'Poormans Corner', 'Cambridge Hill', 'Golden Grove', 'Bath', 'Seaforth', 'Port Morant', 'Trinityville', 'Spring Garden', 'Mount George', 'Font Hill', 'Heartease', 'Leith Hall', 'Retreat', 'Prospect', 'Lloyds', 'Eleven Mile', 'Grants Pen', 'Bowden', 'Seaforth', 'Hampton Court', 'Pear Tree River'],
-  'St. Andrew': ['Bull Bay', 'Seven Mile', 'Eight Mile', 'Nine Mile', 'Ten Mile', 'Harbour View', 'Rest Haven', 'Cane River', 'Papine', 'Mona', 'Hope Pastures', 'Barbican', 'Constant Spring', 'Red Hills', 'Golden Meadows', 'Stony Hill', 'Meadowbrook', 'Duhaney Park', 'Half Way Tree', 'Cherry Gardens', 'Norbrook', 'Jacks Hill', 'Gordon Town', 'Irish Town', 'Kintyre', 'August Town', 'Liguanea', 'Havendale', 'Molynes', 'Washington Gardens', 'Patrick City', 'Pembroke Hall', 'Waterloo', 'New Kingston', 'Forest Hills', 'Lawrence Tavern', 'Mavis Bank', 'Mannings Hill', 'Smokey Vale', 'Shortwood', 'Belmont', 'Graham Heights', 'Plantation Heights', 'Manor Park', 'Hughenden', 'Arcadia', 'Upper Rock Spring', 'Mountain View', 'Elletson Road'],
-  Kingston: ['Rockfort', 'Port Royal', 'Rae Town', 'Allman Town', 'Franklyn Town', 'Vineyard Town', 'Downtown Kingston'],
-  'St. Catherine': ['Portmore', 'Spanish Town', 'Old Harbour', 'Gregory Park', 'Bridgeport', 'Caymanas', 'Hellshire', 'Waterford', 'Edgewater', 'Greater Portmore', 'Ferry', 'Sligoville', 'Linstead', 'Bog Walk', 'Innswood', 'Angels', 'Lluidas Vale', 'Ewarton', 'Willowdene', 'Twickenham Park', 'Old Harbour Bay', 'Jacks Hall'],
+  'St. Thomas': [
+    'Yallahs', 'Albion', 'Morant Bay', 'Easington', 'Pamphret', 'Lyssons', 'Llandewey', 'White Horses',
+    'Poormans Corner', 'Cambridge Hill', 'Golden Grove', 'Bath', 'Seaforth', 'Port Morant', 'Trinityville',
+    'Spring Garden', 'Mount George', 'Font Hill', 'Heartease', 'Leith Hall', 'Retreat', 'East Prospect',
+    'Prospect', 'Lloyds', 'Eleven Mile', 'Grants Pen', 'Bowden', 'Hampton Court', 'Pear Tree River',
+    'Bull Bay', 'Cedar Valley', 'Phillipsfield', 'Danvers Pen', 'Norris', 'Sunning Hill', 'Airy Castle',
+    'Duckenfield', 'Dalvey', 'Manchioneal', 'Hordley', 'Belvedere', 'Barking Lodge', 'Pera', 'Spring Bank',
+  ],
+  'St. Andrew': [
+    'Bull Bay', 'Seven Mile', 'Eight Mile', 'Nine Mile', 'Ten Mile', 'Eleven Mile', 'Harbour View', 'Rest Haven',
+    'Cane River', 'Papine', 'Mona Heights', 'Mona', 'Hope Pastures', 'Hope Flats', 'Barbican', 'Constant Spring',
+    'Red Hills', 'Coopers Hill', 'Golden Meadows', 'Stony Hill', 'Golden Spring', 'Salisbury Plain',
+    'Brandon Hill', 'Mount Airy', 'Padmore', 'Belvedere', 'Bellevue', 'Meadowbrook', 'Meadowvale',
+    'Duhaney Park', 'Half Way Tree', 'Cherry Gardens', 'Cherry Hill', 'Norbrook', 'Jacks Hill', 'Millsborough',
+    'Beverly Hills', 'Billy Dunn', 'Acadia', 'Birdsucker', 'Drumblair', 'Trafalgar Park', 'Seymour Lands',
+    'Oaklands', 'Eastwood Park', 'Gordon Town', 'Irish Town', 'Woodford', 'Newcastle', 'Content Gap',
+    'Kintyre', 'August Town', 'Liguanea', 'Havendale', 'Molynes', 'Washington Gardens', 'Patrick City',
+    'Pembroke Hall', 'Queensborough', 'Cassava Piece', 'Whitehall', 'Sterling Castle', 'Chancery Hall',
+    'Swain Spring', 'Waterloo', 'New Kingston', 'Forest Hills', 'Lawrence Tavern', 'Mavis Bank',
+    'Mannings Hill', 'Smokey Vale', 'Shortwood', 'Belmont', 'Graham Heights', 'Plantation Heights',
+    'Manor Park', 'Hughenden', 'Arcadia', 'Upper Rock Spring', 'Mountain View', 'Elletson Road',
+    'Cross Roads', 'Kencot', 'Boulevard', 'Marverley', 'Cooreville Gardens', 'Seaview Gardens', 'Waterhouse',
+    'Olympic Gardens', 'Tower Hill', 'Six Miles', 'Waltham Park', 'Hagley Park', 'Cassia Park',
+    'Maxfield Park', 'Whitfield Town', 'Hope Road', 'Old Hope Road', 'Grants Pen',
+  ],
+  Kingston: [
+    'Rockfort', 'Port Royal', 'Rae Town', 'Allman Town', 'Franklyn Town', 'Vineyard Town', 'Downtown Kingston',
+    'Rollington Town', 'Bournemouth', 'Trench Town', 'Jones Town', 'Denham Town', 'Ocean Boulevard', 'Waterfront',
+  ],
+  'St. Catherine': [
+    'Greater Portmore', 'Portmore Pines', 'Portmore', 'Braeton', 'Naggo Head', 'Portsmouth',
+    'Independence City', 'Cumberland', 'Passagefort', 'Bayside', 'Daytona', 'Waterford', 'Edgewater',
+    'Bridgeport', 'Gregory Park', 'Hellshire', 'Southboro', 'Westchester', 'Garveymeade', 'Silverstone',
+    'Newland', 'Caribbean Estates', 'Phoenix Park', 'Caymanas', 'Central Village', 'Spanish Town',
+    'Ensom City', 'Ensom Pen', 'Keystone', 'Hamilton Gardens', 'Eltham Park', 'Eltham View', 'Eltham',
+    'Greendale', 'Sydenham', 'Lauriston', 'Horizon Park', 'St. Jago', 'Twickenham Park', 'Twickenham Heights',
+    'Union Estate', 'Villa Palm', 'Cedar Manor', 'Westmore Gardens', 'Avon Park', 'Tryall Heights',
+    'Leiba Gardens', 'Bellevue Heights', 'Ferry', 'Innswood', 'Angels', 'Willowdene', 'Old Harbour Bay',
+    'Old Harbour', 'New Harbour Village', 'Marlie Mount', 'Marlie Acres', 'Colbeck', 'Bushy Park', 'Gutters',
+    'Sligoville', 'Linstead', 'Bog Walk', 'Ewarton', 'Lluidas Vale', 'Glengoffe', 'Guys Hill', 'Kitson Town',
+    'Point Hill', 'Commodore', 'Buxton Town', 'Shenton', 'Time And Patience', 'Above Rocks', 'Riversdale',
+    'Troja', 'Treadways', 'Harkers Hall', 'Jacks Hall', 'Moxam Mountain', 'Mount Royal Estate',
+    'Christian Gardens', 'Christian Pen', 'Frazers Content',
+  ],
 };
-const PLACE_LIST = Object.entries(PLACES).flatMap(([parish, names]) => names.map((n) => ({ n, parish, re: new RegExp(`\\b${n.replace(/\s+/g, '\\s*')}\\b`, 'i') })));
+// Verified centroids for Kingston postal zones (OSM Nominatim misplaces most Kingston zones onto Downtown!)
+// and key communities so commute times resolve accurately and instantly without hitting Nominatim rate limits.
+const KNOWN_COORDS = {
+  'Kingston 1': [17.9722, -76.7935], 'Kingston 2': [17.9768, -76.7657], 'Kingston 3': [17.9848, -76.7723],
+  'Kingston 4': [17.9837, -76.7833], 'Kingston 5': [18.0052, -76.7863], 'Kingston 6': [18.0194, -76.7680],
+  'Kingston 7': [18.0088, -76.7541], 'Kingston 8': [18.0496, -76.7931], 'Kingston 9': [18.0834, -76.7961],
+  'Kingston 10': [18.0108, -76.7923], 'Kingston 11': [18.0095, -76.8260], 'Kingston 12': [17.9845, -76.8050],
+  'Kingston 13': [17.9945, -76.8145], 'Kingston 14': [17.9790, -76.8020], 'Kingston 15': [17.9722, -76.7935],
+  'Kingston 16': [17.9785, -76.7750], 'Kingston 17': [17.9556, -76.7199], 'Kingston 19': [18.0445, -76.8195],
+  'Kingston 20': [18.0275, -76.8425],
+  // St. Thomas
+  'Bull Bay': [17.9374, -76.6631], 'Seven Mile': [17.9520, -76.6950], 'Eight Mile': [17.9465, -76.6780],
+  'Nine Mile': [17.9390, -76.6640], 'Ten Mile': [17.9325, -76.6510], 'Eleven Mile': [17.9260, -76.6390],
+  Albion: [17.8853, -76.6053], Yallahs: [17.8736, -76.5621], 'White Horses': [17.8731, -76.4751],
+  'Morant Bay': [17.8821, -76.4116], Lyssons: [17.8790, -76.3783], 'Port Morant': [17.8944, -76.3076],
+  Seaforth: [17.9411, -76.4593], Bath: [17.9474, -76.3502], 'Golden Grove': [17.9278, -76.2736],
+  Trinityville: [17.9623, -76.5247], Llandewey: [17.9511, -76.6119], 'Cedar Valley': [17.9956, -76.5868],
+  'East Prospect': [17.8780, -76.3950], Prospect: [17.8780, -76.3950], Pamphret: [17.8765, -76.5120],
+  Easington: [17.9045, -76.5690], Bowden: [17.8835, -76.3220], Phillipsfield: [17.8860, -76.3520],
+  // St. Catherine
+  Portmore: [17.9718, -76.8738], 'Greater Portmore': [17.9555, -76.8830], Braeton: [17.9550, -76.8941],
+  'Naggo Head': [17.9611, -76.8909], Portsmouth: [17.9799, -76.8642], Hellshire: [17.9045, -76.9065],
+  Waterford: [17.9810, -76.8755], Bridgeport: [17.9595, -76.8685], Edgewater: [17.9690, -76.8605],
+  'Gregory Park': [17.9915, -76.8750], 'Independence City': [17.9845, -76.8885], Cumberland: [17.9895, -76.8895],
+  'Portmore Pines': [17.9615, -76.8795], 'Caribbean Estates': [17.9571, -76.9159],
+  'Phoenix Park': [17.9541, -76.9287], Caymanas: [18.0170, -76.9015], 'Spanish Town': [17.9957, -76.9541],
+  'Ensom City': [18.0083, -76.9603], 'Ensom Pen': [18.0083, -76.9603], Keystone: [18.0192, -76.9346],
+  'Hamilton Gardens': [18.0017, -76.8834], 'Twickenham Park': [18.0005, -76.9315],
+  'Twickenham Heights': [18.0005, -76.9315], 'Union Estate': [18.0020, -76.9250], 'Villa Palm': [18.0110, -76.9730],
+  Angels: [18.0275, -76.9685], 'Bellevue Heights': [17.9990, -77.0224], 'Old Harbour': [17.9384, -77.1134],
+  'Old Harbour Bay': [17.9085, -77.1055], 'Bushy Park': [17.9445, -77.0640], Linstead: [18.1366, -77.0304],
+  'Bog Walk': [18.1029, -77.0058], Ewarton: [18.1781, -77.0844], Sligoville: [18.0952, -76.9403],
+  Glengoffe: [18.1451, -76.8895], 'Point Hill': [18.0876, -77.1052], Commodore: [18.1368, -77.0205],
+  'Time And Patience': [18.1711, -77.0167],
+  // Kingston & St. Andrew
+  'Half Way Tree': [18.0119, -76.7969], 'New Kingston': [18.0052, -76.7863], Liguanea: [18.0194, -76.7680],
+  Barbican: [18.0309, -76.7755], 'Constant Spring': [18.0496, -76.7931], 'Manor Park': [18.0555, -76.7945],
+  Norbrook: [18.0605, -76.7845], 'Cherry Gardens': [18.0465, -76.7745], 'Stony Hill': [18.0834, -76.7961],
+  'Golden Spring': [18.0970, -76.8062], 'Salisbury Plain': [18.0760, -76.8260], Woodford: [18.0679, -76.7416],
+  'Red Hills': [18.0517, -76.8433], Mona: [18.0088, -76.7541], 'Mona Heights': [18.0140, -76.7495],
+  'Hope Pastures': [18.0265, -76.7525], Papine: [18.0168, -76.7422], 'Harbour View': [17.9556, -76.7199],
+  Havendale: [18.0445, -76.8195], Meadowbrook: [18.0410, -76.8145], 'Duhaney Park': [18.0275, -76.8425],
+  'Gordon Town': [18.0375, -76.7165], 'Irish Town': [18.0680, -76.7195], 'Mavis Bank': [18.0455, -76.6635],
+  'Lawrence Tavern': [18.1285, -76.8295], 'Vineyard Town': [17.9848, -76.7723],
+  'Rollington Town': [17.9768, -76.7657], 'Allman Town': [17.9837, -76.7833],
+  'Franklyn Town': [17.9785, -76.7750], 'Trench Town': [17.9845, -76.8050],
+  'Downtown Kingston': [17.9722, -76.7935], 'Ocean Boulevard': [17.9640, -76.7920],
+  Rockfort: [17.9655, -76.7435], 'Port Royal': [17.9369, -76.8408],
+  'Belvedere|St. Andrew': [18.1237, -76.8514], 'Grants Pen|St. Thomas': [17.8780, -76.5930],
+  'Grants Pen|St. Andrew': [18.0390, -76.7905],
+};
+const PLACE_ALIASES = [
+  [/\blysons\b/gi, 'Lyssons'],
+  [/\bunions\s+estate\b/gi, 'Union Estate'],
+  [/\bcaribbean\s+estate\b/gi, 'Caribbean Estates'],
+  [/\bredhills\b/gi, 'Red Hills'],
+  [/\bharker'?s\s+hall\b/gi, 'Harkers Hall'],
+  [/\bjack'?s\s+hill\b/gi, 'Jacks Hill'],
+  [/\bpoor\s*man'?s\s+corner\b/gi, 'Poormans Corner'],
+  [/\bst\.?\s*jago\b/gi, 'St. Jago'],
+  [/\bkgn\.?\s*(\d{1,2})\b/gi, 'Kingston $1'],
+];
+function normalizeLocText(s) {
+  let t = String(s || '');
+  for (const [re, rep] of PLACE_ALIASES) t = t.replace(re, rep);
+  return t;
+}
+function cleanStreetPart(s) {
+  return normalizeLocText(s)
+    .replace(/\b(?:P\.?O\.?|P\.?A\.?|Post Office)\b\.?/gi, '')
+    .replace(/\b(?:VOL\.?\s*\d+|FOL\.?\s*\d+|D\.?P\.?\s*\d+)\b/gi, '')
+    .replace(/\b(?:Ph(?:ase)?|Village)\s*\d+\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s,.\-]+|[\s,.\-]+$/g, '');
+}
+function stripProximity(desc) {
+  // Ignore marketing proximity claims like "10 mins from Half Way Tree" or "close to Manor Park"
+  return normalizeLocText(desc).replace(/\b(?:minutes?|mins?|km|miles?|drive|away|close|near|nearby|adjacent|opposite|from|to)\s+(?:from|to|of)?\s*[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}/gi, ' ');
+}
+const PLACE_LIST = Object.entries(PLACES)
+  .flatMap(([parish, names]) => names.map((n) => ({ n, parish, re: new RegExp(`\\b${n.replace(/\./g, '\\.?').replace(/\s+/g, '\\s*')}\\b`, 'i') })))
+  .sort((a, b) => b.n.length - a.n.length); // longest name wins (e.g. "Greater Portmore" before "Portmore")
 const PARISH_RE = [['St. Thomas', /st\.?\s*thomas/i], ['St. Catherine', /st\.?\s*cath|portmore|spanish town/i], ['St. Andrew', /st\.?\s*andrew|kingston\s*\d|kgn\s*\d|corp(orate)?\s*area/i], ['Kingston', /\bkingston\b/i]];
 
 const PARISH_OF = (s) => (/st\.?\s*thomas/i.test(s) ? ['St. Thomas'] : /st\.?\s*cath/i.test(s) ? ['St. Catherine'] : /kingston|st\.?\s*andrew/i.test(s) ? ['St. Andrew', 'Kingston'] : null);
+function lookupCoord(place, parish) {
+  return KNOWN_COORDS[`${place}|${parish}`] || KNOWN_COORDS[place] || null;
+}
+function matchPlace(text, strictParishes) {
+  const norm = normalizeLocText(text);
+  for (const p of PLACE_LIST) {
+    if ((!strictParishes || strictParishes.includes(p.parish)) && p.re.test(norm)) {
+      return { place: p.n, parish: p.parish, query: `${p.n}, ${p.parish}, Jamaica`, precision: 'community', coords: lookupCoord(p.n, p.parish) };
+    }
+  }
+  return null;
+}
 export function locate(text, hintParish, strictParishes = null) {
-  for (const p of PLACE_LIST) if ((!strictParishes || strictParishes.includes(p.parish)) && p.re.test(text)) return { place: p.n, parish: p.parish, query: `${p.n}, ${p.parish}, Jamaica`, precision: 'community' };
-  const k = /kingston\s*(\d{1,2})/i.exec(text); if (k) return { place: `Kingston ${k[1]}`, parish: 'Kingston/St. Andrew', query: `Kingston ${k[1]}, Jamaica`, precision: 'zone' };
-  const parish = hintParish || (PARISH_RE.find(([, re]) => re.test(text)) || [])[0];
-  return parish ? { place: parish, parish, query: null, precision: 'parish' } : { place: null, parish: null, query: null, precision: 'none' };
+  const hit = matchPlace(text, strictParishes);
+  if (hit) return hit;
+  const norm = normalizeLocText(text);
+  const k = /\bkingston\s*(\d{1,2})\b/i.exec(norm);
+  if (k) {
+    const z = `Kingston ${+k[1]}`;
+    return { place: z, parish: 'Kingston/St. Andrew', query: `${z}, Jamaica`, precision: 'zone', coords: lookupCoord(z, 'St. Andrew') };
+  }
+  const parish = hintParish || (PARISH_RE.find(([, re]) => re.test(norm)) || [])[0];
+  return parish ? { place: parish, parish, query: null, precision: 'parish', coords: null } : { place: null, parish: null, query: null, precision: 'none', coords: null };
 }
 
 // ---------- Listing scrapers ----------
@@ -291,15 +430,24 @@ export async function listings(fxRate) {
   const errors = res.filter((x) => x.status === 'rejected').map((x) => String(x.reason?.message || x.reason));
   if (!items.length) throw new Error(errors.join('; ') || 'No listings found');
   for (const it of items) {
-    const [street, ...rest] = (it.where || '').split(',');
-    const parishText = rest.join(',');
-    const strict = parishText ? PARISH_OF(parishText) : null;
-    const loc = locate(`${it.where} ${it.title} ${it.desc || ''}`, it.parishHint || (strict && strict[0]), strict);
-    const streetIsParish = PARISH_OF(street || '') && street.trim().split(/\s+/).length <= 3;
-    const streetIsLot = /^(?:strata\s+)?lots?\b/i.test((street || '').trim());
-    if (it.where && loc.precision !== 'community' && parishText && !streetIsParish && !streetIsLot) {
-      const parish = parishText.replace(/Kingston\s*\/\s*St\.?\s*Andrew/i, 'Kingston').trim();
-      loc.query = `${street.trim()}, ${parish}, Jamaica`; loc.precision = 'street'; loc.place = street.trim();
+    const parts = (it.where || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const parishPart = parts.slice(1).join(', ');
+    const strict = PARISH_OF(parishPart) || (it.parishHint ? PARISH_OF(it.parishHint) : null);
+    const hint = it.parishHint || (strict && strict[0]);
+    // Priority: exact community in `where`, then `title`, then `where`/`title` Kingston zone (upgraded if `desc` names a community), then cleaned `desc`
+    let loc = matchPlace(it.where || '', strict) || matchPlace(it.title || '', strict);
+    if (!loc) {
+      const zoneLoc = locate(`${it.where || ''} ${it.title || ''}`, hint, strict);
+      const descPlace = it.desc ? matchPlace(stripProximity(it.desc), strict) : null;
+      loc = descPlace || zoneLoc;
+    }
+    if (it.where && loc.precision !== 'community' && loc.precision !== 'zone') {
+      // Pick the most informative non-lot, non-parish segment from `where` (e.g. "Belvedere", "Woodford", "Golden Spring")
+      const candidate = parts.map(cleanStreetPart).find((seg) => seg.length >= 3 && !/^(?:strata\s+)?lots?\b|^apt\.?\b|^unit\b|^jamaica$|^kingston\s*(?:[\/&]|and)\s*st\.?\s*andrew$/i.test(seg) && !(PARISH_OF(seg) && seg.split(/\s+/).length <= 3));
+      const cleanParish = (parishPart || hint || '').replace(/Kingston\s*(?:\/|&|and)\s*St\.?\s*Andrew/i, 'St. Andrew').replace(/,\s*Jamaica$/i, '').trim();
+      if (candidate && cleanParish) {
+        loc = { place: candidate, parish: (strict && strict[0]) || cleanParish, query: `${candidate}, ${cleanParish}, Jamaica`, precision: 'street', coords: lookupCoord(candidate, (strict && strict[0]) || cleanParish) };
+      }
     }
     if (strict && !loc.parish) loc.parish = strict[0];
     Object.assign(it, { loc, preferred: PREFERRED.test(`${it.where} ${it.title} ${it.desc || ''}`) });
@@ -308,11 +456,27 @@ export async function listings(fxRate) {
   return { items: items.filter((x) => (seen.has(x.id) ? false : seen.add(x.id))), errors, fetched: new Date().toISOString() };
 }
 
-// ---------- Geocoding (OpenStreetMap Nominatim) + drive time (OSRM) ----------
-const NOMINATIM_HEADERS = { 'User-Agent': 'JAEconPulse/1.3 (personal budgeting app)' };
-export async function geocode(q) {
+// ---------- Geocoding (OpenStreetMap Nominatim with query-cleanup fallback) + drive time (OSRM) ----------
+const NOMINATIM_HEADERS = { 'User-Agent': 'JAEconPulse/1.4 (personal budgeting app)' };
+async function nominatim(q) {
   const j = await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=jm&q=${encodeURIComponent(q)}`, 20000, NOMINATIM_HEADERS);
   return j?.[0] ? [+j[0].lat, +j[0].lon] : null;
+}
+export async function geocode(q) {
+  const direct = await nominatim(q);
+  if (direct) return direct;
+  // Simplify estate/phase/postal suffixes and retry once if the stripped query differs
+  const parts = String(q || '').split(',').map((s) => s.trim());
+  if (parts.length >= 2) {
+    const simpler = cleanStreetPart(parts[0]).replace(/\b(?:Estate|Estates|Gardens|Heights|Manor|Village|Court|Close|Avenue|Ave|Drive|Dr|Road|Rd)\b/gi, '').replace(/\s+/g, ' ').trim();
+    const parish = parts[1].replace(/Kingston\s*(?:\/|&|and)\s*St\.?\s*Andrew/i, 'St. Andrew').trim();
+    const alt = simpler.length >= 3 ? `${simpler}, ${parish}, Jamaica` : null;
+    if (alt && alt.toLowerCase() !== String(q).toLowerCase()) {
+      await new Promise((r) => setTimeout(r, 1100));
+      return nominatim(alt);
+    }
+  }
+  return null;
 }
 export async function driveTimes(from, points) {
   // OSRM table: minutes from `from` to each point (free-flow). Batches of 90.
