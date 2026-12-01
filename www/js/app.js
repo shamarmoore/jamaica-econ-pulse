@@ -545,7 +545,7 @@ function viewListings(d) {
     ${group('Within your commute range', inRange)}
     ${group('Commute unknown — check the ad', unclear, false)}
     ${group('Outside your commute range', outRange, false)}
-    <p class="fine">Listings come from PropertyAdsJa and Gleaner Classifieds (most agency MLS listings aren’t public). Locations are matched from the ad text and placed with OpenStreetMap; drive times are OSRM no-traffic estimates. Affordability uses your Home settings — always confirm with the lender and NHT.</p>`;
+    <p class="fine">Listings come from Jamaica MLS (via Coldwell Banker / Century 21), PropertyAdsJa, JamaicaRepo (bank repossessions &amp; private treaties) and Gleaner Classifieds. Locations are matched from the ad text and placed with OpenStreetMap; drive times are OSRM no-traffic estimates. Affordability uses your Home settings — always confirm with the lender and NHT.</p>`;
 }
 
 

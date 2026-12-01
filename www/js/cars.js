@@ -1,4 +1,5 @@
 // Car listings: recently posted right-hand-drive Honda Civics and Toyota GT86s (AutoAdsJa, Gleaner Classifieds, JaCars snapshot).
+import { BUILT_IN_GH_TOKEN } from './config.js';
 import { getText, htmlToText, decodeEntities } from './util.js';
 
 export const MODELS = [
@@ -28,8 +29,8 @@ async function autoAdsJa(model) {
       const [what, where = ''] = title.split(/\s+for sale in\s+/i);
       out.push({ src: 'AutoAdsJa', id: `aa:${m[1].slice(-6)}`, url: m[1], title: what.trim(), where: where.replace(/,\s*Jamaica$/i, ''), price: price(m[3]), year: year(what), rank: rank++, lhd: LHD.test(title), date: null });
     }
-    const next = /<a[^>]+href="([^"]*search\.asp[^"]*)"[^>]*>\s*(?:Next|&raquo;|»)/i.exec(h);
-    url = next ? new URL(decodeEntities(next[1]), 'https://www.autoadsja.com/').href : null;
+    const next = /<a[^>]+href="([^"]*(?:search\.asp|[?&]page=\d+)[^"]*)"[^>]*>\s*(?:Next|&raquo;|»)/i.exec(h);
+    url = next ? new URL(decodeEntities(next[1]), 'https://www.autoadsja.com/search.asp').href : null;
   }
   return out;
 }
@@ -50,12 +51,26 @@ async function gleanerCars() {
 }
 
 // JaCars can't be read from the phone; scripts/car_scraper.py saves a snapshot to the repo instead.
+const JACARS_API = 'https://api.github.com/repos/shamarmoore/jamaica-econ-pulse/contents/data/cars.json?ref=main';
 const JACARS_SNAPSHOT = 'https://raw.githubusercontent.com/shamarmoore/jamaica-econ-pulse/main/data/cars.json';
 const SNAPSHOT_MAX_DAYS = 7;
+function readGhToken() {
+  try { return (globalThis.localStorage?.getItem('ep_ghtoken_v1') || BUILT_IN_GH_TOKEN || globalThis.process?.env?.GH_READ_TOKEN || '').trim(); } catch (_) { return ''; }
+}
 async function jacarsSnapshot() {
+  const tok = readGhToken();
   let txt;
-  try { txt = await getText(JACARS_SNAPSHOT); } catch (e) {
-    throw new Error(/HTTP 404/.test(e.message) ? 'No JaCars snapshot yet (run scripts/car_scraper.py fetch jacars --output data/cars.json)' : `JaCars snapshot: ${e.message}`);
+  try {
+    txt = tok
+      ? await getText(JACARS_API, 30000, { Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28' })
+      : await getText(JACARS_SNAPSHOT);
+  } catch (e) {
+    if (/HTTP 404/.test(e.message)) {
+      throw new Error(tok
+        ? 'No JaCars snapshot in the repo yet (run scripts/car_scraper.py fetch jacars --output data/cars.json)'
+        : 'Add your read-only GitHub token under Sources to load the JaCars snapshot');
+    }
+    throw new Error(`JaCars snapshot: ${e.message}`);
   }
   const s = JSON.parse(txt); const days = (Date.now() - Date.parse(s.fetched)) / 864e5;
   if (!(days < SNAPSHOT_MAX_DAYS)) throw new Error(`JaCars snapshot is ${Math.floor(days)} days old, so its ads are left out`);

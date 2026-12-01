@@ -14,8 +14,8 @@ export function parseQuotes(html) {
       const td = (tr.match(/<td[^>]*>([\s\S]*?)<\/td>/g) || []).map((c) => htmlToText(c));
       if (td.length < head.length - 1) continue;
       const off = td.length === head.length ? 0 : td.length - head.length; // tolerate a leading icon cell
-      const sym = td[iSym + off]; const close = num(td[iClose + off]);
-      if (!sym || !/^[A-Z0-9.]{2,12}$/.test(sym) || close == null || out[sym]) continue;
+      const sym = (td[iSym + off] || '').replace(/\s*\(.*\)$/, '').trim(); const close = num(td[iClose + off]);
+      if (!sym || !/^[A-Z0-9.]{2,14}$/.test(sym) || /^\d+\.\d+$/.test(sym) || close == null || out[sym]) continue;
       const r52 = (td[i52 + off] || '').match(/[\d.]+/g) || [];
       out[sym] = { close, chg: num(td[iChg + off]), vol: num(td[iVol + off]) || 0, lo52: r52[0] ? +r52[0] : null, hi52: r52[1] ? +r52[1] : null };
     }

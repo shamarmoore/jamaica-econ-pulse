@@ -20,8 +20,8 @@ async function instrumentIds() {
     const out = {};
     for (const tr of html.match(/<tr[\s\S]*?<\/tr>/g) || []) {
       const id = (tr.match(/instrument=(\d+)/) || [])[1]; if (!id) continue;
-      const cells = (tr.match(/<td[^>]*>([\s\S]*?)<\/td>/g) || []).map((c) => htmlToText(c));
-      const sym = cells.find((c) => /^[A-Z0-9.]{2,12}$/.test(c));
+      const cells = (tr.match(/<td[^>]*>([\s\S]*?)<\/td>/g) || []).map((c) => htmlToText(c).replace(/\s*\(.*\)$/, '').trim());
+      const sym = cells.find((c) => /^[A-Z0-9.]{2,14}$/.test(c) && !/^\d+\.\d+$/.test(c));
       if (sym && !out[sym]) out[sym] = id;
     }
     if (Object.keys(out).length > 20) return out;

@@ -46,9 +46,9 @@ jobs:
         if: github.ref_name != 'main'
         env: { REF: '${{ github.ref_name }}' }
         run: |
-          sed -i "s#?ref=main#?ref=${REF//\//%2F}#g" www/js/sources.js
+          sed -i "s#?ref=main#?ref=${REF//\//%2F}#g" www/js/sources.js www/js/cars.js
           sed -i "s#/main/data/cars.json#/${REF}/data/cars.json#g" www/js/cars.js
-          ! grep -q '?ref=main' www/js/sources.js
+          ! grep -q '?ref=main' www/js/sources.js && ! grep -q '?ref=main' www/js/cars.js
       - run: npx cap sync android
       - name: Branch builds install next to the regular app (own app id and name)
         if: github.ref_name != 'main'

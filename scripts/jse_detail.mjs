@@ -25,13 +25,14 @@ export function parseDetail(html) {
   const out = { i: {}, b: {} };
   const idx = tables.find((t) => /^index$/i.test(t[0]?.[0] || ''));
   for (const r of (idx || []).slice(1)) if (r[0] && num(r[1]) != null) out.i[r[0].replace(/^JSE /, '')] = num(r[1]);
-  // first ordinary-shares table (the page repeats each table for mobile)
-  const ord = tables.find((t) => t[0]?.some((h) => /closing bid/i.test(h)));
-  if (ord) {
+  // ordinary shares, USD equities & preference shares (page repeats each table for mobile; dedupe via out.b[sym])
+  for (const ord of tables) {
+    if (!ord[0]?.some((h) => /closing bid/i.test(h))) continue;
     const h = ord[0]; const c = (re) => h.findIndex((x) => re.test(x));
     const iS = c(/^symbol/i); const iB = c(/closing bid/i); const iA = c(/closing ask/i); const iR = c(/today.?s range/i);
+    if (iS < 0 || iB < 0) continue;
     for (const r of ord.slice(1)) {
-      const sym = (r[iS] || '').replace(/\s*\(.*\)$/, ''); if (!sym) continue;
+      const sym = (r[iS] || '').replace(/\s*\(.*\)$/, '').trim(); if (!sym || out.b[sym]) continue;
       const [lo, hi] = String(r[iR] || '').split(/\s+-\s+/).map(num);
       out.b[sym] = [num(r[iB]), num(r[iA]), hi ?? null, lo ?? null];
     }

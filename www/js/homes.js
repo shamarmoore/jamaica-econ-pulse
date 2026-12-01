@@ -142,9 +142,122 @@ async function propertyAdsJa(fxRate) {
         const [what, where = ''] = title.split(/\s+For Sale\s+-\s+/i);
         out.push({ src: 'PropertyAdsJa', id: `pa:${m[1].slice(-6)}`, url: m[1], title: what.trim(), where: where.replace(/,\s*Jamaica$/i, '').trim(), price: moneyFrom(m[3], fxRate), priceText: m[3], type: typeOf(what) });
       }
-      const next = /<a[^>]+href="([^"]*search\.asp[^"]*)"[^>]*>\s*(?:Next|&raquo;|»)/i.exec(h);
-      url = next ? new URL(decodeEntities(next[1]), 'https://www.propertyadsja.com/').href : null;
+      const next = /<a[^>]+href="([^"]*(?:search\.asp|[?&]page=\d+)[^"]*)"[^>]*>\s*(?:Next|&raquo;|»)/i.exec(h);
+      url = next ? new URL(decodeEntities(next[1]), 'https://www.propertyadsja.com/search.asp').href : null;
     }
+  }
+  return out;
+}
+
+const MLS_PARISHES = ['St. Thomas', 'St. Catherine', 'Kingston & St. Andrew'];
+const MLS_TYPES = [
+  ['House', 'house', 40],
+  ['Residential Lot', 'land', 40],
+  ['Townhouse', 'house', 25],
+  ['Apartment', 'house', 25],
+];
+
+function flipParishFirst(raw, fallbackParish) {
+  const parts = String(raw || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (parts.length >= 2 && /kingston|st\.?\s*(?:andrew|thomas|catherine)/i.test(parts[0])) {
+    return `${parts.slice(1).join(', ')}, ${parts[0]}`;
+  }
+  return parts.length ? parts.join(', ') : fallbackParish;
+}
+
+function parseMlsCards(html, parish, kind, fxRate, site) {
+  const out = [];
+  for (const c of html.split('property_list_colm').slice(1)) {
+    if (/contract_badge[^>]*>[^<]*(?:under contract|sold|pending)/i.test(c)) continue;
+    const u = site === 'cb'
+      ? /href="(https:\/\/www\.cbjamaica\.com\/[^"]+?\/(MLS-\d+))"/i.exec(c)
+      : /href="(https:\/\/www\.century21jm\.com\/[^"]+?\/(MLS-\d+))"/i.exec(c);
+    if (!u) continue;
+    const priceText = htmlToText(((site === 'cb'
+      ? /class="price_text">([\s\S]*?)<\/span>/i
+      : /class="property_list_price_title">([\s\S]*?)<\/h4>/i).exec(c) || [])[1] || '');
+    const locRaw = htmlToText(((site === 'cb'
+      ? /class="prop_title">([\s\S]*?)<\/span>/i
+      : /class="prop_location_texts">([\s\S]*?)<\/span>/i).exec(c) || [])[1] || '');
+    const subtype = htmlToText(((site === 'cb'
+      ? /class="prop_type_text">([\s\S]*?)<\/h2>/i
+      : /class="property_list_nature_title">([\s\S]*?)<\/h3>/i).exec(c) || [])[1] || '') || (kind === 'land' ? 'Residential Lot' : 'House');
+    const desc = htmlToText((/<h2 class="prop_type_text">[\s\S]*?<\/h2>\s*<p>([\s\S]*?)<\/p>/i.exec(c) || [])[1] || '');
+    const beds = (/(\d+)\s*<i[^>]*fa-bed/i.exec(c) || [])[1];
+    const baths = (/(\d+)\s*<i[^>]*fa-bath/i.exec(c) || [])[1];
+    const spec = [beds ? `${beds} Bed` : '', baths ? `${baths} Bath` : ''].filter(Boolean).join(', ');
+    const where = flipParishFirst(locRaw, parish);
+    const title = spec ? `${spec} ${subtype}` : subtype;
+    const price = moneyFrom(priceText, fxRate);
+    out.push({
+      src: 'Jamaica MLS', id: `mls:${u[2]}`, url: u[1], title, desc, where,
+      price, priceText: priceText || 'Price on request',
+      type: kind === 'land' ? 'land' : typeOf(`${subtype} ${desc}`),
+      parishHint: parish.includes('Kingston') ? 'St. Andrew' : parish,
+    });
+  }
+  return out;
+}
+
+async function runMlsSite(site, fxRate) {
+  const base = site === 'cb' ? 'https://www.cbjamaica.com/property-search' : 'https://www.century21jm.com/property-search';
+  const jobs = MLS_PARISHES.flatMap((parish) => MLS_TYPES.map(([pt, kind, limit]) => ({ parish, pt, kind, limit })));
+  const out = []; let i = 0; let ok = 0; let firstErr = null;
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (i < jobs.length) {
+      const { parish, pt, kind, limit } = jobs[i++];
+      const url = `${base}?rent_sale=sale&parish=${encodeURIComponent(parish)}&property_type=${encodeURIComponent(pt)}&range=L&limit=${limit}`;
+      try {
+        const h = await getText(url, 25000);
+        ok++;
+        out.push(...parseMlsCards(h, parish, kind, fxRate, site));
+      } catch (e) { if (!firstErr) firstErr = e; }
+    }
+  }));
+  if (!ok && firstErr) throw firstErr;
+  return out;
+}
+
+async function jamaicaMls(fxRate) {
+  try {
+    const items = await runMlsSite('cb', fxRate);
+    if (items.length) return items;
+  } catch (_) { /* fall back to Century 21 */ }
+  return runMlsSite('c21', fxRate);
+}
+
+async function jamaicaRepo(fxRate) {
+  const j = await getJSON('https://www.jamaicarepo.com/data/all-properties.json', 20000);
+  const rows = Array.isArray(j) ? j : (j?.properties || []);
+  const out = [];
+  for (const x of rows) {
+    const parish = String(x.parish || '').trim();
+    if (!/kingston|st\.?\s*andrew|st\.?\s*thomas|st\.?\s*catherine/i.test(parish)) continue;
+    if (/under contract|under offer|sold/i.test(x.status || '')) continue;
+    const rawType = String(x.type || '').trim();
+    if (/commercial|industrial|office/i.test(rawType) && !/residential|land|lot|apartment|house/i.test(rawType)) continue;
+    const cur = String(x.currency || 'JMD').toUpperCase();
+    const rawPrice = Number(x.price_raw);
+    const price = Number.isFinite(rawPrice) && rawPrice > 0
+      ? Math.round(cur === 'USD' ? rawPrice * (fxRate || 158) : rawPrice)
+      : moneyFrom(x.price_text || '', fxRate);
+    const cashOnly = /cash only/i.test(x.status || '');
+    const lender = x.lender ? `${x.lender} Repo` : 'Bank Repo';
+    const desc = String(x.description || '').trim();
+    const isLand = /\b(lot|land)\b/i.test(rawType) || /^vacant land/i.test(desc);
+    out.push({
+      src: 'JamaicaRepo',
+      id: `jr:${x.id || `${parish}:${x.address}`}`,
+      url: new URL(x.page || '/property.html', 'https://www.jamaicarepo.com').href,
+      title: `${rawType || 'Property'} (${lender}${cashOnly ? ' · Cash Only' : ''})`,
+      desc,
+      where: x.address ? `${x.address}, ${parish}` : parish,
+      price: price && price >= 300000 ? price : null,
+      priceText: x.price_text ? `${x.price_text} (${x.lender || 'Repo'})` : 'Private treaty',
+      type: isLand ? 'land' : typeOf(`${rawType} ${desc}`),
+      parishHint: parish,
+      date: x.as_at || null,
+    });
   }
   return out;
 }
@@ -153,6 +266,9 @@ const GLEANER_CATS = ['559-sale-house-apts-corp-area', '571-sale-lots-res-comm-k
 async function gleaner(fxRate) {
   const out = [];
   const res = await Promise.allSettled(GLEANER_CATS.map((c) => getText(`https://www.gleanerclassifieds.com/marketplace/category/550-real-estate-for-sale/${c}`)));
+  if (res.every((r) => r.status === 'rejected')) {
+    throw new Error(`Gleaner Classifieds: ${res[0].reason?.message || res[0].reason || 'failed'}`);
+  }
   res.forEach((r, i) => {
     if (r.status !== 'fulfilled') return;
     for (const b of r.value.split('<div id="advert_').slice(1)) {
@@ -170,9 +286,9 @@ async function gleaner(fxRate) {
 }
 
 export async function listings(fxRate) {
-  const [a, b] = await Promise.allSettled([propertyAdsJa(fxRate), gleaner(fxRate)]);
-  const items = [...(a.status === 'fulfilled' ? a.value : []), ...(b.status === 'fulfilled' ? b.value : [])];
-  const errors = [a, b].filter((x) => x.status === 'rejected').map((x) => String(x.reason?.message || x.reason));
+  const res = await Promise.allSettled([jamaicaMls(fxRate), propertyAdsJa(fxRate), jamaicaRepo(fxRate), gleaner(fxRate)]);
+  const items = res.flatMap((x) => (x.status === 'fulfilled' ? x.value : []));
+  const errors = res.filter((x) => x.status === 'rejected').map((x) => String(x.reason?.message || x.reason));
   if (!items.length) throw new Error(errors.join('; ') || 'No listings found');
   for (const it of items) {
     const [street, ...rest] = (it.where || '').split(',');
@@ -180,7 +296,8 @@ export async function listings(fxRate) {
     const strict = parishText ? PARISH_OF(parishText) : null;
     const loc = locate(`${it.where} ${it.title} ${it.desc || ''}`, it.parishHint || (strict && strict[0]), strict);
     const streetIsParish = PARISH_OF(street || '') && street.trim().split(/\s+/).length <= 3;
-    if (it.where && loc.precision !== 'community' && parishText && !streetIsParish) {
+    const streetIsLot = /^(?:strata\s+)?lots?\b/i.test((street || '').trim());
+    if (it.where && loc.precision !== 'community' && parishText && !streetIsParish && !streetIsLot) {
       const parish = parishText.replace(/Kingston\s*\/\s*St\.?\s*Andrew/i, 'Kingston').trim();
       loc.query = `${street.trim()}, ${parish}, Jamaica`; loc.precision = 'street'; loc.place = street.trim();
     }
