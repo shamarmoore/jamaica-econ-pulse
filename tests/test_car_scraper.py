@@ -56,8 +56,7 @@ class JaCarsParserTests(unittest.TestCase):
 
 
 def response(url, html, status=200):
-    from scrapling.engines.toolbelt.custom import Response
-    return Response(url, html, status, 'OK', {}, {}, {})
+    return cs.HttpResponse(url=url, html_content=html, status=status)
 
 
 class FakeSession:
@@ -81,10 +80,35 @@ class FakeSession:
 CIVIC = 'https://www.jacars.net/cars/honda/civic/'
 
 
+class JaCarsRscParserTests(unittest.TestCase):
+    def test_parses_nextjs_app_router_rsc_chunks(self):
+        payload = json.dumps({
+            'next_page': 2,
+            'adverts': [
+                {'id': 2531657, 'title': 'Honda Civic 1,6L 2020', 'description': '', 'currency': 'JMD',
+                 'price_without_currency': '2950000', 'published': '3 days ago',
+                 'url': '/adv/2531657_honda-civic-1-6l-2020/', 'location': 'Kingston',
+                 'ad_type': {'type': 'regular'}},
+                {'id': 2531658, 'title': 'Toyota GT86 2,0L 2015', 'description': 'Clean RHD', 'currency': 'JMD',
+                 'price_without_currency': '3800000', 'published': 'Yesterday',
+                 'url': '/adv/2531658_toyota-gt86-2-0l-2015/', 'location': 'St. Catherine',
+                 'ad_type': {'type': 'premium'}},
+            ],
+        })
+        escaped = json.dumps(f'1a:{payload}')
+        html = f'<!DOCTYPE html><html><body><script>self.__next_f.push([1,{escaped}])</script></body></html>'
+        items = cs.parse_jacars(html)
+        self.assertEqual([x.id for x in items], ['jc:2531657', 'jc:2531658'])
+        self.assertEqual(items[0].price, 2_950_000)
+        self.assertEqual(items[0].model, 'civic')
+        self.assertEqual(items[1].model, 'gt86')
+        self.assertTrue(items[1].promoted)
+
+
 class JaCarsFetchTests(unittest.TestCase):
     def setUp(self):
         FakeSession.fetched = []
-        patches = [mock.patch('scrapling.fetchers.StealthySession', FakeSession), mock.patch.object(cs.time, 'sleep')]
+        patches = [mock.patch.object(cs, 'PlainHttpSession', FakeSession), mock.patch.object(cs.time, 'sleep')]
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)

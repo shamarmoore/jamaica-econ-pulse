@@ -29,16 +29,20 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-timestral-209m-v1
           restore-keys: hf-timestral-
-      - name: Scrape JSE + Macro (macro & fundamentals in parallel with JSE quotes)
+      - name: Scrape JSE + Macro + JaCars (macro & JaCars in parallel with JSE quotes)
         run: |
           node scripts/macro_history.mjs > /tmp/macro.log 2>&1 &
           PID_MACRO=$!
+          python scripts/car_scraper.py fetch jacars --pages 2 --output data/cars.json > /tmp/jacars.log 2>&1 &
+          PID_CARS=$!
           node scripts/jse_history.mjs "${{ inputs.start || '2021-01-04' }}" "${{ inputs.maxdays || '120' }}"
           node scripts/jse_detail.mjs "${{ inputs.detailpages || '120' }}" || echo "detail skipped"
           node scripts/jse_announcements.mjs 160 || echo "announcements skipped"
           node scripts/jse_fundamentals.mjs 6 || echo "financials update skipped"
           wait $PID_MACRO || echo "macro skipped"
+          wait $PID_CARS || echo "jacars skipped"
           cat /tmp/macro.log || true
+          cat /tmp/jacars.log || true
       - name: Read new financial reports (main Mondays only; use reports.yml for backfills)
         if: github.ref_name == 'main' && (github.event_name == 'workflow_dispatch' || true)
         env:

@@ -7,9 +7,9 @@ import { fredKey, ghToken, FORECAST_REPO } from './sources.js';
 import { MODELS, jacarsLinks } from './cars.js';
 import { quotesOn, rankStocks, TV_SYMBOLS, tvUrl, GLOBAL_TAGS, targetOdds, fcAt, fcChange, hypeLabel, calibrate, oneIn, chance20Line } from './markets.js';
 import { fmt, signed, last, changeOver, yoySeries, esc, fd } from './util.js';
-import { edge2Card, edge2Block } from './edge2.js';
+import { edge2Card, edge2Block, asymmetricCard } from './edge2.js';
 import { alerts, alertPrefs, ALERT_KINDS, alertsSync, alertsStatus, alertsPermission, alertsCheckNow, alertsTest } from './alerts.js';
-import { nano, nanoCheck, nanoDownload, nanoAsk, nanoCached, nanoForget, nanoLabel, nanoUsed, nanoSetMode, MODEL_NAME, aiReady, aiLabel, cloud, PROVIDERS, cloudTest, willUseCloud, explainPrompt, newsPrompt, digestPrompt, planPrompt } from './nano.js';
+import { nano, nanoCheck, nanoDownload, nanoAsk, nanoCached, nanoForget, nanoLabel, nanoUsed, nanoSetMode, MODEL_NAME, aiReady, aiLabel, cloud, PROVIDERS, cloudTest, willUseCloud, explainPrompt, newsPrompt, digestPrompt, planPrompt, catalystPrompt, asymmetricBriefPrompt } from './nano.js';
 
 const KEY = 'ep_cache_v1';
 const PREV = 'ep_prev_gauges_v1';
@@ -704,9 +704,14 @@ function viewTrade(d) {
     </tbody></table></div>
     ${!jseAll && !jseQuery && rows.length > 20 ? `<button class="more" id="jse-all">Show all ${rows.length} stocks ›</button>` : ''}
     <p class="fine">Trend columns compare today’s close with saved closes (prices exclude dividends). In the latest tests (Mar 2023–Nov 2026, dividends included, buying the next day), 3- and 6-month trends on their own gave no reliable edge; being near the 52-week high and a positive 12-month trend helped a little and are part of the Edge score. ⚠ = more than 35% below its 52-week high. Thinly traded stocks can be hard to buy at the quoted close. Research shortlist, not advice.</p>`}
+    ${(() => {
+      const heldSet = new Set(positions.filter((p) => !p.exit).map((p) => p.sym));
+      const ak = `ai-asym-${F?.asof || ''}-${(F?.asymmetric?.picks || []).slice(0, 5).map((p) => p.sym).join('.')}`;
+      return `${asymmetricCard(F, heldSet, aiButton('ai-asym', 'AI Catalyst Check on Top Picks', ak), aiOut('ai-asym-out', ak))}
     ${asymCard(F)}
     ${trackCard(F)}
-    ${edge2Card(F, new Set(positions.filter((p) => !p.exit).map((p) => p.sym)))}
+    ${edge2Card(F, heldSet)}`;
+    })()}
     ${regimeCard(F)}
     ${sizingCard(F)}
     ${F?.ideas ? '<button class="more" id="ideas-btn">Every idea we tested — results & explanations ›</button>' : ''}
@@ -724,6 +729,7 @@ function tradeLesson(F) {
 }
 function bindTrade(v) {
   const ib = v.querySelector('#ideas-btn'); if (ib) ib.addEventListener('click', () => ideasSheet(data().forecasts));
+  const asyBtn = v.querySelector('#ai-asym'); if (asyBtn) asyBtn.addEventListener('click', () => runAi(asyBtn, v.querySelector('#ai-asym-out'), asyBtn.dataset.aikey, asymmetricBriefPrompt(asymmetricFacts(data())), { maxTokens: 650 }));
   const pl = v.querySelector('#ai-plan'); if (pl) pl.addEventListener('click', () => runAi(pl, v.querySelector('#ai-plan-out'), pl.dataset.aikey, planPrompt(eventsFacts(data())), { maxTokens: 700 }));
   const dg = v.querySelector('#ai-digest'); if (dg) dg.addEventListener('click', () => runAi(dg, v.querySelector('#ai-digest-out'), dg.dataset.aikey, digestPrompt(relevantNews(data()).slice(0, 25)), { maxTokens: 450 }));
   const pa = v.querySelector('#pos-add'); if (pa) pa.addEventListener('click', () => posForm(data()));
@@ -1282,17 +1288,71 @@ function stockFacts(d, sym) {
   if (news.length) L.push(`Recent announcements: ${news.map((p) => `[${p.d.slice(0, 10)}] ${p.t}`).join('; ')}.`);
   return L.join('\n');
 }
+function matchExternalNews(d, sym) {
+  const st = d.forecasts?.stocks?.[sym] || {};
+  const rawName = (st.fund?.name || '').replace(/\b(limited|ltd|group|holdings|ordinary|shares|company|corp|corporation|jamaica|investments?)\b/gi, '').trim();
+  const words = [sym, ...rawName.split(/\s+/).filter((w) => w.length >= 4)].filter(Boolean);
+  const nameRe = words.length ? new RegExp(`\\b(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'i') : null;
+  const sec = st.signals?.sector?.name || '';
+  const local = (d.news?.items || []);
+  const directLocal = nameRe ? local.filter((it) => nameRe.test(`${it.title || ''} ${it.desc || ''}`)).slice(0, 4) : [];
+  const secTags = sec === 'Financial' ? /interest|rate|boj|bank|credit|fx|dollar|inflation/i
+    : sec === 'Manufacturing & Distribution' ? /oil|fuel|freight|shipping|food|import|tariff|fx|dollar|inflation/i
+    : /tourism|growth|gdp|boj|rate|fx|inflation/i;
+  const macroLocal = local.filter((it) => !directLocal.includes(it) && secTags.test(`${it.title || ''} ${(it.tags || []).join(' ')}`)).slice(0, 3);
+  const globalMatch = (d.gnews?.items || []).filter((it) => secTags.test(`${it.title || ''} ${(it.tags || []).join(' ')}`)).slice(0, 3);
+  return { directLocal, macroLocal, globalMatch };
+}
+function catalystFacts(d, sym) {
+  const F = d.forecasts; const s = F?.stocks?.[sym] || {};
+  const base = [stockFacts(d, sym)];
+  if (s.edge2?.rank) base.push(`Edge v2 rank #${s.edge2.rank} of ${s.edge2.of}: expected 3m excess ${signed(s.edge2.exp, 1)} minus cost ${fmt(s.edge2.cost, 1)}% = net ${signed(s.edge2.net, 1)}.`);
+  if (s.asym) base.push(`Asymmetric Top 5 screen: rank #${s.asym.rank} (${s.asym.band === 'buy' ? 'Top 5 buy zone' : 'hold band #6–#8'}), suggested limit-order zone J$${fmt(s.asym.limitLo, 2)}–J$${fmt(s.asym.limitHi, 2)} (${s.asym.entryNote}).`);
+  const reg = F?.regime || {};
+  if (reg.rates || reg.fx) base.push(`Jamaica macro regime: 3m T-bill ${reg.rates?.tbill3m ?? '—'}% (${reg.rates?.regime ?? 'n/a'}, 3m chg ${reg.rates?.chg3m ?? '—'} pts); USD/JMD ${reg.fx?.usdjmd ?? '—'} (${reg.fx?.regime ?? 'n/a'}).${s.signals?.sector ? ` Sector: ${s.signals.sector.name} (63d rel strength ${signed(s.signals.sector.rs63 ?? 0, 1)}).` : ''}`);
+  const posts = (d.jsenews?.posts || []).filter((p) => p.s === sym).slice(0, 6);
+  if (posts.length) {
+    base.push('DETAILED JSE ANNOUNCEMENTS (last 90 days):');
+    for (const p of posts) base.push(`- [${p.d.slice(0, 10)}] ${p.t}${p.x ? `: ${p.x.slice(0, 320)}` : ''}`);
+  } else {
+    base.push('DETAILED JSE ANNOUNCEMENTS: None matched in the last 90 days.');
+  }
+  const { directLocal, macroLocal, globalMatch } = matchExternalNews(d, sym);
+  if (directLocal.length) base.push(`JAMAICA BUSINESS PRESS (mentioning ${sym}):\n${directLocal.map((it) => `- [${it.source}] ${it.title}`).join('\n')}`);
+  if (macroLocal.length) base.push(`JAMAICA SECTOR & MACRO HEADLINES:\n${macroLocal.map((it) => `- [${it.source}] ${it.title}`).join('\n')}`);
+  if (globalMatch.length) base.push(`GLOBAL MACRO HEADLINES RELEVANT TO SECTOR:\n${globalMatch.map((it) => `- [${it.source}] ${it.title}`).join('\n')}`);
+  return base.join('\n');
+}
+function asymmetricFacts(d) {
+  const F = d.forecasts; const picks = F?.asymmetric?.picks || [];
+  const reg = F?.regime || {};
+  const L = [`As of ${F?.asof || ''}. Jamaica macro: 3m T-bill ${reg.rates?.tbill3m ?? '—'}% (${reg.rates?.regime ?? 'n/a'}), USD/JMD ${reg.fx?.usdjmd ?? '—'} (${reg.fx?.regime ?? 'n/a'}).`];
+  for (const p of picks.slice(0, 6)) {
+    const st = F.stocks?.[p.sym] || {};
+    L.push(`PICK #${p.rank} ${p.sym} (${p.band}): Net α ${signed(p.net, 1)}, MoS ${p.mos != null ? signed(p.mos, 0) : 'n/a'}, Profit YoY ${p.qYoy != null ? signed(p.qYoy, 0) : 'n/a'}, Hype ${p.hype}, Spread ${p.spread ?? 'n/a'}%, Limit zone J$${fmt(p.limitLo, 2)}–J$${fmt(p.limitHi, 2)} (${p.entryNote}).${st.chanceUpNet != null ? ` Chance beat costs: ${st.chanceUpNet}%.` : ''}${st.chance20 != null ? ` Chance +20%: ${fmt(st.chance20, 0)}%.` : ''}`);
+    const posts = (d.jsenews?.posts || []).filter((x) => x.s === p.sym).slice(0, 3);
+    if (posts.length) L.push(`  Recent JSE notices: ${posts.map((x) => `[${x.d.slice(0, 10)}] ${x.t}${x.x ? ` — ${x.x.slice(0, 160)}` : ''}`).join(' | ')}`);
+    const { directLocal } = matchExternalNews(d, p.sym);
+    if (directLocal.length) L.push(`  Local press: ${directLocal.slice(0, 2).map((x) => `[${x.source}] ${x.title}`).join(' | ')}`);
+  }
+  const topLocal = (d.news?.items || []).slice(0, 5);
+  if (topLocal.length) L.push(`TOP JAMAICA BUSINESS HEADLINES:\n${topLocal.map((x) => `- [${x.source}] ${x.title}`).join('\n')}`);
+  return L.join('\n');
+}
 function newsBlock(d, sym) {
   const L = (d.jsenews?.posts || []).filter((p) => p.s === sym).slice(0, 8);
   const ex = `ai-x-${sym}-${d.forecasts?.asof || ''}`; const nk = `ai-n-${sym}-${L.map((p) => p.id).join('.')}`;
+  const ck = `ai-cat-${sym}-${d.forecasts?.asof || ''}-${L.slice(0, 3).map((p) => p.id).join('.')}`;
   const evs = (d.forecasts?.events || []).filter((e) => e.sym === sym);
   return `${evs.length ? `<h4>From announcements</h4><div class="sigs">${evs.map(evRow).join('')}</div>` : ''}<h4>Ask the AI</h4>
-    ${aiButton('ai-explain', 'Explain this stock', ex)}${aiOut('ai-explain-out', ex)}
+    <div class="btnrow">${aiButton('ai-catalyst', 'AI Outlook & News Catalysts', ck)}${aiButton('ai-explain', 'Explain this stock', ex)}</div>
+    ${aiOut('ai-catalyst-out', ck)}${aiOut('ai-explain-out', ex)}
     <h4>Company announcements <small class="fine">last 90 days</small></h4>
     ${L.length ? `<div class="news">${L.map((p) => newsItem(p)).join('')}</div>${aiButton('ai-news', 'Summarise these announcements', nk)}${aiOut('ai-news-out', nk)}` : `<p class="fine">${d.jsenews ? 'No announcements matched to this stock in the last 90 days.' : 'Announcements load from your GitHub with the forecasts.'}</p>`}`;
 }
 function bindNews(root, d, sym) {
   const L = (d.jsenews?.posts || []).filter((p) => p.s === sym).slice(0, 8);
+  const bc = root.querySelector('#ai-catalyst'); if (bc) bc.addEventListener('click', () => runAi(bc, root.querySelector('#ai-catalyst-out'), bc.dataset.aikey, catalystPrompt(sym, catalystFacts(d, sym)), { maxTokens: 600 }));
   const b1 = root.querySelector('#ai-explain'); if (b1) b1.addEventListener('click', () => runAi(b1, root.querySelector('#ai-explain-out'), b1.dataset.aikey, explainPrompt(stockFacts(d, sym)), { maxTokens: 380 }));
   const b2 = root.querySelector('#ai-news'); if (b2) b2.addEventListener('click', () => runAi(b2, root.querySelector('#ai-news-out'), b2.dataset.aikey, newsPrompt(sym, L.slice(0, 6)), { maxTokens: 450 }));
 }

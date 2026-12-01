@@ -74,5 +74,5 @@ export async function carListings() {
 
 export const jacarsLinks = [
   ['Honda Civic on JaCars', 'https://www.jacars.net/cars/honda/civic/'],
-  ['Toyota 86 on JaCars', 'https://www.jacars.net/cars/toyota/86/'],
+  ['Toyota GT86 on JaCars', 'https://www.jacars.net/cars/toyota/gt86/'],
 ];

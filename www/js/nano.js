@@ -170,3 +170,29 @@ Write at most 8 bullet points starting with "• ", most important first: name t
 ANNOUNCEMENTS:
 ${posts.map((p) => `[${p.d.slice(0, 10)}] ${p.s || '?'}: ${p.t}${p.x ? ` — ${p.x.slice(0, 220)}` : ''}`).join('\n')}`;
 }
+
+export function catalystPrompt(sym, facts) {
+  return `You are an equity research analyst interpreting both quantitative signals and surrounding news/announcements for ${sym} on the Jamaica Stock Exchange over the next 3 to 6 months.
+${RULES}
+Connect the company announcements, Jamaica business headlines, and macro/sector context directly to the quantitative numbers (Edge v2, fair-value margin of safety, quarterly profit growth, spread, and +20% odds). Be explicit if no meaningful company news appeared recently.
+Write these exact sections, each bullet starting with "• ":
+3-6 MONTH DIRECTIONAL OUTLOOK: one bullet stating Bullish / Cautiously Bullish / Neutral / Cautious and the core thesis in 2 sentences.
+CATALYSTS FROM NEWS & FILINGS: 2–3 bullets citing specific announcements, earnings, dividends, insider trades, or local/macro tailwinds.
+HEADWINDS & RED FLAGS: 2–3 bullets on key risks (spread/liquidity, weak earnings, dilution, macro/FX/rate pressure, or negative headlines).
+WHAT TO WATCH NEXT: 1–2 bullets on the concrete catalyst that would confirm or break the thesis over the next 1–2 quarters.
+PRACTICAL PLAN: 1–2 bullets referencing the limit-order entry zone, 3–6 month hold horizon, and taking partial profit or trailing a stop near +20%.
+CONTEXT:
+${facts}`;
+}
+
+export function asymmetricBriefPrompt(facts) {
+  return `You are reviewing the Jamaica Stock Exchange Asymmetric Top 5 picks (built for consistent 3-month returns and higher 6-month +20% odds) together with their latest JSE filings, local Jamaica business headlines, and macro regime.
+${RULES}
+Judge which quantitative picks are backed by supportive news/catalysts and which carry news risks or macro headwinds.
+Write these exact sections, each bullet starting with "• ":
+STRONGEST NEWS & CATALYST BACKING: up to 3 picks — symbol, why its filings/earnings/news support the quantitative upside.
+WATCH OR WAIT (NEWS / RISK CHECK): up to 3 picks — any dilution, weak results, sector/macro headwind, wide spread, or lack of fresh catalysts.
+THIS WEEK'S ENTRY FOCUS: 2–3 bullets on which picks sit in the cleanest passive limit-order zone right now versus which to wait on with a lower bid.
+DATA:
+${facts}`;
+}

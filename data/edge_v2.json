@@ -752,5 +752,46 @@
    }
   }
  },
+ "asymmetric": {
+  "top": 5,
+  "keep": 8,
+  "rule": "Inside Edge v2 top 20 (liquid, calm hype < 45, at most 1 loss quarter): rank by 50% Edge v2 net alpha + 30% fair-value margin of safety + 20% profit YoY; buy top 5, hold until rank drops below #8",
+  "h63": {
+   "from": "2024-03-13",
+   "to": "2026-08-20",
+   "periods": 10,
+   "annNet": 31.8,
+   "annMarket": 0.6,
+   "avgExcess": 7.19,
+   "posPct": 90,
+   "beatPct": 83,
+   "t": 2.57,
+   "firstHalf": 6.81,
+   "secondHalf": 7.54,
+   "worstPeriod": -7.8,
+   "touch20Pct": 22.8,
+   "end20Pct": 15.2,
+   "loss15Pct": 1.4,
+   "since2026Excess": 9.3
+  },
+  "h126": {
+   "from": "2024-03-13",
+   "to": "2026-04-23",
+   "periods": 4,
+   "annNet": 37.2,
+   "annMarket": -3.9,
+   "avgExcess": 19.52,
+   "posPct": 96,
+   "beatPct": 92,
+   "t": 3.39,
+   "firstHalf": 16.0,
+   "secondHalf": 23.03,
+   "worstPeriod": -10.9,
+   "touch20Pct": 45.4,
+   "end20Pct": 34.6,
+   "loss15Pct": 3.8,
+   "since2026Excess": 35.1
+  }
+ },
  "forecastOrigins": 1071
 }

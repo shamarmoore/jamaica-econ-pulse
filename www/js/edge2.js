@@ -74,9 +74,41 @@ export function edge2Block(F, sym) {
   const th = Object.entries(e.themes || {}).filter(([k]) => (I.themes?.[k]?.weight || 0) > 0).sort((a, b) => b[1] - a[1]);
   const lab = (k) => esc(I.themes?.[k]?.label || k);
   const good = th.filter(([, v]) => v >= 70); const bad = th.filter(([, v]) => v <= 30).reverse();
+  const a = F?.stocks?.[sym]?.asym;
   return `<h4>Edge v2 · ${e.rank ? `#${e.rank} of ${e.of}` : 'not ranked (trades on fewer than half of days)'} · net ${pctCell(e.net)}</h4>
     <p>Expected 3-month gain over the market <b>${signed(e.exp, 1)}</b>, minus trading cost <b>${fmt(e.cost, 1)}%</b>${e.spread != null ? ` (usual spread ${fmt(e.spread, 1)}% + fees)` : ' (no recent quotes, so a high cost is assumed)'} = <b>${signed(e.net, 1)}</b>.</p>
+    ${a ? `<p class="now"><b>Asymmetric #${a.rank} (${a.band === 'buy' ? 'Top 5 buy zone' : 'Hold band #6–#8'})</b> · Limit entry zone <b>J$${fmt(a.limitLo, 2)}–J$${fmt(a.limitHi, 2)}</b>. ${esc(a.entryNote)}.</p>` : ''}
     ${good.length ? `<p><b>Strong themes:</b> ${good.map(([k, v]) => `${lab(k)} <small class="fine">(better than ${v}%)</small>`).join(' · ')}</p>` : ''}
     ${bad.length ? `<p><b>Weak themes:</b> ${bad.map(([k, v]) => `${lab(k)} <small class="fine">(better than ${v}%)</small>`).join(' · ')}</p>` : ''}
-    <p class="fine">Edge v2 runs next to the original Edge score and doesn’t replace it. See the Edge v2 section on the Trade page for how the two compare.</p>`;
+    <p class="fine">Edge v2 runs next to the original Edge score and doesn’t replace it. See the Asymmetric Top 5 and Edge v2 sections on the Trade page for full walk-forward comparisons.</p>`;
+}
+
+export function asymmetricCard(F, held = new Set(), aiBtnHtml = '', aiOutHtml = '') {
+  const A = F?.asymmetric; const picks = A?.picks || []; if (!picks.length) return '';
+  const buy = picks.filter((p) => p.band === 'buy');
+  const keep = picks.filter((p) => p.band === 'keep');
+  const s63 = A.stats?.h63; const s126 = A.stats?.h126;
+  const row = (p) => `<tr data-sym="${esc(p.sym)}">
+    <td>${p.rank}</td>
+    <td><b>${esc(p.sym)}</b>${held.has(p.sym) ? ' <span class="tag good">held</span>' : ''}${p.band === 'keep' ? ' <span class="tag ok">keep</span>' : ''}</td>
+    <td>${pctCell(p.net)}</td>
+    <td>${p.mos != null ? signed(p.mos, 0) : '—'}</td>
+    <td>${p.qYoy != null ? signed(p.qYoy, 0) : '—'}</td>
+    <td>J$${fmt(p.limitLo, 2)}–${fmt(p.limitHi, 2)}</td>
+  </tr>`;
+  return `<h2 class="sec">Asymmetric Top 5 <small>built for consistent 3-mo returns &amp; +20% upside</small></h2>
+    <p class="fine">Selects the 5 calmest, highest-upside stocks inside Edge v2’s top 20 (50% net alpha + 30% fair-value margin + 20% quarterly profit growth, low speculation). Hold existing picks until they drop below #8; enter with limit orders near the bid/midpoint instead of crossing the ask. Weekly flipping loses money on JSE’s 3.5% spread — use this weekly only to time passive entries.</p>
+    ${aiBtnHtml}${aiOutHtml}
+    <div class="tblwrap"><table class="yt pick"><thead><tr><th>#</th><th>Stock</th><th>Net α</th><th>MoS</th><th>Profit YoY</th><th>Limit zone</th></tr></thead><tbody>
+      ${buy.map(row).join('')}
+    </tbody></table></div>
+    ${keep.length ? `<details data-k="asym-keep"><summary>Hold band (#6–#8 — keep if already held)</summary><div class="tblwrap"><table class="yt pick"><tbody>${keep.map(row).join('')}</tbody></table></div></details>` : ''}
+    <div class="sigs">
+      ${s63 || s126 ? `<div class="sig"><div class="sig-h"><b>Walk-forward test (honest ask → bid + fees)</b>${s126?.t >= 3 ? '<span class="vchip good">Passes strict t ≥ 3</span>' : ''}</div>
+        <div class="tblwrap"><table class="yt"><thead><tr><th>Hold</th><th>Per year</th><th>Positive</th><th>Touch +20%</th><th>Loss ≤−15%</th><th>t-stat</th></tr></thead><tbody>
+          ${s63 ? `<tr><td><b>3 months</b></td><td>${pctCell(s63.annNet)}</td><td>${s63.posPct}%</td><td><b>${fmt(s63.touch20Pct, 1)}%</b></td><td>${fmt(s63.loss15Pct, 1)}%</td><td>${fmt(s63.t, 2)}</td></tr>` : ''}
+          ${s126 ? `<tr><td><b>6 months</b></td><td>${pctCell(s126.annNet)}</td><td>${s126.posPct}%</td><td><b>${fmt(s126.touch20Pct, 1)}%</b></td><td>${fmt(s126.loss15Pct, 1)}%</td><td>${fmt(s126.t, 2)}</td></tr>` : ''}
+        </tbody></table></div>
+        <div class="fine">${s63 ? `3-mo: beat market ${s63.beatPct}% of quarters (1st half ${signed(s63.firstHalf, 1)}, 2nd half ${signed(s63.secondHalf, 1)}, worst ${signed(s63.worstPeriod, 1)}). ` : ''}${s126 ? `6-mo: beat market ${s126.beatPct}% of periods vs ${signed(s126.annMarket, 1)}/yr market (worst ${signed(s126.worstPeriod, 1)}). Tip: at +20%, sell half or trail a −10% stop rather than capping the whole position.` : ''}</div></div>` : ''}
+    </div>`;
 }

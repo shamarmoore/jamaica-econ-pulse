@@ -420,6 +420,115 @@ def summary(sim, idx, frm=None):
             'worstPeriod': round(float(s.ret.min()) * 100, 1)}
 
 
+def asymmetric_rank(sub):
+    """Rank Edge v2 Top 20 calm, steady-profit stocks for high +20% upside asymmetry:
+    50% Edge v2 net alpha + 30% fair-value margin of safety + 20% latest quarterly profit YoY."""
+    c = sub[(sub.e2_rank <= 20) & (sub.hype < 45) & (sub.noloss >= -1)].copy()
+    if len(c) < 3:
+        c = sub[(sub.e2_rank <= 20) & (sub.hype < 45)].copy()
+    if len(c) == 0:
+        return pd.Series(dtype=float)
+    sc = (0.50 * c.e2_net.rank(pct=True) + 0.30 * c.mos.fillna(0).rank(pct=True)
+          + 0.20 * c.q_yoy.fillna(0).rank(pct=True))
+    return sc.sort_values(ascending=False)
+
+
+def asymmetric_study(D, df, sc_map, idx, y26, top=5, keep=8):
+    """Honest walk-forward back-test of the Asymmetric Top 5 (hold until #8) over both 3-month (63d) and 6-month (126d)
+    horizons, buying at closing ask and selling at closing bid with 0.5% fees each side and dividends included."""
+    fs = D.fs; P, TRI, BID, ASK, SPR20, V, N = fs.P, fs.TRI, D.BID, D.ASK, D.SPR20, fs.V, fs.N
+    all_t = sorted(sc_map.keys())
+    out = {'top': top, 'keep': keep,
+           'rule': 'Inside Edge v2 top 20 (liquid, calm hype < 45, at most 1 loss quarter): rank by 50% Edge v2 net alpha + 30% fair-value margin of safety + 20% profit YoY; buy top 5, hold until rank drops below #8'}
+    for H in (63, 126):
+        step_mult = H // STEP
+        rows = []
+        for k in range(step_mult):
+            seq = [t for i, t in enumerate(all_t) if i % step_mult == k]
+            picks, prev_hold = [], []
+            for t in seq:
+                e = t + 1
+                if e + H >= N:
+                    picks.append(None); prev_hold = []; continue
+                sc_t = sc_map[t].set_index('sym')
+                f = fs.features(t)
+                traded = (V.iloc[t - 59:t + 1] > 0).mean()
+                elig = [s for s in sc_t.index if s in f.index and traded[s] >= MIN_TRADED and ASK.iloc[e][s] > 0 and P.iloc[e][s] > 0]
+                if len(elig) < 15:
+                    picks.append(None); prev_hold = []; continue
+                sub = f.loc[elig].copy()
+                sub['e2_net'] = sc_t.loc[elig, 'net']
+                sub['e2_rank'] = sc_t.loc[elig, 'net'].rank(ascending=False)
+                sub['hype'] = D.HYPE.iloc[t][elig].fillna(0)
+                sub['mos'] = fs.MOS_REL.iloc[t][elig].fillna(0)
+                ranked = list(asymmetric_rank(sub).index)
+                if len(ranked) < min(3, top):
+                    picks.append(None); prev_hold = []; continue
+                if keep > top and prev_hold:
+                    kept = [s for s in prev_hold if s in set(ranked[:keep])][:top]
+                    fill = [s for s in ranked if s not in kept][:top - len(kept)]
+                    cur = kept + fill
+                else:
+                    cur = ranked[:top]
+                picks.append(cur); prev_hold = cur
+            for i, t in enumerate(seq):
+                pk = picks[i]
+                if not pk:
+                    continue
+                e = t + 1; x = e + H
+                prev = set(picks[i - 1] or []) if i else set()
+                nxt = set(picks[i + 1] or []) if i + 1 < len(picks) else set()
+                rs, hit20, end20, loss15 = [], [], [], []
+                for s in pk:
+                    gross = TRI.iloc[x][s] / TRI.iloc[e][s]
+                    new, leaving = s not in prev, s not in nxt
+                    if new:
+                        gross *= P.iloc[e][s] / ASK.iloc[e][s]
+                    if leaving:
+                        bid = BID.iloc[x][s]
+                        if not (bid > 0):
+                            sp = SPR20.iloc[x][s]
+                            bid = P.iloc[x][s] * (1 - (sp if pd.notna(sp) else UNKNOWN_SPREAD))
+                        gross *= bid / P.iloc[x][s]
+                    nr = min(gross - 1, 1.5) - FEE * new - FEE * leaving
+                    rs.append(nr)
+                    ask_e = ASK.iloc[e][s]
+                    hit20.append(bool((BID[s].iloc[e + 1:x + 1] >= ask_e * 1.20 / ((1 - FEE) ** 2)).any()))
+                    end20.append(nr >= 0.20)
+                    loss15.append(nr <= -0.15)
+                g = df[(df.t == t) & (df.traded >= MIN_TRADED)]
+                mk = float((TRI.iloc[x][g.sym] / TRI.iloc[e][g.sym] - 1).clip(-0.6, 1.0).mean())
+                rows.append({'t': t, 'seq': k, 'ret': float(np.mean(rs)), 'mkt': mk,
+                             'touch20': float(np.mean(hit20)), 'end20': float(np.mean(end20)), 'loss15': float(np.mean(loss15))})
+        sim = pd.DataFrame(rows)
+        if len(sim) < 3:
+            continue
+        ex = sim.ret - sim.mkt
+        ann = lambda a: (np.prod(1 + a) ** ((252 / H) / len(a)) - 1) * 100
+        per = [ann(g.ret.values) for _, g in sim.groupby('seq') if len(g) >= 2]
+        mper = [ann(g.mkt.values) for _, g in sim.groupby('seq') if len(g) >= 2]
+        t_stat = ex.mean() / (ex.std() / np.sqrt(len(ex))) / np.sqrt(step_mult) if ex.std() > 0 else 0
+        half = sorted(sim.t.unique())[len(sim.t.unique()) // 2]
+        s26 = sim[sim.t >= y26]
+        out[f'h{H}'] = {
+            'from': str(idx[sim.t.min()].date()), 'to': str(idx[sim.t.max()].date()),
+            'periods': int(len(sim) / step_mult + 0.5),
+            'annNet': round(float(np.mean(per)), 1), 'annMarket': round(float(np.mean(mper)), 1),
+            'avgExcess': round(float(ex.mean()) * 100, 2),
+            'posPct': round(float((sim.ret > 0).mean()) * 100),
+            'beatPct': round(float((ex > 0).mean()) * 100),
+            't': round(float(t_stat), 2),
+            'firstHalf': round(float(ex[sim.t < half].mean()) * 100, 2),
+            'secondHalf': round(float(ex[sim.t >= half].mean()) * 100, 2),
+            'worstPeriod': round(float(sim.ret.min()) * 100, 1),
+            'touch20Pct': round(float(sim.touch20.mean()) * 100, 1),
+            'end20Pct': round(float(sim.end20.mean()) * 100, 1),
+            'loss15Pct': round(float(sim.loss15.mean()) * 100, 1),
+            'since2026Excess': round(float((s26.ret - s26.mkt).mean()) * 100, 1) if len(s26) else None,
+        }
+    return out
+
+
 def study():
     import factor_study as fs
     D = Data(fs)
@@ -435,8 +544,12 @@ def study():
     res = {'v1': {'close': summary(simulate(D, df, r1, honest=False, fee=0.01), idx, split),
                   'honest': summary(s1, idx, split), 'honestKeep': summary(simulate(D, df, r1, keep=KEEP_RANK), idx, split),
                   'honestSkipDay': summary(simulate(D, df, r1, lag=1), idx, split), 'since2026': summary(s1, idx, y26)}}
+    full_sc = None
     for name in VARIANTS:
-        rk = walk(df, Z, name)
+        if name == 'full':
+            rk, full_sc = walk(df, Z, name, return_scores=True)
+        else:
+            rk = walk(df, Z, name)
         sim = simulate(D, df, rk)
         res[name] = {'walk': summary(sim, idx), 'common': summary(sim, idx, split)}
         if name == 'full':
@@ -449,11 +562,13 @@ def study():
             res[name]['since2026'] = summary(sim, idx, y26)
         print(name, json.dumps(res[name]))
     print('v1', json.dumps(res['v1']))
+    asym = asymmetric_study(D, df, full_sc, idx, y26)
+    print('ASYMMETRIC', json.dumps(asym))
     known = df.t + 1 + HOLD + 1 <= fs.N - 1
     model = fit(df[known], Z, THEMES)
     out = {'made': str(idx[-1].date()), 'hold': HOLD, 'fee': FEE, 'step': STEP, 'selectT': SELECT_T, 'keepRank': KEEP_RANK,
            'basis': 'buy at the closing ask, sell at the closing bid, 0.5% fees each side, dividends included, top 10 held 3 months (hold buffer: keep until #15)',
-           'v1Split': str(idx[split].date()), 'model': model, 'themes': THEMES, 'results': res,
+           'v1Split': str(idx[split].date()), 'model': model, 'themes': THEMES, 'results': res, 'asymmetric': asym,
            'forecastOrigins': int(D.FC.dropna(how='all').index.nunique()) if len(D.FC) else 0}
     json.dump(out, open(OUT, 'w', encoding='utf-8'), indent=1, default=float)
     import test_registry
@@ -479,7 +594,8 @@ def today(out, fs):
     s = score(f, Zt, model, THEMES).set_index('sym')
     ranked = s[s.traded >= MIN_TRADED].sort_values('net', ascending=False)
     rank = {k: i + 1 for i, k in enumerate(ranked.index)}
-    spread = f.set_index('sym').spread
+    f_idx = f.set_index('sym')
+    spread = f_idx.spread
     for k, r in s.iterrows():
         if k not in out['stocks']:
             continue
@@ -488,6 +604,52 @@ def today(out, fs):
                                      'spread': None if pd.isna(spread[k]) else round(float(spread[k]) * 100, 1),
                                      'keep': bool(rank.get(k) and rank[k] <= KEEP_RANK),
                                      'themes': {th[3:]: round(float(r[th])) for th in s.columns if th.startswith('th_') and pd.notna(r[th])}}
+    # ---- Asymmetric Top 5 (consistent 3-month & 6-month +20% shortlist + passive weekly limit-order zones) ----
+    elig_syms = list(ranked.index)
+    sub = f_idx.loc[elig_syms].copy()
+    sub['e2_net'] = ranked['net']
+    sub['e2_rank'] = pd.Series(rank)
+    sub['hype'] = sub['hype'].fillna(0)
+    sub['mos'] = fs.MOS_REL.iloc[t][elig_syms].fillna(0)
+    asym_sc = asymmetric_rank(sub)
+    asym_picks = []
+    for ai, sym in enumerate(asym_sc.index[:8], start=1):
+        if sym not in out['stocks']:
+            continue
+        px = float(fs.P[sym].iloc[t])
+        bid = float(D.BID[sym].iloc[t]) if pd.notna(D.BID[sym].iloc[t]) and D.BID[sym].iloc[t] > 0 else None
+        ask = float(D.ASK[sym].iloc[t]) if pd.notna(D.ASK[sym].iloc[t]) and D.ASK[sym].iloc[t] > 0 else None
+        mid = float(D.MID[sym].iloc[t]) if pd.notna(D.MID[sym].iloc[t]) and D.MID[sym].iloc[t] > 0 else px
+        dip5 = float(-sub.at[sym, 'rev5m']) * 100 if pd.notna(sub.at[sym, 'rev5m']) else None  # actual 5d % move
+        mos_v = float(sub.at[sym, 'mos']) * 100 if pd.notna(sub.at[sym, 'mos']) else None
+        qy_v = float(sub.at[sym, 'q_yoy']) * 100 if pd.notna(sub.at[sym, 'q_yoy']) else None
+        sp_v = float(spread[sym]) * 100 if pd.notna(spread[sym]) else None
+        lim_lo = round(bid, 2) if bid else round(px * (1 - (sp_v or 3.0) / 200), 2)
+        lim_hi = round(mid, 2) if mid else round(px, 2)
+        if lim_lo > lim_hi:
+            lim_lo, lim_hi = lim_hi, lim_lo
+        entry_note = ('Mild weekly pullback — good limit-order window' if dip5 is not None and dip5 <= -1.5
+                      else 'Extended this week — rest a patient bid near midpoint' if dip5 is not None and dip5 >= 4.0
+                      else 'Steady — use a limit order near bid/midpoint to save the spread')
+        rec = {
+            'rank': ai, 'sym': sym, 'band': 'buy' if ai <= 5 else 'keep',
+            'score': round(float(asym_sc[sym]) * 100), 'edge2Rank': rank.get(sym),
+            'net': round(float(ranked.at[sym, 'net']) * 100, 1),
+            'mos': None if mos_v is None else round(mos_v, 0),
+            'qYoy': None if qy_v is None else round(qy_v, 0),
+            'hype': round(float(sub.at[sym, 'hype'])),
+            'spread': None if sp_v is None else round(sp_v, 1),
+            'close': round(px, 2), 'bid': None if bid is None else round(bid, 2), 'ask': None if ask is None else round(ask, 2),
+            'limitLo': lim_lo, 'limitHi': lim_hi,
+            'dip5d': None if dip5 is None else round(dip5, 1),
+            'entryNote': entry_note,
+        }
+        asym_picks.append(rec)
+        out['stocks'][sym]['asym'] = {'rank': ai, 'band': rec['band'], 'score': rec['score'], 'limitLo': lim_lo, 'limitHi': lim_hi, 'entryNote': entry_note}
+    out['asymmetric'] = {
+        'picks': asym_picks,
+        'stats': S.get('asymmetric') or {},
+    }
     labels = {**fs.FEATURE_LABELS, **EXTRA_LABELS}
     R = S['results']
     import test_registry

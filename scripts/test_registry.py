@@ -75,6 +75,13 @@ def _edge_v2(v2):
             continue
         out.append({'id': 'edge_v1/realistic_fills' if name == 'v1' else f'edge_v2/{name}', 'family': 'edge_v2', 'n': w['periods'] * 3, 't': w['t'], 'tAdj': w['t'], 'hold': 63, 'holdAssumed': False,
                     'effect': w['avgExcess'], 'first': w['firstHalf'], 'second': w['secondHalf'], 'studyVerdict': 'walk-forward back-test'})
+    asym = (v2 or {}).get('asymmetric') or {}
+    for h in (63, 126):
+        w = asym.get(f'h{h}')
+        if w:
+            mult = max(1, h // 21)
+            out.append({'id': f'edge_v2/asymmetric_h{h}', 'family': 'edge_v2', 'n': w['periods'] * mult, 't': w['t'], 'tAdj': w['t'], 'hold': h, 'holdAssumed': False,
+                        'effect': w['avgExcess'], 'first': w['firstHalf'], 'second': w['secondHalf'], 'studyVerdict': 'walk-forward back-test'})
     return out
 
 

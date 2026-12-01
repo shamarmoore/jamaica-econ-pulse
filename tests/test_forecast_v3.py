@@ -40,6 +40,17 @@ class TestForecastV3(unittest.TestCase):
         self.assertIn('chanceUp', sample)
         self.assertIn('chanceUpNet', sample)
         self.assertIn('chance20', sample)
+        self.assertIn('asymmetric', fc)
+        self.assertGreaterEqual(len(fc['asymmetric']['picks']), 5)
+        self.assertGreater(fc['asymmetric']['stats']['h63']['posPct'], 75)
+        self.assertGreater(fc['asymmetric']['stats']['h126']['t'], 3.0)
+
+    def test_jacars_snapshot_present_and_valid(self):
+        with open(os.path.join(ROOT, 'data/cars.json'), encoding='utf-8') as f:
+            cars = json.load(f)
+        self.assertEqual(cars['source'], 'JaCars')
+        self.assertGreater(len(cars['items']), 10)
+        self.assertTrue(all(x['model'] in ('civic', 'gt86') for x in cars['items']))
 
 
 if __name__ == '__main__':

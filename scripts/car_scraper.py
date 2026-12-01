@@ -1,14 +1,17 @@
-"""Parse saved JaCars pages or fetch a bounded snapshot with Scrapling.
+"""Parse saved JaCars pages or fetch a bounded snapshot via polite HTTP (or optional Scrapling stealth).
 
-Needs: pip install -r requirements-scraper.txt, then `scrapling install` once for the browser.
+Supports both Next.js App Router RSC payloads (self.__next_f.push) and legacy __NEXT_DATA__ pages, with zero
+third-party dependencies required for normal fetching and parsing.
   python scripts/car_scraper.py parse jacars saved_page.html            -> JSON list of listings
   python scripts/car_scraper.py fetch jacars --output data/cars.json    -> {items, fetched, source, pages}
-fetch reads at most 5 pages per model, one at a time, 5+ seconds apart. A blocked run keeps the last snapshot.
+fetch reads at most 5 pages per model, one at a time, 5+ seconds apart. A failed run keeps the last snapshot.
 """
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
+from urllib.request import Request, urlopen
 import argparse
 import json
 import math
@@ -18,8 +21,6 @@ import re
 import sys
 import tempfile
 import time
-
-from scrapling.parser import Selector
 
 MODELS = {
     'civic': re.compile(r'\bhonda\s+civic\b|\bcivic\b', re.I),
@@ -33,8 +34,12 @@ YEAR = re.compile(r'\b(19[89]\d|20[0-3]\d)\b')
 PRICE_RANGE = (200_000, 60_000_000)  # JMD; outside this a "price" is a deposit, a part or a typo
 SEARCHES = {
     'civic': 'https://www.jacars.net/cars/honda/civic/',
-    'gt86': 'https://www.jacars.net/cars/toyota/86/',
+    'gt86': 'https://www.jacars.net/cars/toyota/gt86/',
 }
+USER_AGENT = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+              '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
+NEXT_DATA_RE = re.compile(r'<script[^>]*\bid=["\']__NEXT_DATA__["\'][^>]*>(.*?)</script>', re.S | re.I)
+NEXT_F_RE = re.compile(r'self\.__next_f\.push\(\[1,"((?:\\.|[^"\\])*)"\]\)', re.S)
 
 
 @dataclass(frozen=True)
@@ -67,19 +72,49 @@ def jmd_price(digits, currency):
     return value if PRICE_RANGE[0] <= value < PRICE_RANGE[1] else None
 
 
+def _rsc_listing(html):
+    """Extract {'adverts': [...], 'next_page': ...} from Next.js App Router self.__next_f.push chunks."""
+    chunks = NEXT_F_RE.findall(html)
+    if not chunks:
+        return None
+    parts = []
+    for chunk in chunks:
+        try:
+            parts.append(json.loads(f'"{chunk}"'))
+        except json.JSONDecodeError:
+            parts.append(chunk)
+    stream = ''.join(parts)
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r'"adverts"\s*:\s*\[', stream):
+        arr_start = match.end() - 1
+        try:
+            adverts, end_pos = decoder.raw_decode(stream, arr_start)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(adverts, list) and all(isinstance(ad, dict) and ad.get('id') for ad in adverts):
+            tail = stream[max(0, match.start() - 1200):min(len(stream), end_pos + 1200)]
+            np_match = re.search(r'"next_page"\s*:\s*(null|false|true|\d+|"[^"]*")', tail)
+            next_page = json.loads(np_match.group(1)) if np_match else None
+            return {'adverts': adverts, 'next_page': next_page}
+    return None
+
+
 def listing_data(html):
-    """A JaCars listing page carries its ads as JSON in the Next.js __NEXT_DATA__ script."""
-    script = Selector(html).css('script#__NEXT_DATA__::text').get()
-    if not script:
-        raise ValueError('No __NEXT_DATA__ script in this page; it is not a JaCars listing page or its layout changed.')
-    try:
-        listing = json.loads(script)['props']['pageProps']['initialState']['adverts']['listing']
-        adverts = listing['adverts']
-    except (KeyError, TypeError, json.JSONDecodeError) as error:
-        raise ValueError(f'__NEXT_DATA__ has no adverts list (missing {error}); the page layout changed.') from None
-    if not isinstance(adverts, list) or any(not isinstance(ad, dict) or not ad.get('id') for ad in adverts):
-        raise ValueError('__NEXT_DATA__ has an invalid adverts list; the page layout changed.')
-    return listing
+    """A JaCars listing page carries its ads as JSON in either __NEXT_DATA__ (legacy) or __next_f RSC chunks."""
+    m = NEXT_DATA_RE.search(html)
+    if m:
+        try:
+            listing = json.loads(m.group(1))['props']['pageProps']['initialState']['adverts']['listing']
+            adverts = listing['adverts']
+        except (KeyError, TypeError, json.JSONDecodeError) as error:
+            raise ValueError(f'__NEXT_DATA__ has no adverts list (missing {error}); the page layout changed.') from None
+        if not isinstance(adverts, list) or any(not isinstance(ad, dict) or not ad.get('id') for ad in adverts):
+            raise ValueError('__NEXT_DATA__ has an invalid adverts list; the page layout changed.')
+        return listing
+    rsc = _rsc_listing(html)
+    if rsc is not None:
+        return rsc
+    raise ValueError('No __NEXT_DATA__ or Next.js listing payload in this page; it is not a JaCars listing page or its layout changed.')
 
 
 def parse_jacars(html, base_url='https://www.jacars.net/'):
@@ -117,8 +152,43 @@ def posted_date(posted, now):
     return (now - timedelta(**{f'{m.group(2)}s': count})).date().isoformat()
 
 
-def scrape_jacars(models=None, pages=2, delay=8.0, timeout=45000, real_chrome=False):
-    """Reuse one hidden browser; stop on blocks or malformed pages, without publishing partial data."""
+@dataclass
+class HttpResponse:
+    url: str
+    html_content: str
+    status: int
+
+
+class PlainHttpSession:
+    """Polite stdlib HTTP fetcher for JaCars (no browser required when JaCars serves SSR HTML directly)."""
+
+    def __init__(self, timeout=45000):
+        self.timeout_s = max(5.0, timeout / 1000.0)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def fetch(self, url):
+        req = Request(url, headers={
+            'User-Agent': USER_AGENT,
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.9',
+        })
+        try:
+            with urlopen(req, timeout=self.timeout_s) as resp:
+                body = resp.read().decode('utf-8', 'replace')
+                return HttpResponse(url=resp.geturl(), html_content=body, status=getattr(resp, 'status', 200))
+        except HTTPError as err:
+            return HttpResponse(url=err.geturl() or url, html_content='', status=err.code)
+        except URLError as err:
+            raise RuntimeError(f'JaCars network error: {err.reason}') from err
+
+
+def scrape_jacars(models=None, pages=2, delay=8.0, timeout=45000, real_chrome=False, stealth=False):
+    """Fetch bounded JaCars search pages politely; stop on blocks or malformed pages without publishing partial data."""
     models = list(dict.fromkeys(models if models is not None else SEARCHES))
     if not models or any(model not in SEARCHES for model in models):
         raise ValueError('Choose civic and/or gt86.')
@@ -128,17 +198,19 @@ def scrape_jacars(models=None, pages=2, delay=8.0, timeout=45000, real_chrome=Fa
         raise ValueError('delay must be at least 5 seconds.')
     if not 1000 <= timeout <= 120000:
         raise ValueError('timeout must be between 1000 and 120000 milliseconds.')
-    try:
-        from scrapling.fetchers import StealthySession
-    except ImportError as error:
-        raise RuntimeError('Install requirements-scraper.txt and run `scrapling install`.') from error
+
+    if stealth or real_chrome:
+        try:
+            from scrapling.fetchers import StealthySession
+        except ImportError as error:
+            raise RuntimeError('Install requirements-scraper.txt and run `scrapling install`.') from error
+        ctx = StealthySession(headless=True, real_chrome=real_chrome, max_pages=1,
+                              timeout=timeout, retries=1, google_search=False)
+    else:
+        ctx = PlainHttpSession(timeout=timeout)
 
     items, seen, requested = [], set(), []
-    # No parallel tabs, proxy rotation, or retry loops. Browser identity and cookies
-    # remain consistent for the whole run. A residual challenge aborts the snapshot.
-    with StealthySession(headless=True, real_chrome=real_chrome, max_pages=1,
-                         timeout=timeout, retries=1, google_search=False,
-                         solve_cloudflare=True) as session:
+    with ctx as session:
         for model in models:
             search = SEARCHES[model]
             previous_ids = set()
@@ -188,7 +260,7 @@ def write_snapshot(path, snapshot):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Parse saved car listings or fetch JaCars with Scrapling.')
+    parser = argparse.ArgumentParser(description='Parse saved car listings or fetch JaCars.')
     sub = parser.add_subparsers(dest='command', required=True)
     parse = sub.add_parser('parse')
     parse.add_argument('source', choices=sorted(PARSERS))
@@ -198,8 +270,9 @@ def main(argv=None):
     fetch.add_argument('--model', action='append', choices=sorted(SEARCHES), help='Repeat to select models; default: both.')
     fetch.add_argument('--pages', type=int, default=2, help='Maximum pages per model (1-5).')
     fetch.add_argument('--delay', type=float, default=8, help='Seconds between pages, plus jitter (minimum 5).')
-    fetch.add_argument('--timeout', type=int, default=45000, help='Browser timeout in milliseconds.')
-    fetch.add_argument('--real-chrome', action='store_true', help='Use installed Google Chrome.')
+    fetch.add_argument('--timeout', type=int, default=45000, help='Request timeout in milliseconds.')
+    fetch.add_argument('--real-chrome', action='store_true', help='Use installed Google Chrome via Scrapling.')
+    fetch.add_argument('--stealth', action='store_true', help='Use Scrapling headless browser instead of plain HTTP.')
     fetch.add_argument('--output', type=Path, help='Atomically write a snapshot; otherwise print JSON.')
     args = parser.parse_args(argv)
     try:
@@ -207,7 +280,7 @@ def main(argv=None):
             with open(args.path, encoding='utf-8') as page:
                 payload = [asdict(x) for x in PARSERS[args.source](page.read())]
         else:
-            payload = scrape_jacars(args.model, args.pages, args.delay, args.timeout, args.real_chrome)
+            payload = scrape_jacars(args.model, args.pages, args.delay, args.timeout, args.real_chrome, args.stealth)
             if args.output:
                 write_snapshot(args.output, payload)
                 print(f"Saved {len(payload['items'])} listings to {args.output}", file=sys.stderr)

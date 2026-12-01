@@ -1,8 +1,8 @@
 {
  "updated": "2026-11-27",
  "summary": {
-  "tests": 164,
-  "active": 164,
+  "tests": 166,
+  "active": 166,
   "passLoose": 98,
   "edges": [
    "factor/h21/bm_proxy_pe_low",
@@ -59,7 +59,7 @@
    "idea/volume_breakout/tight_2x/hold21",
    "idea/volume_breakout/tight_3x/hold21"
   ],
-  "luckExpected": 8.2,
+  "luckExpected": 8.3,
   "bar": "overlap-adjusted |t| >= 3, same sign in both halves, at least 30 cases",
   "passStrict": 51
  },
@@ -78,6 +78,38 @@
    "studyVerdict": "walk-forward back-test",
    "verdict": "not proven",
    "firstSeen": "2026-11-13",
+   "status": "active"
+  },
+  {
+   "id": "edge_v2/asymmetric_h126",
+   "family": "edge_v2",
+   "n": 24,
+   "t": 3.39,
+   "tAdj": 3.39,
+   "hold": 126,
+   "holdAssumed": false,
+   "effect": 19.52,
+   "first": 16.0,
+   "second": 23.03,
+   "studyVerdict": "walk-forward back-test",
+   "verdict": "not proven",
+   "firstSeen": "2026-11-27",
+   "status": "active"
+  },
+  {
+   "id": "edge_v2/asymmetric_h63",
+   "family": "edge_v2",
+   "n": 30,
+   "t": 2.57,
+   "tAdj": 2.57,
+   "hold": 63,
+   "holdAssumed": false,
+   "effect": 7.19,
+   "first": 6.81,
+   "second": 7.54,
+   "studyVerdict": "walk-forward back-test",
+   "verdict": "not proven",
+   "firstSeen": "2026-11-27",
    "status": "active"
   },
   {
