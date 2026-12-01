@@ -88,6 +88,6 @@ export async function carListings() {
 }
 
 export const jacarsLinks = [
-  ['Honda Civic on JaCars', 'https://www.jacars.net/cars/honda/civic/'],
-  ['Toyota GT86 on JaCars', 'https://www.jacars.net/cars/toyota/gt86/'],
+  ['Honda Civic on JaCars (RHD)', 'https://www.jacars.net/cars/honda/civic/right-hand-drive---1/'],
+  ['Toyota GT86 on JaCars (RHD)', 'https://www.jacars.net/cars/toyota/gt86/right-hand-drive---1/'],
 ];

@@ -33,8 +33,9 @@ LHD = re.compile(r'\b(left[\s-]*hand[\s-]*drive|lhd|left[\s-]*hand)\b', re.I)
 YEAR = re.compile(r'\b(19[89]\d|20[0-3]\d)\b')
 PRICE_RANGE = (200_000, 60_000_000)  # JMD; outside this a "price" is a deposit, a part or a typo
 SEARCHES = {
-    'civic': 'https://www.jacars.net/cars/honda/civic/',
-    'gt86': 'https://www.jacars.net/cars/toyota/gt86/',
+    # attrs__right-hand-drive: 1 = Right (RHD), 2 = Left (LHD)
+    'civic': 'https://www.jacars.net/cars/honda/civic/right-hand-drive---1/',
+    'gt86': 'https://www.jacars.net/cars/toyota/gt86/right-hand-drive---1/',
 }
 USER_AGENT = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
               '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')

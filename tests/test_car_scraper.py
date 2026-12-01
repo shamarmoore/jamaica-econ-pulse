@@ -77,7 +77,7 @@ class FakeSession:
         return FakeSession.pages[url]
 
 
-CIVIC = 'https://www.jacars.net/cars/honda/civic/'
+CIVIC = 'https://www.jacars.net/cars/honda/civic/right-hand-drive---1/'
 
 
 class JaCarsRscParserTests(unittest.TestCase):
