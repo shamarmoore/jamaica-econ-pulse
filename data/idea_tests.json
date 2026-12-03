@@ -153,16 +153,16 @@
    "reachedResistancePct": 9
   },
   "withoutVolume": {
-   "n": 363,
+   "n": 364,
    "months": 51,
-   "avgExcess": -6.25,
-   "median": -9.12,
+   "avgExcess": -6.28,
+   "median": -9.15,
    "winRate": 23,
    "t": -8.69,
    "firstHalf": -6.79,
-   "secondHalf": -5.68,
+   "secondHalf": -5.74,
    "verdict": "negative edge (avoid)",
-   "avgDaysHeld": 32.0,
+   "avgDaysHeld": 31.9,
    "reachedResistancePct": 14
   },
   "explain": "Channel = 120-day range 15\u201380% wide with no strong trend and at least 3 closes near both the floor and the ceiling. Buy when price is within 5% of the floor and closes up (with volume \u22651.5\u00d7 its 20-day average for the volume version); sell near the ceiling, stop 5% under the floor, or after 3 months."
@@ -255,23 +255,23 @@
    "verdict": "no reliable edge"
   },
   "preExDividend10d": {
-   "n": 471,
+   "n": 472,
    "months": 55,
    "avgExcess": 0.81,
-   "median": 0.13,
+   "median": 0.14,
    "winRate": 52,
-   "t": 1.62,
+   "t": 1.78,
    "firstHalf": 1.52,
    "secondHalf": 0.25,
    "verdict": "weak edge"
   },
   "postExDividend5d": {
-   "n": 471,
+   "n": 472,
    "months": 55,
    "avgExcess": 0.17,
    "median": -0.03,
-   "winRate": 49,
-   "t": 0.38,
+   "winRate": 50,
+   "t": 0.39,
    "firstHalf": -0.13,
    "secondHalf": 0.41,
    "verdict": "no reliable edge"
@@ -280,8 +280,8 @@
    "last3Days": 1.63,
    "first3DaysNextMonth": -0.59,
    "typical3Days": 0.11,
-   "tLast3": 8.86,
-   "tFirst3": -5.33,
+   "tLast3": 8.89,
+   "tFirst3": -5.3,
    "months": 54,
    "verdict": "edge for timing: prices tend to rise into month end and give some back early next month",
    "tradeAfterCosts": -1.37
@@ -348,44 +348,44 @@
  },
  "position_sizing": {
   "equal": {
-   "annReturn": 17.6,
+   "annReturn": 17.2,
    "quarterlyVol": 5.3,
-   "returnPerRisk": 0.81,
-   "maxDrawdown": -4.2,
+   "returnPerRisk": 0.78,
+   "maxDrawdown": -4.9,
    "worstQuarter": -4.8,
-   "beatMarketPct": 87
+   "beatMarketPct": 85
   },
   "inverseVol": {
-   "annReturn": 21.3,
+   "annReturn": 21.2,
    "quarterlyVol": 5.9,
-   "returnPerRisk": 0.87,
-   "maxDrawdown": -4.6,
-   "worstQuarter": -4.3,
+   "returnPerRisk": 0.86,
+   "maxDrawdown": -4.9,
+   "worstQuarter": -5.5,
    "beatMarketPct": 87
   },
   "scoreWeighted": {
-   "annReturn": 22.9,
-   "quarterlyVol": 5.3,
-   "returnPerRisk": 1.01,
-   "maxDrawdown": -3.2,
-   "worstQuarter": -4.1,
-   "beatMarketPct": 91
+   "annReturn": 22.6,
+   "quarterlyVol": 5.4,
+   "returnPerRisk": 0.99,
+   "maxDrawdown": -3.6,
+   "worstQuarter": -4.3,
+   "beatMarketPct": 89
   },
   "top5equal": {
-   "annReturn": 27.5,
-   "quarterlyVol": 6.3,
-   "returnPerRisk": 1.03,
-   "maxDrawdown": -4.1,
-   "worstQuarter": -4.7,
+   "annReturn": 28.0,
+   "quarterlyVol": 6.2,
+   "returnPerRisk": 1.05,
+   "maxDrawdown": -4.4,
+   "worstQuarter": -6.7,
    "beatMarketPct": 89
   },
   "equalKeepTop20": {
-   "annReturn": 20.1,
+   "annReturn": 19.9,
    "quarterlyVol": 4.6,
    "returnPerRisk": 1.03,
-   "maxDrawdown": -2.6,
-   "worstQuarter": -4.5,
-   "beatMarketPct": 91
+   "maxDrawdown": -3.0,
+   "worstQuarter": -3.3,
+   "beatMarketPct": 93
   },
   "market": {
    "annReturn": -1.5,
@@ -447,11 +447,11 @@
    "median": -4.22,
    "winRate": 30,
    "t": -8.62,
-   "firstHalf": -4.05,
-   "secondHalf": -3.34,
+   "firstHalf": -4.06,
+   "secondHalf": -3.33,
    "verdict": "negative edge (avoid)"
   },
-  "coverageDays": 1275,
+  "coverageDays": 1276,
   "explain": "Spread = (closing ask \u2212 closing bid) \u00f7 mid-price. Z-score compares today\u2019s spread with its own 20-day average; a big negative z means buyers and sellers suddenly agree on price."
  },
  "rates": {
@@ -552,42 +552,42 @@
   ],
   "period": [
    "2024-03-04",
-   "2026-12-02"
+   "2026-12-03"
   ],
   "explain": "USD/JMD 20-day change (daily rates from March 2024). \u201cJ$ weakening fast\u201d = more than 0.5% in 20 trading days. USD-linked = stocks quoted in or paying dividends in US dollars."
  },
  "insiders": {
   "buy21": {
-   "n": 341,
-   "months": 54,
-   "avgExcess": -2.45,
+   "n": 342,
+   "months": 55,
+   "avgExcess": -2.46,
    "median": -3.73,
-   "winRate": 28,
-   "t": -5.05,
+   "winRate": 27,
+   "t": -5.22,
    "firstHalf": -2.89,
-   "secondHalf": -2.11,
+   "secondHalf": -2.13,
    "verdict": "negative edge (avoid)"
   },
   "buy63": {
-   "n": 326,
-   "months": 52,
-   "avgExcess": -2.19,
-   "median": -3.98,
-   "winRate": 34,
-   "t": -2.21,
+   "n": 327,
+   "months": 53,
+   "avgExcess": -2.14,
+   "median": -3.97,
+   "winRate": 35,
+   "t": -1.95,
    "firstHalf": -4.31,
-   "secondHalf": -0.44,
-   "verdict": "negative edge (avoid)"
+   "secondHalf": -0.37,
+   "verdict": "weak negative"
   },
   "directorBuy63": {
-   "n": 161,
-   "months": 48,
-   "avgExcess": -1.55,
-   "median": -2.95,
+   "n": 162,
+   "months": 49,
+   "avgExcess": -1.46,
+   "median": -2.91,
    "winRate": 36,
-   "t": -1.75,
+   "t": -1.45,
    "firstHalf": -2.94,
-   "secondHalf": 0.02,
+   "secondHalf": 0.18,
    "verdict": "no reliable edge"
   },
   "connectedBuy63": {
@@ -613,14 +613,14 @@
    "verdict": "negative edge (avoid)"
   },
   "clusterBuy63": {
-   "n": 155,
+   "n": 156,
    "months": 48,
-   "avgExcess": -1.47,
-   "median": -4.4,
-   "winRate": 39,
-   "t": -1.11,
+   "avgExcess": -1.51,
+   "median": -4.44,
+   "winRate": 38,
+   "t": -1.26,
    "firstHalf": -3.95,
-   "secondHalf": 0.53,
+   "secondHalf": 0.43,
    "verdict": "no reliable edge"
   },
   "sell21": {
@@ -668,14 +668,14 @@
    "verdict": "negative edge (avoid)"
   },
   "buy63_holding": {
-   "n": 326,
-   "months": 52,
-   "avgExcess": 0.81,
-   "median": -0.98,
+   "n": 327,
+   "months": 53,
+   "avgExcess": 0.86,
+   "median": -0.97,
    "winRate": 45,
-   "t": 0.38,
+   "t": 0.62,
    "firstHalf": -1.31,
-   "secondHalf": 2.56,
+   "secondHalf": 2.63,
    "verdict": "no reliable edge"
   },
   "sell63_holding": {
@@ -700,11 +700,11 @@
    "secondHalf": 0.42,
    "verdict": "no reliable edge"
   },
-  "eventsParsed": 2937,
+  "eventsParsed": 2938,
   "eventsTested": 1514,
   "period": [
    "2018-11-28",
-   "2026-11-30"
+   "2026-12-03"
   ],
   "explain": "Parsed from the JSE\u2019s \u201cTrading in shares\u201d notices (directors, senior officers, connected parties; company buybacks separately). Buy at the close of the trading day after the notice (most notices come after the 1 pm close), hold 1 or 3 months, 1.5% costs each way, compared with the average JSE stock over the same days. Big = at least J$1M and 3\u00d7 the stock\u2019s normal daily trading. Cluster = a second buy notice within a month."
  },
@@ -814,14 +814,14 @@
   },
   "dividendConsideration21": {
    "n": 431,
-   "months": 54,
-   "avgExcess": -2.11,
+   "months": 55,
+   "avgExcess": -2.02,
    "median": -2.67,
    "winRate": 33,
-   "t": -3.41,
-   "firstHalf": -1.97,
-   "secondHalf": -2.21,
-   "verdict": "negative edge (avoid)"
+   "t": -0.78,
+   "firstHalf": -2.01,
+   "secondHalf": -2.04,
+   "verdict": "no reliable edge"
   },
   "split21": {
    "n": 9,
@@ -1100,106 +1100,106 @@
   "explain": "Cheap = profit \u00f7 market value, profitable firms only; small = smaller half of the market by value. Dividend payers = top third by yield with no loss-making quarter in the last year; a lull = the market moved less than 5% over the previous 6 months. Book value, debt and cash-flow figures aren\u2019t published in a machine-readable form on the JSE site, so price-to-book, ROE, leverage and accrual tests need the balance sheets read out of the PDF reports first."
  },
  "balance_sheet": {
-  "readings": 954,
+  "readings": 976,
   "companies": 100,
-  "from": "2023-05-12",
+  "from": "2023-05-11",
   "complete": false,
   "bp": {
-   "n": 1045,
+   "n": 1076,
    "months": 40,
-   "avgExcess": 1.58,
-   "median": -0.14,
-   "winRate": 49,
-   "t": 3.12,
-   "firstHalf": 0.19,
+   "avgExcess": 1.73,
+   "median": -0.06,
+   "winRate": 50,
+   "t": 3.68,
+   "firstHalf": 0.93,
    "secondHalf": 2.02,
    "verdict": "edge"
   },
   "roe": {
-   "n": 1099,
+   "n": 1129,
    "months": 40,
-   "avgExcess": 1.07,
-   "median": -0.28,
+   "avgExcess": 0.95,
+   "median": -0.27,
    "winRate": 48,
-   "t": 3.06,
-   "firstHalf": 0.3,
-   "secondHalf": 1.32,
-   "verdict": "edge"
+   "t": 2.1,
+   "firstHalf": -0.36,
+   "secondHalf": 1.42,
+   "verdict": "no reliable edge"
   },
   "lowdebt": {
-   "n": 756,
-   "months": 39,
-   "avgExcess": 1.18,
-   "median": -0.07,
+   "n": 782,
+   "months": 40,
+   "avgExcess": 0.86,
+   "median": -0.08,
    "winRate": 50,
-   "t": 2.55,
-   "firstHalf": 2.68,
+   "t": 1.12,
+   "firstHalf": 1.23,
    "secondHalf": 0.73,
-   "verdict": "edge"
+   "verdict": "no reliable edge"
   },
   "netcash": {
-   "n": 721,
-   "months": 39,
-   "avgExcess": 0.17,
-   "median": -0.58,
+   "n": 746,
+   "months": 40,
+   "avgExcess": -0.12,
+   "median": -0.52,
    "winRate": 48,
-   "t": 0.46,
-   "firstHalf": 2.62,
+   "t": -0.54,
+   "firstHalf": 1.15,
    "secondHalf": -0.56,
    "verdict": "no reliable edge"
   },
   "cashq": {
-   "n": 782,
-   "months": 39,
-   "avgExcess": -1.48,
-   "median": -1.68,
-   "winRate": 44,
-   "t": -2.96,
-   "firstHalf": -0.47,
-   "secondHalf": -1.77,
+   "n": 810,
+   "months": 40,
+   "avgExcess": -1.7,
+   "median": -1.73,
+   "winRate": 43,
+   "t": -3.5,
+   "firstHalf": -1.52,
+   "secondHalf": -1.76,
    "verdict": "negative edge (avoid)"
   },
   "ocfy": {
-   "n": 727,
-   "months": 39,
-   "avgExcess": 0.81,
-   "median": -0.15,
-   "winRate": 49,
-   "t": 1.81,
-   "firstHalf": 2.26,
-   "secondHalf": 0.39,
-   "verdict": "weak edge"
+   "n": 752,
+   "months": 40,
+   "avgExcess": 0.99,
+   "median": -0.03,
+   "winRate": 50,
+   "t": 2.29,
+   "firstHalf": 2.7,
+   "secondHalf": 0.41,
+   "verdict": "edge"
   },
   "fcfy": {
-   "n": 727,
-   "months": 39,
-   "avgExcess": 1.07,
-   "median": -0.24,
+   "n": 752,
+   "months": 40,
+   "avgExcess": 1.24,
+   "median": -0.11,
    "winRate": 49,
-   "t": 2.25,
-   "firstHalf": 3.67,
-   "secondHalf": 0.3,
+   "t": 3.25,
+   "firstHalf": 3.58,
+   "secondHalf": 0.44,
    "verdict": "edge"
   },
   "margin": {
-   "n": 1057,
+   "n": 1084,
    "months": 40,
-   "avgExcess": 1.39,
-   "median": 0.54,
+   "avgExcess": 1.28,
+   "median": 0.56,
    "winRate": 51,
-   "t": 3.27,
-   "firstHalf": 0.33,
+   "t": 2.62,
+   "firstHalf": 0.01,
    "secondHalf": 1.71,
    "verdict": "edge"
   },
   "eq_assets": {
-   "n": 761,
-   "months": 39,
-   "avgExcess": 1.55,
-   "median": -0.06,
+   "n": 789,
+   "months": 40,
+   "avgExcess": 1.29,
+   "median": -0.07,
    "winRate": 50,
-   "t": 3.85,
-   "firstHalf": 3.21,
+   "t": 2.0,
+   "firstHalf": 1.97,
    "secondHalf": 1.06,
    "verdict": "edge"
   },
@@ -1236,21 +1236,21 @@
    "1-5": {
     "all": {
      "n": 635,
-     "win": 22.5,
-     "loss": 4.4,
-     "avg": 12.1,
-     "median": 6.0,
+     "win": 23.3,
+     "loss": 4.3,
+     "avg": 12.3,
+     "median": 6.3,
      "p10": -11,
      "p90": 44
     },
     "first": {
      "n": 315,
-     "win": 21.0,
-     "loss": 5.4,
-     "avg": 11.0,
-     "median": 7.5,
+     "win": 22.5,
+     "loss": 5.1,
+     "avg": 11.5,
+     "median": 8.1,
      "p10": -11,
-     "p90": 35
+     "p90": 36
     },
     "second": {
      "n": 320,
@@ -1265,28 +1265,28 @@
    "6-10": {
     "all": {
      "n": 635,
-     "win": 9.9,
+     "win": 9.1,
      "loss": 11.5,
-     "avg": 2.2,
+     "avg": 1.9,
      "median": -1.3,
      "p10": -16,
-     "p90": 25
+     "p90": 24
     },
     "first": {
      "n": 315,
-     "win": 9.2,
-     "loss": 11.7,
-     "avg": 2.4,
-     "median": -0.8,
+     "win": 7.6,
+     "loss": 12.1,
+     "avg": 1.8,
+     "median": -1.2,
      "p10": -16,
-     "p90": 25
+     "p90": 22
     },
     "second": {
      "n": 320,
      "win": 10.6,
-     "loss": 11.2,
-     "avg": 2.0,
-     "median": -1.6,
+     "loss": 10.9,
+     "avg": 2.1,
+     "median": -1.4,
      "p10": -16,
      "p90": 26
     }
@@ -1294,28 +1294,28 @@
    "11-20": {
     "all": {
      "n": 1270,
-     "win": 9.3,
-     "loss": 15.4,
-     "avg": 0.7,
+     "win": 9.1,
+     "loss": 15.5,
+     "avg": 0.6,
      "median": -2.1,
      "p10": -19,
      "p90": 23
     },
     "first": {
      "n": 630,
-     "win": 10.6,
-     "loss": 10.8,
+     "win": 10.8,
+     "loss": 11.6,
      "avg": 3.1,
-     "median": -0.2,
+     "median": -0.0,
      "p10": -16,
      "p90": 26
     },
     "second": {
      "n": 640,
-     "win": 8.0,
-     "loss": 19.8,
-     "avg": -1.7,
-     "median": -4.1,
+     "win": 7.5,
+     "loss": 19.4,
+     "avg": -1.9,
+     "median": -4.3,
      "p10": -22,
      "p90": 19
     }
@@ -1323,26 +1323,26 @@
    "21-40": {
     "all": {
      "n": 2540,
-     "win": 5.6,
-     "loss": 22.5,
-     "avg": -3.6,
-     "median": -5.4,
+     "win": 5.9,
+     "loss": 22.2,
+     "avg": -3.5,
+     "median": -5.3,
      "p10": -23,
-     "p90": 17
+     "p90": 18
     },
     "first": {
      "n": 1260,
-     "win": 5.3,
-     "loss": 21.5,
-     "avg": -3.6,
-     "median": -5.5,
+     "win": 5.9,
+     "loss": 20.6,
+     "avg": -3.3,
+     "median": -5.4,
      "p10": -22,
      "p90": 18
     },
     "second": {
      "n": 1280,
      "win": 5.9,
-     "loss": 23.5,
+     "loss": 23.8,
      "avg": -3.6,
      "median": -5.2,
      "p10": -23,
@@ -1352,8 +1352,8 @@
    "41+": {
     "all": {
      "n": 7861,
-     "win": 6.9,
-     "loss": 35.5,
+     "win": 6.8,
+     "loss": 35.6,
      "avg": -7.1,
      "median": -9.0,
      "p10": -32,
@@ -1361,16 +1361,16 @@
     },
     "first": {
      "n": 3810,
-     "win": 7.6,
-     "loss": 32.2,
-     "avg": -5.7,
-     "median": -7.4,
+     "win": 7.4,
+     "loss": 32.4,
+     "avg": -5.8,
+     "median": -7.6,
      "p10": -31,
-     "p90": 20
+     "p90": 19
     },
     "second": {
      "n": 4051,
-     "win": 6.2,
+     "win": 6.3,
      "loss": 38.6,
      "avg": -8.4,
      "median": -10.3,
@@ -1551,63 +1551,63 @@
   },
   "top20": {
    "volatile": {
-    "n": 382,
-    "win": 14.1,
-    "loss": 16.8,
-    "avg": 3.0,
-    "median": -1.8,
-    "p10": -18,
-    "p90": 31
-   },
-   "notVolatile": {
-    "n": 2158,
-    "win": 12.5,
-    "loss": 10.8,
-    "avg": 4.0,
-    "median": -0.3,
-    "p10": -16,
+    "n": 404,
+    "win": 12.4,
+    "loss": 18.1,
+    "avg": 1.8,
+    "median": -2.6,
+    "p10": -20,
     "p90": 29
    },
-   "flagged": {
-    "n": 714,
-    "win": 12.0,
-    "loss": 15.7,
-    "avg": 1.6,
-    "median": -2.6,
-    "p10": -19,
-    "p90": 28
-   },
-   "clean": {
-    "n": 1826,
-    "win": 13.0,
-    "loss": 10.1,
-    "avg": 4.8,
-    "median": 0.2,
+   "notVolatile": {
+    "n": 2136,
+    "win": 12.7,
+    "loss": 10.5,
+    "avg": 4.3,
+    "median": -0.2,
     "p10": -15,
     "p90": 29
    },
-   "flaggedSecond": {
-    "n": 327,
-    "win": 11.3,
-    "loss": 19.9,
-    "avg": -0.1,
-    "median": -4.3,
-    "p10": -21,
+   "flagged": {
+    "n": 735,
+    "win": 11.2,
+    "loss": 16.5,
+    "avg": 1.0,
+    "median": -3.0,
+    "p10": -19,
     "p90": 27
    },
+   "clean": {
+    "n": 1805,
+    "win": 13.3,
+    "loss": 9.8,
+    "avg": 5.0,
+    "median": 0.3,
+    "p10": -15,
+    "p90": 30
+   },
+   "flaggedSecond": {
+    "n": 328,
+    "win": 10.4,
+    "loss": 19.2,
+    "avg": -0.5,
+    "median": -4.9,
+    "p10": -20,
+    "p90": 26
+   },
    "cleanSecond": {
-    "n": 953,
+    "n": 952,
     "win": 13.1,
-    "loss": 11.4,
-    "avg": 3.9,
-    "median": -1.2,
+    "loss": 11.2,
+    "avg": 4.0,
+    "median": -1.1,
     "p10": -17,
     "p90": 32
    }
   },
   "rest": {
    "flagged": {
-    "n": 6752,
+    "n": 6731,
     "win": 8.0,
     "loss": 37.8,
     "avg": -7.0,
@@ -1616,11 +1616,11 @@
     "p90": 21
    },
    "clean": {
-    "n": 3649,
-    "win": 4.0,
-    "loss": 22.1,
+    "n": 3670,
+    "win": 3.9,
+    "loss": 22.2,
     "avg": -4.9,
-    "median": -5.9,
+    "median": -6.0,
     "p10": -22,
     "p90": 14
    }
