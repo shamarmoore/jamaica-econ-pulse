@@ -401,7 +401,7 @@ def simulate(D, df, ranks, top=TOP, keep=None, lag=0, fee=FEE, honest=True):
             e = t + 1 + lag; x = e + HOLD
             prev = set(picks[i - 1] or []) if i else set()
             nxt = set(picks[i + 1] or []) if i + 1 < len(picks) else set()
-            r = []
+            per = {}
             for s in pk:
                 gross = TRI.iloc[x][s] / TRI.iloc[e][s]
                 new, leaving = s not in prev, s not in nxt
@@ -409,11 +409,42 @@ def simulate(D, df, ranks, top=TOP, keep=None, lag=0, fee=FEE, honest=True):
                     gross *= P.iloc[e][s] / _quote(D, 'buy', e, s)
                 if honest and leaving:
                     gross *= _quote(D, 'sell', x, s) / P.iloc[x][s]
-                r.append(min(gross - 1, 1.0) - fee * new - fee * leaving)
+                per[s] = min(gross - 1, 1.0) - fee * new - fee * leaving
             g = df[(df.t == t) & df.sym.isin(elig[t])]
             mk = float((TRI.iloc[x][g.sym] / TRI.iloc[e][g.sym] - 1).clip(upper=1.0).mean())
-            rows.append({'t': t, 'seq': k, 'ret': float(np.mean(r)), 'mkt': mk})
+            rows.append({'t': t, 'seq': k, 'ret': float(np.mean(list(per.values()))), 'mkt': mk, 'per': per})
     return pd.DataFrame(rows)
+
+
+def robust(sim, idx, hold):
+    """Returns by the year the stocks were bought (each interleaved sequence compounded within the year, then averaged),
+    and the same without the 3 stocks that added the most return over the market. A period holding only those 3 counts
+    as the market. everyYearWithoutTop3: it still beat the market in every year without them."""
+    ann = lambda a: (np.prod(1 + a) ** ((252 / hold) / len(a)) - 1) * 100
+
+    def by_year(s):
+        out = {}
+        for y, g in s.groupby(idx[s.t.values].year):
+            seqs = [(np.prod(1 + q.ret) - 1, np.prod(1 + q.mkt) - 1, len(q)) for _, q in g.groupby('seq')]
+            out[str(y)] = {'ret': round(float(np.mean([r for r, _, _ in seqs])) * 100, 1),
+                           'mkt': round(float(np.mean([m for _, m, _ in seqs])) * 100, 1),
+                           'periods': round(float(np.mean([n for _, _, n in seqs])), 1)}
+        return out
+
+    contrib = {}
+    for p, m in zip(sim.per, sim.mkt):
+        for s, r in p.items():
+            contrib[s] = contrib.get(s, 0.0) + (r - m) / len(p)
+    c = pd.Series(contrib, dtype=float).sort_values(ascending=False)
+    top3 = list(c.index[:3])
+    rest = sim.assign(ret=[float(np.mean([r for s, r in p.items() if s not in top3])) if set(p) - set(top3) else m
+                           for p, m in zip(sim.per, sim.mkt)])
+    wo = by_year(rest)
+    return {'byYear': by_year(sim), 'top3': top3,
+            'top3Share': round(float(c.head(3).sum() / c.sum()) * 100) if c.sum() > 0 else None,
+            'annNetWithoutTop3': round(float(np.mean([ann(g.ret.values) for _, g in rest.groupby('seq') if len(g) >= 2])), 1),
+            'byYearWithoutTop3': {y: v['ret'] for y, v in wo.items()},
+            'everyYearWithoutTop3': all(v['ret'] > v['mkt'] for v in wo.values())}
 
 
 def summary(sim, idx, frm=None):
@@ -429,7 +460,7 @@ def summary(sim, idx, frm=None):
             'annNet': round(float(np.mean([p[0] for p in per])), 1), 'annMarket': round(float(np.mean([p[1] for p in per])), 1),
             'avgExcess': round(float(ex.mean()) * 100, 2), 'beatPct': round(float((ex > 0).mean()) * 100), 't': round(float(t), 2),
             'firstHalf': round(float(ex[s.t < half].mean()) * 100, 2), 'secondHalf': round(float(ex[s.t >= half].mean()) * 100, 2),
-            'worstPeriod': round(float(s.ret.min()) * 100, 1)}
+            'worstPeriod': round(float(s.ret.min()) * 100, 1), 'robust': robust(s, idx, HOLD)}
 
 
 def asymmetric_rank(sub):
@@ -490,7 +521,7 @@ def asymmetric_study(D, df, sc_map, idx, y26, top=5, keep=8):
                 e = t + 1; x = e + H
                 prev = set(picks[i - 1] or []) if i else set()
                 nxt = set(picks[i + 1] or []) if i + 1 < len(picks) else set()
-                rs, hit20, end20, loss15 = [], [], [], []
+                rs, hit20, end20, loss15 = {}, [], [], []
                 for s in pk:
                     gross = TRI.iloc[x][s] / TRI.iloc[e][s]
                     new, leaving = s not in prev, s not in nxt
@@ -500,13 +531,13 @@ def asymmetric_study(D, df, sc_map, idx, y26, top=5, keep=8):
                     if leaving:
                         gross *= _quote(D, 'sell', x, s) / P.iloc[x][s]
                     nr = min(gross - 1, 1.5) - FEE * new - FEE * leaving
-                    rs.append(nr)
+                    rs[s] = nr
                     hit20.append(bool((BID[s].iloc[e + 1:x + 1] >= ask_e * 1.20 / ((1 - FEE) ** 2)).any()))
                     end20.append(nr >= 0.20)
                     loss15.append(nr <= -0.15)
                 g = df[(df.t == t) & (df.traded >= MIN_TRADED)]
                 mk = float((TRI.iloc[x][g.sym] / TRI.iloc[e][g.sym] - 1).clip(-0.6, 1.0).mean())
-                rows.append({'t': t, 'seq': k, 'ret': float(np.mean(rs)), 'mkt': mk,
+                rows.append({'t': t, 'seq': k, 'ret': float(np.mean(list(rs.values()))), 'mkt': mk, 'per': rs,
                              'touch20': float(np.mean(hit20)), 'end20': float(np.mean(end20)), 'loss15': float(np.mean(loss15))})
         sim = pd.DataFrame(rows)
         if len(sim) < 3:
@@ -533,6 +564,7 @@ def asymmetric_study(D, df, sc_map, idx, y26, top=5, keep=8):
             'end20Pct': round(float(sim.end20.mean()) * 100, 1),
             'loss15Pct': round(float(sim.loss15.mean()) * 100, 1),
             'since2026Excess': round(float((s26.ret - s26.mkt).mean()) * 100, 1) if len(s26) else None,
+            'robust': robust(sim, idx, H),
         }
     return out
 

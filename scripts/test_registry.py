@@ -4,6 +4,7 @@ With about 160 tests, roughly 4 would pass t >= 2 by luck alone. Here a test is 
  - its t-stat, shrunk for overlapping holding periods, is at least 3 in size
  - the effect has the same sign in the first and the second half
  - it has at least 30 cases
+ - a strategy back-test also beats the market in every year without the 3 stocks that added the most (edge_v2 robust)
 Tests are never removed. One that a study stops producing stays as 'retired', so the count of tests tried only grows.
 Holding periods are read from test names (21, 63, 126 days); a name without one is treated as 63 days, the cautious choice.
 
@@ -32,8 +33,8 @@ def _hold(name):
     return 63, True
 
 
-def _verdict(t, first, second, n):
-    if t is None or n is None or n < MIN_N or first is None or second is None or np.sign(first) != np.sign(second):
+def _verdict(t, first, second, n, robust=None):
+    if t is None or n is None or n < MIN_N or first is None or second is None or np.sign(first) != np.sign(second) or robust is False:
         return 'not proven'
     return 'edge' if t >= STRICT_T else 'avoid' if t <= -STRICT_T else 'not proven'
 
@@ -74,14 +75,16 @@ def _edge_v2(v2):
         if not w:
             continue
         out.append({'id': 'edge_v1/realistic_fills' if name == 'v1' else f'edge_v2/{name}', 'family': 'edge_v2', 'n': w['periods'] * 3, 't': w['t'], 'tAdj': w['t'], 'hold': 63, 'holdAssumed': False,
-                    'effect': w['avgExcess'], 'first': w['firstHalf'], 'second': w['secondHalf'], 'studyVerdict': 'walk-forward back-test'})
+                    'effect': w['avgExcess'], 'first': w['firstHalf'], 'second': w['secondHalf'], 'studyVerdict': 'walk-forward back-test',
+                    'robust': (w.get('robust') or {}).get('everyYearWithoutTop3')})
     asym = (v2 or {}).get('asymmetric') or {}
     for h in (63, 126):
         w = asym.get(f'h{h}')
         if w:
             mult = max(1, h // 21)
             out.append({'id': f'edge_v2/asymmetric_h{h}', 'family': 'edge_v2', 'n': w['periods'] * mult, 't': w['t'], 'tAdj': w['t'], 'hold': h, 'holdAssumed': False,
-                        'effect': w['avgExcess'], 'first': w['firstHalf'], 'second': w['secondHalf'], 'studyVerdict': 'walk-forward back-test'})
+                        'effect': w['avgExcess'], 'first': w['firstHalf'], 'second': w['secondHalf'], 'studyVerdict': 'walk-forward back-test',
+                        'robust': (w.get('robust') or {}).get('everyYearWithoutTop3')})
     return out
 
 
@@ -92,7 +95,7 @@ def update(v2=None, today=None):
     old = {r['id']: r for r in _load(PATH, {}).get('tests', [])}
     tests = []
     for r in rows:
-        r['verdict'] = _verdict(r['tAdj'], r['first'], r['second'], r['n'])
+        r['verdict'] = _verdict(r['tAdj'], r['first'], r['second'], r['n'], r.get('robust'))
         r['firstSeen'] = old.get(r['id'], {}).get('firstSeen', today)
         r['status'] = 'active'
         tests.append(r)
@@ -105,7 +108,8 @@ def update(v2=None, today=None):
     summ = {'tests': len(tests), 'active': len(active), 'passLoose': len(loose),
             'edges': sorted(r['id'] for r in active if r['verdict'] == 'edge'), 'avoids': sorted(r['id'] for r in active if r['verdict'] == 'avoid'),
             'luckExpected': round(len(active) * 0.05, 1),
-            'bar': f'overlap-adjusted |t| >= {STRICT_T:g}, same sign in both halves, at least {MIN_N} cases'}
+            'bar': f'overlap-adjusted |t| >= {STRICT_T:g}, same sign in both halves, at least {MIN_N} cases, and a strategy back-test '
+                   'must also beat the market in every year without its 3 biggest winners'}
     summ['passStrict'] = len(summ['edges']) + len(summ['avoids'])
     json.dump({'updated': today, 'summary': summ, 'tests': sorted(tests, key=lambda r: r['id'])}, open(PATH, 'w', encoding='utf-8'), indent=1)
     print('REGISTRY', json.dumps({k: v for k, v in summ.items() if k not in ('edges', 'avoids')}))
