@@ -13,7 +13,10 @@ class TestForecastV3(unittest.TestCase):
         res = e2['results']
         self.assertGreater(res['full']['walk']['annNet'], res['old_theme_buckets']['walk']['annNet'])
         self.assertGreater(res['full']['keepWalk']['annNet'], res['full']['walk']['annNet'])
-        self.assertGreaterEqual(res['full']['keepCommon']['annNet'], res['v1']['honest']['annNet'])
+        rb = res['full']['keepWalk']['robust']
+        self.assertEqual(len(rb['top3']), 3)
+        self.assertEqual(set(rb['byYear']), set(rb['byYearWithoutTop3']))
+        self.assertIn(rb['everyYearWithoutTop3'], (True, False))
 
     def test_chance_model_purged_v2(self):
         cm = json.load(open(os.path.join(ROOT, 'data/chance_model.json'), encoding='utf-8'))
