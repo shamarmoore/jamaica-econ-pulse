@@ -2,6 +2,7 @@
 import json, os
 import numpy as np
 import pandas as pd
+import balance
 
 MODEL_ID = 'mistralai/Timestral-209M'
 LEVELS = np.array([0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.99])
@@ -9,7 +10,7 @@ COMPACT_LEVELS = np.array([0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99])
 COMPACT_IDX = [int(np.argmin(np.abs(LEVELS - lv))) for lv in COMPACT_LEVELS]
 
 
-def load_history(path='data/jse_history.json'):
+def _raw_history(path='data/jse_history.json'):
     H = json.load(open(path))
     dates = sorted(H['dates'])
     syms = sorted({s for d in dates for s in H['dates'][d]})
@@ -22,6 +23,80 @@ def load_history(path='data/jse_history.json'):
             close.at[t, s] = c
             vol.at[t, s] = v
     return close, vol
+
+
+JUMP = 0.6            # a close below 60% of the one before is a bad print or a share split
+SETTLE = 5            # closes looked at after the jump to tell the two apart
+NOTICE_DAYS = 120     # a split announcement can come this many days before the split shows in the prices
+MAX_GAP = 10          # calendar days between two trades beyond which an unannounced drop is treated as a real fall
+_cleaned = {}
+
+
+def _split_notices():
+    """{sym: [(announcement date, factor)]} from JSE split announcements (events.parse_split)."""
+    import events as EV
+    out = {}
+    try:
+        for e in EV.archive_events():
+            if e['kind'] == 'split' and e.get('factor'):
+                out.setdefault(e['sym'], []).append((pd.Timestamp(e['date']), float(e['factor'])))
+        for p in json.load(open('data/news_feed.json', encoding='utf-8')).get('posts', []):
+            sp = EV.parse_split(f"{p.get('t', '')}. {p.get('x', '')}") if 'split' in (p.get('t', '') + p.get('x', '')).lower() else None
+            if p.get('s') and sp and sp.get('factor'):
+                out.setdefault(p['s'], []).append((pd.Timestamp(p['d'][:10]), float(sp['factor'])))
+    except Exception as e:
+        print('split notices skipped:', repr(e)[:120])
+    return out
+
+
+def _clean(path='data/jse_history.json'):
+    """Closes with one-off bad prints removed and share splits adjusted (earlier closes divided, volumes multiplied).
+    A close under JUMP x the one before is a bad print if the price is back within SETTLE closes, otherwise a split,
+    unless no split was announced and the two trades are more than MAX_GAP days apart: then it is a real fall and stays.
+    A split's factor is the announced one when an announcement in the NOTICE_DAYS before it roughly matches the drop
+    (the price can move on the day too: SEP's 5:1 split on 2026-11-16 closed 25% above 1/5 of the old price), else the
+    drop itself, which assumes no move on the day. Returns (close, vol, splits [(sym, first post-split day, factor)])."""
+    if path in _cleaned:
+        return _cleaned[path]
+    close, vol = _raw_history(path)
+    notices = _split_notices()
+    splits = []
+    for s in close.columns:
+        c = close[s].dropna()
+        i = 1
+        while i < len(c):
+            before, now = c.iloc[i - 1], c.iloc[i]
+            if not (before > 0 and now < JUMP * before):
+                i += 1
+                continue
+            back = [j for j in range(i + 1, min(i + 1 + SETTLE, len(c))) if c.iloc[j] >= JUMP * before]
+            if back:
+                close.loc[c.index[i:back[0]], s] = np.nan
+                c = c.drop(c.index[i:back[0]])
+                continue
+            day = c.index[i]
+            seen = [k for d, k in notices.get(s, []) if day - pd.Timedelta(days=NOTICE_DAYS) <= d <= day]
+            match = next((k for k in reversed(seen) if 0.65 < (before / now) / k < 1.5), None)
+            if match is None and (day - c.index[i - 1]).days > MAX_GAP:
+                i += 1   # a fall across weeks without a trade, with no split notice, is a real fall: rescaling would erase it
+                continue
+            k = match or before / now
+            close.loc[close.index < day, s] /= k
+            vol.loc[vol.index < day, s] *= k
+            c = close[s].dropna()
+            splits.append((s, day, k))
+            i += 1
+    _cleaned[path] = (close, vol, splits)
+    return _cleaned[path]
+
+
+def splits(path='data/jse_history.json'):
+    return _clean(path)[2]
+
+
+def load_history(path='data/jse_history.json'):
+    close, vol, _ = _clean(path)
+    return close.copy(), vol.copy()
 
 
 _model = None
@@ -153,16 +228,80 @@ def load_fundamentals(path='data/jse_fundamentals.json'):
         F = json.load(open(path))['stocks']
     except Exception:
         return {}
-    # month each company's financial year ends, learned from its own reports (scripts/balance.py); without it the
-    # quarters are dated as if every year ended in December, which is late (never early) for other year-ends
-    if os.environ.get('FISCAL_OFF'):
-        return F
-    try:
-        for s, v in json.load(open('data/fiscal_years.json')).items():
-            if s in F and not (F[s].get('fye') or {}).get('month'):
-                F[s]['fye'] = {'month': int(v['month']), 'lag': None if os.environ.get('LAG_OFF') else v.get('lag')}
-    except Exception:
-        pass
+    # month each company's financial year ends and its usual reporting delay, learned from its own reports
+    # (scripts/balance.py); the JSE page's month wins where it gives one. Without a month the quarters are dated as if
+    # every year ended in December, which is late (never early) for other year-ends
+    if not os.environ.get('FISCAL_OFF'):
+        try:
+            for s, v in json.load(open('data/fiscal_years.json')).items():
+                if s in F:
+                    fye = F[s].get('fye') or {}
+                    F[s]['fye'] = {**fye, 'month': fye.get('month') or int(v['month']), 'lag': None if os.environ.get('LAG_OFF') else v.get('lag')}
+        except Exception:
+            pass
+    # per-share figures on the same footing as the split-adjusted prices: dividends paid before a split shrink by its
+    # factor, and a share count read before a split (its 'at' time) grows by it
+    for s, day, k in splits():
+        f = F.get(s)
+        if not f:
+            continue
+        for d in f.get('dividends', []):
+            if d.get('ex') and d.get('amt') and pd.Timestamp(d['ex']) < day:
+                d['amt'] = d['amt'] / k
+        if f.get('shares') and f.get('at') and pd.Timestamp(f['at'][:10]) < day:
+            f['shares'] = f['shares'] * k
+    ytd = {}
+    for r in balance.readings():   # oldest first, so each company ends on its latest read report
+        s = r['sym']
+        if s not in F:
+            continue
+        F[s]['report'] = r
+        fy, month = balance.fy_end(r['period_end'], r['months'])
+        if month == ((F[s].get('fye') or {}).get('month') or 12):
+            ytd[(s, fy, r['months'])] = r
+            F[s].setdefault('filed', {}).setdefault(str(fy), [None] * 4)[r['months'] // 3 - 1] = r['first_pub']
+    # the JSE table shows 0 for a quarter not reported separately. A missing 4th quarter is the table's year less its
+    # first three, all on the table's basis, so this runs before the statements below replace any of those three
+    for f in F.values():
+        annual = {str(k): v for k, v in (f.get('annual') or {}).items()}
+        for fy, qs in f.get('quarters', {}).items():
+            qs = (list(qs) + [None] * 4)[:4]
+            if qs[3] in (0, None) and all(q not in (0, None) for q in qs[:3]) and annual.get(fy) not in (0, None):
+                f['quarters'][fy] = qs[:3] + [annual[fy] - sum(qs[:3])]
+    # where the filed statements give a quarter they beat the JSE table, which lags them and can be wrong (J$ in a US$
+    # series, a slipped digit) or on another basis. They give year-to-date figures, so a later quarter is the difference
+    # of two, which means something only between two readings in the currency profit_fx applies, and of one kind for a
+    # company that files both kinds (elsewhere the reader's consolidated flag flips between identical statements)
+    if not os.environ.get('FILL_OFF'):
+        dual = balance.dual_filers()
+        replaced = set()
+        for (s, fy, m), r in ytd.items():
+            prev = {**r, 'net_profit': 0, 'net_profit_attributable_to_owners': 0} if m == 3 else ytd.get((s, fy, m - 3))
+            if (not prev or r['currency'] != F[s]['report']['currency'] or prev['currency'] != r['currency']
+                    or (s in dual and prev.get('consolidated') != r.get('consolidated'))):
+                continue
+            # earnings yield is the owners' share; net_profit (owners' share and minorities together) only without it
+            q = next((r[k] - prev[k] for k in ('net_profit_attributable_to_owners', 'net_profit')
+                      if r.get(k) is not None and prev.get(k) is not None), None)
+            if q is None:
+                continue
+            qs = F[s].setdefault('quarters', {}).setdefault(str(fy), [])
+            i = m // 3 - 1
+            qs.extend([0] * (i + 1 - len(qs)))
+            qs[i] = q
+            replaced.add((s, str(fy), i))
+        # a table quarter the statements could not replace holds the owners' and minorities' profit together, so it is
+        # scaled by the owners' share in that year's longest reading. Where the minorities' part outweighs the group's
+        # profit (an owners' share outside 0 to 2) a proportional split means nothing and the figure stays as printed
+        share = {}
+        for (s, fy, m), r in sorted(ytd.items()):
+            if r.get('net_profit_attributable_to_owners') is not None and r.get('net_profit'):
+                share[(s, str(fy))] = r['net_profit_attributable_to_owners'] / r['net_profit']
+        for (s, fy), k in share.items():
+            qs = F[s].get('quarters', {}).get(fy, [])
+            for i, v in enumerate(qs[:4]):
+                if 0 < k < 2 and v not in (0, None) and (s, fy, i) not in replaced:
+                    qs[i] = v * k
     return F
 
 
@@ -186,30 +325,51 @@ def fx_rate(f, price):
     return 1.0 if ys and np.median(ys) > 0.25 else rate
 
 
+def profit_fx(f, price, mcap, ttm):
+    """J$ per unit of the currency the company REPORTS its profits in, relative to how its share price is quoted.
+    The dividend currency (fx_rate) is only a guess at this — several companies report in US$ but pay in J$ — so the
+    currency printed on the company's latest read report (f['report']) wins. mcap and ttm, the latest market value and
+    trailing-year profit, feed two sanity rules."""
+    r = (f or {}).get('report')
+    rate = balance.bs_fx(r['currency'], r.get('equity_attributable_to_owners') or r.get('total_equity'), mcap) if r else fx_rate(f, price)
+    if not (pd.notna(ttm) and mcap and mcap > 0 and ttm > 0):
+        return rate
+    # a year's profit can't be bigger than the whole company's market value: the conversion must be wrong
+    if rate > 1 and ttm * rate / mcap > 1:
+        return 1.0
+    # no report read yet, and the price is 400+ times the profit unless that profit is in US$: it is in US$
+    if rate == 1 and not r and mcap / ttm > 400 and mcap / (ttm * FX_TO_JMD['USD']) < 60:
+        return FX_TO_JMD['USD']
+    return rate
+
+
 def _quarter_events(f):
-    """[(available_date, profit)] in time order. Quarter ends come from the fiscal year-end month (December if unknown);
-    each quarter counts only from when it was public: the company's own usual reporting delay where its reports have been
-    read (scripts/balance.py), otherwise 60 days after the quarter ends, and at least 90 for the year-end quarter. (Reports
-    show a median delay of 45 days but about 3 in 10 arrive later, so the old flat 45 days peeked early for late filers.)
-    The JSE table shows 0 for quarters not reported separately: a 0 is treated as missing, except that a missing 4th
-    quarter is filled as annual profit minus the first three quarters when all of those are known."""
+    """[(available_date, profit)] in time order. Quarter ends come from the fiscal year-end month (December if unknown).
+    A quarter whose statements have been read counts from the day they were first filed (f['filed']). Any other quarter
+    counts from when it was probably public: 60 days after the quarter ends, or the company's own usual reporting delay
+    where its reports have been read (scripts/balance.py) and it is longer, and at least 90 for the year-end quarter.
+    (Reports show a median delay of 45 days but about 3 in 10 arrive later, so the old flat 45 days peeked early for late
+    filers. An own delay under 60 days, learned from reports before 2025, put as many later quarters before their filing as
+    60 days did, so it never shortens the wait.) None counts before the day after the quarter ahead of it: callers take
+    the last four events as a year.
+    A 0 is a missing quarter (load_fundamentals fills a missing 4th one from the table's year total)."""
     m = (f.get('fye') or {}).get('month') or 12
-    lag = int((f.get('fye') or {}).get('lag') or os.environ.get('QLAG') or 60)
-    annual = {str(k): v for k, v in (f.get('annual') or {}).items()}
+    lag = max(int((f.get('fye') or {}).get('lag') or 0), int(os.environ.get('QLAG') or 60))
+    filed = f.get('filed') or {}
     ev = []
     for fy, qs in sorted(f.get('quarters', {}).items()):
         fyi = int(fy)
         qs = list(qs) + [None] * (4 - len(qs))
-        if (qs[3] in (0, None)) and all(q not in (0, None) for q in qs[:3]) and annual.get(str(fy)) not in (0, None):
-            qs[3] = annual[str(fy)] - sum(qs[:3])
         for qi, v in enumerate(qs[:4]):
             if v in (0, None):
                 continue
             end = (pd.Timestamp(year=fyi, month=m, day=1) + pd.offsets.MonthEnd(0)) - pd.DateOffset(months=3 * (3 - qi))
             end = end + pd.offsets.MonthEnd(0)
-            avail = end + pd.Timedelta(days=max(90, lag) if qi == 3 else lag)
+            day = (filed.get(fy) or [None] * 4)[qi]
+            avail = pd.Timestamp(day) if day else end + pd.Timedelta(days=max(90, lag) if qi == 3 else lag)
+            if ev:
+                avail = max(avail, ev[-1][0] + pd.Timedelta(days=1))
             ev.append((avail, float(v)))
-    ev.sort()
     return ev
 
 
@@ -218,7 +378,7 @@ def fundamental_series(f, price, index):
     out = pd.DataFrame(np.nan, index=index, columns=FEATS)
     if not f:
         return out
-    fx = fx_rate(f, price)
+    div_fx = fx_rate(f, price)
     shares = f.get('shares')
     ev = _quarter_events(f)
     if ev and shares:
@@ -230,10 +390,10 @@ def fundamental_series(f, price, index):
         prev_d = prev.reindex(index.union(prev.index)).ffill().reindex(index)
         loss_d = loss.reindex(index.union(loss.index)).ffill().reindex(index)
         mcap = price.reindex(index).ffill() * shares
-        out['ey'] = (ttm_d * fx / mcap).clip(-0.5, 0.5)
+        out['ey'] = (ttm_d * profit_fx(f, price, mcap.iloc[-1], ttm_d.iloc[-1]) / mcap).clip(-0.5, 0.5)
         out['growth'] = ((ttm_d - prev_d) / prev_d.abs().replace(0, np.nan)).clip(-1, 2)
         out['lossq'] = loss_d
-    divs = [(pd.Timestamp(d['ex']), d['amt'] * (fx if d['cur'] != 'JMD' else 1.0)) for d in f.get('dividends', []) if d.get('ex')]
+    divs = [(pd.Timestamp(d['ex']), d['amt'] * (div_fx if d['cur'] != 'JMD' else 1.0)) for d in f.get('dividends', []) if d.get('ex')]
     if divs:
         ds = pd.Series([a for _, a in divs], index=pd.DatetimeIndex([d for d, _ in divs])).groupby(level=0).sum()
         daily = ds.reindex(index.union(ds.index)).fillna(0)

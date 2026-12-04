@@ -13,6 +13,17 @@ const ABLATION_LABEL = {
 const pctCell = (v) => (v == null ? '—' : `<b class="${v >= 0 ? 'good' : 'bad'}">${signed(v, 1)}</b>`);
 const yr = (r) => (r ? `${signed(r.annNet, 1)}/yr` : '—');
 
+// Returns by the year the stocks were bought, and what is left without the 3 stocks that added the most (edge_v2 robust).
+function yearsTable(rb, perYear) {
+  if (!rb?.byYear) return '';
+  const top3 = (rb.top3 || []).map(esc).join(', ');
+  const wo = rb.byYearWithoutTop3 || {};
+  return `<div class="tblwrap"><table class="yt"><thead><tr><th>Bought in</th><th>Return</th><th>Market</th><th>Without ${top3}</th></tr></thead><tbody>
+    ${Object.entries(rb.byYear).map(([y, v]) => `<tr><td>${y}${v.periods < perYear ? ' <small class="fine">(part)</small>' : ''}</td><td>${pctCell(v.ret)}</td><td>${signed(v.mkt, 1)}</td><td>${signed(wo[y], 1)}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="fine">${top3} added ${fmt(rb.top3Share, 0)}% of the gain over the market. Without them it made ${signed(rb.annNetWithoutTop3, 1)}/yr and ${rb.everyYearWithoutTop3 ? 'still beat' : '<b>did not beat</b>'} the market every year. A result that rests on a few stocks can stop when they do.</div>`;
+}
+
 export const edge2Ranked = (F) => Object.entries(F?.stocks || {}).filter(([, v]) => v.edge2?.rank).sort((a, b) => a[1].edge2.rank - b[1].edge2.rank);
 
 function compareRows(C) {
@@ -52,6 +63,7 @@ export function edge2Card(F, held = new Set()) {
       ${v2 ? `<div class="sig"><div class="sig-h"><b>v1 vs v2 on the same quarters</b><span class="vchip ${chip[0]}">${chip[1]}</span></div>
         ${compareRows(C)}
         <div class="fine">${fd(v2.from, false)}–${fd(v2.to, false)}, top 10 held 3 months, dividends included. Realistic fills = buy at the closing ask, sell at the closing bid, 0.5% fees each way. Only about ${v2.periods} three-month periods, so a gap of a few points a year can be luck.${w ? ` Over its full walk-forward test (${fd(w.from, false)}–${fd(w.to, false)}) v2 made ${yr(w)} against ${signed(w.annMarket, 1)}/yr for the market.` : ''}</div></div>` : ''}
+      ${w?.robust ? `<div class="sig"><div class="sig-h"><b>Year by year, full walk-forward test</b></div>${yearsTable(w.robust, 4)}</div>` : ''}
       ${ab.length && v2 ? `<div class="sig"><div class="sig-h"><b>What each upgrade adds</b></div>
         <div class="tblwrap"><table class="yt"><tbody>
           <tr><td><b>Full Edge v2</b></td><td>${pctCell(v2.annNet)}</td></tr>
@@ -88,6 +100,9 @@ export function asymmetricCard(F, held = new Set(), aiBtnHtml = '', aiOutHtml = 
   const buy = picks.filter((p) => p.band === 'buy');
   const keep = picks.filter((p) => p.band === 'keep');
   const s63 = A.stats?.h63; const s126 = A.stats?.h126;
+  const R = F?.edge2Info?.registry;
+  const passing = [[63, '3-month'], [126, '6-month']].filter(([h]) => (R?.edges || []).includes(`edge_v2/asymmetric_h${h}`)).map(([, l]) => l);
+  const verdict = passing.length === 2 ? 'Both pass the strict bar' : passing.length ? `${passing[0]} passes the strict bar` : 'Not proven yet';
   const row = (p) => `<tr data-sym="${esc(p.sym)}">
     <td>${p.rank}</td>
     <td><b>${esc(p.sym)}</b>${held.has(p.sym) ? ' <span class="tag good">held</span>' : ''}${p.band === 'keep' ? ' <span class="tag ok">keep</span>' : ''}</td>
@@ -104,11 +119,12 @@ export function asymmetricCard(F, held = new Set(), aiBtnHtml = '', aiOutHtml = 
     </tbody></table></div>
     ${keep.length ? `<details data-k="asym-keep"><summary>Hold band (#6–#8 — keep if already held)</summary><div class="tblwrap"><table class="yt pick"><tbody>${keep.map(row).join('')}</tbody></table></div></details>` : ''}
     <div class="sigs">
-      ${s63 || s126 ? `<div class="sig"><div class="sig-h"><b>Walk-forward test (honest ask → bid + fees)</b>${s126?.t >= 3 ? '<span class="vchip good">Passes strict t ≥ 3</span>' : ''}</div>
+      ${s63 || s126 ? `<div class="sig"><div class="sig-h"><b>Walk-forward test (honest ask → bid + fees)</b>${R ? `<span class="vchip ${passing.length ? 'good' : 'ok'}">${verdict}</span>` : ''}</div>
         <div class="tblwrap"><table class="yt"><thead><tr><th>Hold</th><th>Per year</th><th>Positive</th><th>Touch +20%</th><th>Loss ≤−15%</th><th>t-stat</th></tr></thead><tbody>
           ${s63 ? `<tr><td><b>3 months</b></td><td>${pctCell(s63.annNet)}</td><td>${s63.posPct}%</td><td><b>${fmt(s63.touch20Pct, 1)}%</b></td><td>${fmt(s63.loss15Pct, 1)}%</td><td>${fmt(s63.t, 2)}</td></tr>` : ''}
           ${s126 ? `<tr><td><b>6 months</b></td><td>${pctCell(s126.annNet)}</td><td>${s126.posPct}%</td><td><b>${fmt(s126.touch20Pct, 1)}%</b></td><td>${fmt(s126.loss15Pct, 1)}%</td><td>${fmt(s126.t, 2)}</td></tr>` : ''}
         </tbody></table></div>
         <div class="fine">${s63 ? `3-mo: beat market ${s63.beatPct}% of quarters (1st half ${signed(s63.firstHalf, 1)}, 2nd half ${signed(s63.secondHalf, 1)}, worst ${signed(s63.worstPeriod, 1)}). ` : ''}${s126 ? `6-mo: beat market ${s126.beatPct}% of periods vs ${signed(s126.annMarket, 1)}/yr market (worst ${signed(s126.worstPeriod, 1)}). Tip: at +20%, sell half or trail a −10% stop rather than capping the whole position.` : ''}</div></div>` : ''}
+      ${s63?.robust ? `<div class="sig"><div class="sig-h"><b>Year by year, 3-month holds</b></div>${yearsTable(s63.robust, 4)}</div>` : ''}
     </div>`;
 }
