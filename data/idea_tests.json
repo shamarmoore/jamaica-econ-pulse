@@ -559,36 +559,36 @@
  },
  "insiders": {
   "buy21": {
-   "n": 341,
+   "n": 340,
    "months": 54,
-   "avgExcess": -2.48,
-   "median": -3.74,
+   "avgExcess": -2.47,
+   "median": -3.73,
    "winRate": 27,
-   "t": -5.11,
+   "t": -5.1,
    "firstHalf": -2.95,
-   "secondHalf": -2.12,
+   "secondHalf": -2.11,
    "verdict": "negative edge (avoid)"
   },
   "buy63": {
-   "n": 326,
+   "n": 325,
    "months": 52,
-   "avgExcess": -2.15,
-   "median": -4.19,
+   "avgExcess": -2.14,
+   "median": -4.17,
    "winRate": 34,
-   "t": -2.21,
+   "t": -2.09,
    "firstHalf": -4.2,
-   "secondHalf": -0.47,
+   "secondHalf": -0.43,
    "verdict": "negative edge (avoid)"
   },
   "directorBuy63": {
-   "n": 161,
-   "months": 48,
-   "avgExcess": -1.39,
-   "median": -3.28,
-   "winRate": 35,
-   "t": -1.71,
+   "n": 160,
+   "months": 47,
+   "avgExcess": -1.35,
+   "median": -3.25,
+   "winRate": 36,
+   "t": -1.57,
    "firstHalf": -2.63,
-   "secondHalf": -0.0,
+   "secondHalf": 0.09,
    "verdict": "no reliable edge"
   },
   "connectedBuy63": {
@@ -614,14 +614,14 @@
    "verdict": "negative edge (avoid)"
   },
   "clusterBuy63": {
-   "n": 154,
+   "n": 153,
    "months": 47,
-   "avgExcess": -1.66,
-   "median": -4.71,
+   "avgExcess": -1.62,
+   "median": -4.61,
    "winRate": 37,
-   "t": -1.35,
+   "t": -1.38,
    "firstHalf": -4.21,
-   "secondHalf": 0.42,
+   "secondHalf": 0.5,
    "verdict": "no reliable edge"
   },
   "sell21": {
@@ -669,14 +669,14 @@
    "verdict": "negative edge (avoid)"
   },
   "buy63_holding": {
-   "n": 326,
+   "n": 325,
    "months": 52,
-   "avgExcess": 0.85,
-   "median": -1.19,
+   "avgExcess": 0.86,
+   "median": -1.17,
    "winRate": 44,
-   "t": 0.59,
+   "t": 0.66,
    "firstHalf": -1.2,
-   "secondHalf": 2.53,
+   "secondHalf": 2.57,
    "verdict": "no reliable edge"
   },
   "sell63_holding": {
@@ -701,8 +701,8 @@
    "secondHalf": 0.41,
    "verdict": "no reliable edge"
   },
-  "eventsParsed": 2936,
-  "eventsTested": 1511,
+  "eventsParsed": 2935,
+  "eventsTested": 1510,
   "period": [
    "2018-11-28",
    "2026-11-27"
@@ -814,22 +814,22 @@
    "verdict": "negative edge (avoid)"
   },
   "dividendConsideration21": {
-   "n": 426,
+   "n": 421,
    "months": 54,
-   "avgExcess": -2.02,
-   "median": -2.68,
-   "winRate": 33,
-   "t": -3.57,
-   "firstHalf": -2.02,
-   "secondHalf": -2.02,
+   "avgExcess": -1.95,
+   "median": -2.59,
+   "winRate": 34,
+   "t": -3.25,
+   "firstHalf": -1.98,
+   "secondHalf": -1.93,
    "verdict": "negative edge (avoid)"
   },
   "split21": {
-   "n": 9,
+   "n": 8,
    "verdict": "too few cases to judge"
   },
   "split63": {
-   "n": 8,
+   "n": 7,
    "verdict": "too few cases to judge"
   },
   "raise63": {
