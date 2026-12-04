@@ -2,31 +2,45 @@
   "items": [
     {
       "src": "JaCars",
-      "id": "jc:2531657",
-      "url": "https://www.jacars.net/adv/2531657_honda-civic-1-6l-2020/",
-      "title": "Honda Civic 1,6L 2020",
-      "price": 2950000,
-      "year": 2020,
+      "id": "jc:2534590",
+      "url": "https://www.jacars.net/adv/2534590_honda-civic-2-0l-2018/",
+      "title": "Honda Civic 2,0L 2018",
+      "price": 1999000,
+      "year": 2018,
       "where": "Kingston",
+      "posted": "2 days ago",
+      "model": "civic",
+      "lhd": false,
+      "promoted": true,
+      "date": "2026-12-02"
+    },
+    {
+      "src": "JaCars",
+      "id": "jc:2526111",
+      "url": "https://www.jacars.net/adv/2526111_honda-civic-1-5l-2023/",
+      "title": "Honda Civic 1,5L 2023",
+      "price": null,
+      "year": 2023,
+      "where": "Saint Ann",
       "posted": "3 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": true,
-      "date": "2026-11-28"
+      "date": "2026-12-01"
     },
     {
       "src": "JaCars",
-      "id": "jc:2533695",
-      "url": "https://www.jacars.net/adv/2533695_honda-civic-1-5l-2016/",
-      "title": "Honda Civic 1,5L 2016",
-      "price": 1750000,
-      "year": 2016,
-      "where": "Saint Catherine",
-      "posted": "1 week ago",
+      "id": "jc:2534087",
+      "url": "https://www.jacars.net/adv/2534087_honda-civic-1-7l-2004/",
+      "title": "Honda Civic 1,7L 2004",
+      "price": 660000,
+      "year": 2004,
+      "where": "Kingston",
+      "posted": "Yesterday",
       "model": "civic",
       "lhd": false,
-      "promoted": true,
-      "date": "2026-11-24"
+      "promoted": false,
+      "date": "2026-12-03"
     },
     {
       "src": "JaCars",
@@ -36,11 +50,11 @@
       "price": 4500000,
       "year": 2022,
       "where": "Westmoreland",
-      "posted": "1 day ago",
+      "posted": "5 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-30"
+      "date": "2026-11-29"
     },
     {
       "src": "JaCars",
@@ -50,21 +64,7 @@
       "price": 2100000,
       "year": 2017,
       "where": "Kingston",
-      "posted": "4 days ago",
-      "model": "civic",
-      "lhd": false,
-      "promoted": false,
-      "date": "2026-11-27"
-    },
-    {
-      "src": "JaCars",
-      "id": "jc:2534087",
-      "url": "https://www.jacars.net/adv/2534087_honda-civic-1-7l-2004/",
-      "title": "Honda Civic 1,7L 2004",
-      "price": 670000,
-      "year": 2004,
-      "where": "Kingston",
-      "posted": "4 days ago",
+      "posted": "1 week ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -78,11 +78,25 @@
       "price": 2100000,
       "year": 2017,
       "where": "Kingston",
-      "posted": "5 days ago",
+      "posted": "1 week ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-26"
+      "date": "2026-11-27"
+    },
+    {
+      "src": "JaCars",
+      "id": "jc:2534526",
+      "url": "https://www.jacars.net/adv/2534526_honda-civic-1-7l-2008/",
+      "title": "Honda Civic 1,7L 2008",
+      "price": 950000,
+      "year": 2008,
+      "where": "Kingston",
+      "posted": "3 days ago",
+      "model": "civic",
+      "lhd": false,
+      "promoted": false,
+      "date": "2026-12-01"
     },
     {
       "src": "JaCars",
@@ -92,7 +106,7 @@
       "price": 2950000,
       "year": 2020,
       "where": "Saint Catherine",
-      "posted": "Yesterday",
+      "posted": "4 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -106,7 +120,7 @@
       "price": 4699999,
       "year": 2021,
       "where": "Kingston",
-      "posted": "Yesterday",
+      "posted": "4 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -120,7 +134,7 @@
       "price": 2950000,
       "year": 2020,
       "where": "Westmoreland",
-      "posted": "2 days ago",
+      "posted": "5 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -134,11 +148,11 @@
       "price": 3590000,
       "year": 2020,
       "where": "Kingston",
-      "posted": "2 days ago",
+      "posted": "6 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-29"
+      "date": "2026-11-28"
     },
     {
       "src": "JaCars",
@@ -148,11 +162,25 @@
       "price": 550000,
       "year": 2005,
       "where": "Kingston",
-      "posted": "3 days ago",
+      "posted": "6 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
       "date": "2026-11-28"
+    },
+    {
+      "src": "JaCars",
+      "id": "jc:2531657",
+      "url": "https://www.jacars.net/adv/2531657_honda-civic-1-6l-2020/",
+      "title": "Honda Civic 1,6L 2020",
+      "price": 2950000,
+      "year": 2020,
+      "where": "Kingston",
+      "posted": "1 week ago",
+      "model": "civic",
+      "lhd": false,
+      "promoted": false,
+      "date": "2026-11-27"
     },
     {
       "src": "JaCars",
@@ -162,11 +190,11 @@
       "price": 1450000,
       "year": 2015,
       "where": "Saint Catherine",
-      "posted": "3 days ago",
+      "posted": "1 week ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-28"
+      "date": "2026-11-27"
     },
     {
       "src": "JaCars",
@@ -176,7 +204,7 @@
       "price": 2750000,
       "year": 2019,
       "where": "Kingston",
-      "posted": "4 days ago",
+      "posted": "1 week ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -190,11 +218,11 @@
       "price": null,
       "year": 2015,
       "where": "Manchester",
-      "posted": "6 days ago",
+      "posted": "1 week ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-25"
+      "date": "2026-11-27"
     },
     {
       "src": "JaCars",
@@ -204,25 +232,11 @@
       "price": null,
       "year": 2016,
       "where": "Manchester",
-      "posted": "6 days ago",
-      "model": "civic",
-      "lhd": false,
-      "promoted": false,
-      "date": "2026-11-25"
-    },
-    {
-      "src": "JaCars",
-      "id": "jc:2526749",
-      "url": "https://www.jacars.net/adv/2526749_honda-civic-1-5l-2021/",
-      "title": "Honda Civic 1,5L 2021",
-      "price": null,
-      "year": 2021,
-      "where": "Manchester",
       "posted": "1 week ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-24"
+      "date": "2026-11-27"
     },
     {
       "src": "JaCars",
@@ -232,11 +246,11 @@
       "price": 3050000,
       "year": 2017,
       "where": "Manchester",
-      "posted": "1 week ago",
+      "posted": "2 weeks ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-24"
+      "date": "2026-11-20"
     },
     {
       "src": "JaCars",
@@ -246,11 +260,11 @@
       "price": 550000,
       "year": 2002,
       "where": "Clarendon",
-      "posted": "1 week ago",
+      "posted": "2 weeks ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-24"
+      "date": "2026-11-20"
     },
     {
       "src": "JaCars",
@@ -264,7 +278,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-17"
+      "date": "2026-11-20"
     },
     {
       "src": "JaCars",
@@ -278,7 +292,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-17"
+      "date": "2026-11-20"
     },
     {
       "src": "JaCars",
@@ -292,7 +306,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-17"
+      "date": "2026-11-20"
     },
     {
       "src": "JaCars",
@@ -302,11 +316,11 @@
       "price": 480000,
       "year": 2002,
       "where": "Saint Thomas",
-      "posted": "2 weeks ago",
+      "posted": "3 weeks ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-17"
+      "date": "2026-11-13"
     },
     {
       "src": "JaCars",
@@ -316,11 +330,11 @@
       "price": 450000,
       "year": 2001,
       "where": "Saint James",
-      "posted": "2 weeks ago",
+      "posted": "3 weeks ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-17"
+      "date": "2026-11-13"
     },
     {
       "src": "JaCars",
@@ -334,7 +348,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-10"
+      "date": "2026-11-13"
     },
     {
       "src": "JaCars",
@@ -348,7 +362,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-10"
+      "date": "2026-11-13"
     },
     {
       "src": "JaCars",
@@ -362,7 +376,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-10"
+      "date": "2026-11-13"
     },
     {
       "src": "JaCars",
@@ -376,7 +390,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-10"
+      "date": "2026-11-13"
     },
     {
       "src": "JaCars",
@@ -386,11 +400,11 @@
       "price": 450000,
       "year": 2000,
       "where": "Saint Ann",
-      "posted": "3 weeks ago",
+      "posted": "4 weeks ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-10"
+      "date": "2026-11-06"
     },
     {
       "src": "JaCars",
@@ -400,11 +414,11 @@
       "price": 350000,
       "year": 1996,
       "where": "Kingston",
-      "posted": "3 weeks ago",
+      "posted": "4 weeks ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-10"
+      "date": "2026-11-06"
     },
     {
       "src": "JaCars",
@@ -418,7 +432,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-03"
+      "date": "2026-11-06"
     },
     {
       "src": "JaCars",
@@ -512,7 +526,21 @@
       "price": 2800000,
       "year": 2018,
       "where": "Kingston",
-      "posted": "1 month ago",
+      "posted": "2 months ago",
+      "model": "civic",
+      "lhd": false,
+      "promoted": false,
+      "date": null
+    },
+    {
+      "src": "JaCars",
+      "id": "jc:2529363",
+      "url": "https://www.jacars.net/adv/2529363_honda-civic-1-8l-2010/",
+      "title": "Honda Civic 1,8L 2010",
+      "price": null,
+      "year": 2010,
+      "where": "Saint Mary",
+      "posted": "2 months ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -523,7 +551,7 @@
       "id": "jc:2523966",
       "url": "https://www.jacars.net/adv/2523966_honda-civic-2-0l-2024/",
       "title": "Honda Civic 2,0L 2024",
-      "price": null,
+      "price": 4850000,
       "year": 2024,
       "where": "Saint Ann",
       "posted": "2 months ago",
@@ -638,7 +666,7 @@
       "price": 2050000,
       "year": 2017,
       "where": "Saint James",
-      "posted": "2 months ago",
+      "posted": "3 months ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -652,7 +680,7 @@
       "price": 550000,
       "year": 1999,
       "where": "Kingston",
-      "posted": "2 months ago",
+      "posted": "3 months ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -716,20 +744,6 @@
     },
     {
       "src": "JaCars",
-      "id": "jc:2524778",
-      "url": "https://www.jacars.net/adv/2524778_honda-civic-1-5l-2017/",
-      "title": "Honda Civic 1,5L 2017",
-      "price": 2300000,
-      "year": 2017,
-      "where": "Saint Ann",
-      "posted": "3 months ago",
-      "model": "civic",
-      "lhd": false,
-      "promoted": false,
-      "date": null
-    },
-    {
-      "src": "JaCars",
       "id": "jc:2533014",
       "url": "https://www.jacars.net/adv/2533014_toyota-gt86-2-0l-2015/",
       "title": "Toyota GT86 2,0L 2015",
@@ -740,10 +754,10 @@
       "model": "gt86",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-17"
+      "date": "2026-11-20"
     }
   ],
-  "fetched": "2026-12-01T08:08:13.092491+00:00",
+  "fetched": "2026-12-04T17:13:56.581291+00:00",
   "source": "JaCars",
   "pages": [
     "https://www.jacars.net/cars/honda/civic/right-hand-drive---1/",
