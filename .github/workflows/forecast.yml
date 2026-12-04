@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
-        with: { python-version: '3.11', cache: 'pip' }
+        with: { python-version: '3.11', cache: 'pip', cache-dependency-path: '.github/workflows/forecast.yml' }   # the pip installs below are the dependency list; the repo has no requirements.txt
       - name: Cache HuggingFace Timestral weights
         uses: actions/cache@v4
         with:
