@@ -100,7 +100,9 @@ export function asymmetricCard(F, held = new Set(), aiBtnHtml = '', aiOutHtml = 
   const buy = picks.filter((p) => p.band === 'buy');
   const keep = picks.filter((p) => p.band === 'keep');
   const s63 = A.stats?.h63; const s126 = A.stats?.h126;
-  const R = F?.edge2Info?.registry; const proven = (R?.edges || []).some((id) => id.startsWith('edge_v2/asymmetric'));
+  const R = F?.edge2Info?.registry;
+  const passing = [[63, '3-month'], [126, '6-month']].filter(([h]) => (R?.edges || []).includes(`edge_v2/asymmetric_h${h}`)).map(([, l]) => l);
+  const verdict = passing.length === 2 ? 'Both pass the strict bar' : passing.length ? `${passing[0]} passes the strict bar` : 'Not proven yet';
   const row = (p) => `<tr data-sym="${esc(p.sym)}">
     <td>${p.rank}</td>
     <td><b>${esc(p.sym)}</b>${held.has(p.sym) ? ' <span class="tag good">held</span>' : ''}${p.band === 'keep' ? ' <span class="tag ok">keep</span>' : ''}</td>
@@ -117,7 +119,7 @@ export function asymmetricCard(F, held = new Set(), aiBtnHtml = '', aiOutHtml = 
     </tbody></table></div>
     ${keep.length ? `<details data-k="asym-keep"><summary>Hold band (#6–#8 — keep if already held)</summary><div class="tblwrap"><table class="yt pick"><tbody>${keep.map(row).join('')}</tbody></table></div></details>` : ''}
     <div class="sigs">
-      ${s63 || s126 ? `<div class="sig"><div class="sig-h"><b>Walk-forward test (honest ask → bid + fees)</b>${R ? `<span class="vchip ${proven ? 'good' : 'ok'}">${proven ? 'Passes the strict bar' : 'Not proven yet'}</span>` : ''}</div>
+      ${s63 || s126 ? `<div class="sig"><div class="sig-h"><b>Walk-forward test (honest ask → bid + fees)</b>${R ? `<span class="vchip ${passing.length ? 'good' : 'ok'}">${verdict}</span>` : ''}</div>
         <div class="tblwrap"><table class="yt"><thead><tr><th>Hold</th><th>Per year</th><th>Positive</th><th>Touch +20%</th><th>Loss ≤−15%</th><th>t-stat</th></tr></thead><tbody>
           ${s63 ? `<tr><td><b>3 months</b></td><td>${pctCell(s63.annNet)}</td><td>${s63.posPct}%</td><td><b>${fmt(s63.touch20Pct, 1)}%</b></td><td>${fmt(s63.loss15Pct, 1)}%</td><td>${fmt(s63.t, 2)}</td></tr>` : ''}
           ${s126 ? `<tr><td><b>6 months</b></td><td>${pctCell(s126.annNet)}</td><td>${s126.posPct}%</td><td><b>${fmt(s126.touch20Pct, 1)}%</b></td><td>${fmt(s126.loss15Pct, 1)}%</td><td>${fmt(s126.t, 2)}</td></tr>` : ''}
