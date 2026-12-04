@@ -31,7 +31,7 @@ def universe():
         syms |= set(H[d])
     F = _load('data/jse_fundamentals.json', {}).get('stocks', {})
     names = {}
-    for s in syms:
+    for s in sorted(syms):   # fixed order: two classes with one company name (FIRSTROCKJMD, FIRSTROCKUSD) tie in find_sym
         n = (F.get(s) or {}).get('name')
         if n:
             words = [w for w in re.sub(r'[^A-Z0-9& ]', ' ', n.upper()).split() if w not in STOP]
@@ -55,8 +55,9 @@ def find_sym(title, text=''):
             best, bl = s, len(n)
     if best:
         return best
-    for w in set(re.findall(r'\b[A-Z][A-Z0-9]{1,11}\b', T)):  # a bare symbol in the text ("…539,787 JAMT shares")
-        if w in syms and not PREF.search(w) and len(w) >= 3:
+    # a bare symbol in the text ("…539,787 JAMT shares"), first mention wins; a bare "JSE" is the exchange, not its shares
+    for w in dict.fromkeys(re.findall(r'\b[A-Z][A-Z0-9]{1,11}\b', T)):
+        if w in syms and not PREF.search(w) and len(w) >= 3 and w != 'JSE':
             return w
     return None
 
