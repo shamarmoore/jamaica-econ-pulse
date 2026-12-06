@@ -18,6 +18,12 @@ export const FIN_DEFAULTS = {
 };
 
 export const BAKERY = { name: 'National Bakery', address: 'National Baking Company, 43 Half Way Tree Road, Kingston', coords: [18.0015, -76.7921], placeId: 'ChIJY48TV7s_244RQDdUHMDjL4I' };
+export function directionsUrl(from, to = BAKERY) {
+  const dest = typeof to === 'string' ? { address: to } : to;
+  const q = new URLSearchParams({ api: '1', origin: Array.isArray(from) ? from.map((n) => n.toFixed(5)).join(',') : from, destination: dest.address, travelmode: 'driving' });
+  if (dest.placeId) q.set('destination_place_id', dest.placeId);
+  return `https://www.google.com/maps/dir/?${q}`;
+}
 export const pmt = (P, ratePct, years) => { if (P <= 0) return 0; const r = ratePct / 1200; const n = years * 12; return r ? (P * r) / (1 - (1 + r) ** -n) : P / n; };
 export const pv = (M, ratePct, years) => { if (M <= 0) return 0; const r = ratePct / 1200; const n = years * 12; return r ? (M * (1 - (1 + r) ** -n)) / r : M * n; };
 const num = (v) => { const n = parseFloat(String(v ?? '').replace(/[,\s$J]/g, '')); return Number.isFinite(n) ? n : 0; };

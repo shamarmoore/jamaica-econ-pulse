@@ -1,7 +1,7 @@
 import { SOURCES, FRED } from './sources.js';
 import { analyse, borrowing } from './analysis.js';
 import { decide, PROFILES, ASSETS } from './decisions.js';
-import { NHT_DEFAULTS, FIN_DEFAULTS, BAKERY, scenario, bestScenario, geocode, driveTimes, pmt as pmt2, MODES, JOINT } from './homes.js';
+import { NHT_DEFAULTS, FIN_DEFAULTS, BAKERY, directionsUrl, scenario, bestScenario, geocode, driveTimes, pmt as pmt2, MODES, JOINT } from './homes.js';
 import { EXPLAIN } from './explain.js';
 import { fredKey, ghToken, FORECAST_REPO } from './sources.js';
 import { MODELS, jacarsLinks } from './cars.js';
@@ -484,6 +484,11 @@ function listingSheet(i) {
   const d = data(); const traffic = +fin.traffic || 1.4;
   let P = x.price || 0;
   const hasInc = +String(fin.myIncome).replace(/[,\s$J]/g, '') > 0;
+  // a route from the middle of a parish says nothing, so an ad that only names its parish gets no directions
+  const pin = pinOf(x); const L0 = x.loc || {};
+  const from = pin || (/^(community|street)$/.test(L0.precision) ? `${L0.place}, ${L0.parish}, Jamaica` : null);
+  const startAt = L0.street && geoCache[L0.query] ? `${L0.street}, from the ad` : pin ? `the middle of ${L0.place}${L0.street ? '' : '; the ad has no street address'}` : from;
+  const to = (fin.work || FIN_DEFAULTS.work) === FIN_DEFAULTS.work ? BAKERY : fin.work;
   const draw = (root) => {
     const out = root.querySelector('#ls-out'); const opts = { nht: nhtOpts(), bankRateLive: liveMort(d), land };
     out.innerHTML = !P ? '<p class="note">No price in the ad — enter the asking price above to see the costs.</p>'
@@ -494,7 +499,9 @@ function listingSheet(i) {
   openSheet(`<h3>${esc(x.title)}</h3>
     <p class="l-p">${x.price ? J(x.price) : 'Price not listed'} <span class="tag">${x.type}</span>${x.preferred ? ' <span class="star">★ Top pick area</span>' : ''}</p>
     <p class="fine">${esc(x.where || x.loc?.place || '')}${x.loc?.parish && !(x.where || '').includes(x.loc.parish) ? ` · ${esc(x.loc.parish)}` : ''} · ${esc(x.src)}${x.date ? ` · posted ${fd(x.date)}` : ''}</p>
-    ${r.min != null ? `<p class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to work without traffic · ~${fmt(r.min * traffic, 0)} min at rush hour · ${fmt(r.km, 1)} km</p>` : ''}
+    ${r.min != null ? `<p class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to ${esc(workName())} without traffic · ~${fmt(r.min * traffic, 0)} min at rush hour · ${fmt(r.km, 1)} km</p>` : ''}
+    ${from ? `<div class="btnrow"><a class="btn" href="${esc(directionsUrl(from, to))}" target="_blank" rel="noopener">🧭 Directions to ${esc(workName())} ↗</a></div><p class="fine">The route starts at ${esc(startAt)}.</p>`
+    : `<p class="fine">No directions: the ad doesn’t say where in ${esc(L0.parish || 'Jamaica')} it is.</p>`}
     <div class="calc2"><label>Price to test (J$)<input id="ls-price" inputmode="numeric" value="${P || ''}" placeholder="asking price"></label></div>
     <p class="tap-hint">Try your offer price — everything below updates.</p>
     <div id="ls-out"></div>
