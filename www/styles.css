@@ -331,3 +331,5 @@ span.warn, p.warn { color: var(--warn); }
 .odt th { font: 600 12px var(--sans); text-align: right; padding: 6px 10px; color: var(--ink2); } .odt th:first-child { text-align: left; }
 .odt td { text-align: right; } .odt td:first-child { text-align: left; } .odt td:nth-child(3), .odt td:nth-child(4) { font-size: 14px; width: auto; }
 .sheet h4 .vchip { margin-left: 6px; vertical-align: middle; padding-left: 9px; text-transform: none; letter-spacing: 0; }
+.bm { margin-left: auto; border: 0; background: none; padding: 0 2px; font: 400 22px/1 var(--sans); color: var(--muted); }
+.bm.on { color: var(--bad); }
