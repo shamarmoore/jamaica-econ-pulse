@@ -1,6 +1,7 @@
 import { SOURCES, FRED } from './sources.js';
 import { analyse, borrowing } from './analysis.js';
 import { decide, PROFILES, ASSETS } from './decisions.js';
+import { areaCrime, crimeVerdict, crimeNews, CRIMES } from './crime.js';
 import { NHT_DEFAULTS, FIN_DEFAULTS, BAKERY, directionsUrl, scenario, bestScenario, geocode, driveTimes, pmt as pmt2, MODES, JOINT } from './homes.js';
 import { EXPLAIN } from './explain.js';
 import { fredKey, ghToken, FORECAST_REPO } from './sources.js';
@@ -479,6 +480,29 @@ const ck = (g) => `${g[0].toFixed(4)},${g[1].toFixed(4)}`;
 const pinOf = (x) => (x.loc?.query && geoCache[x.loc.query]) || x.loc?.coords || null;
 const workName = () => ((fin.work || FIN_DEFAULTS.work) === FIN_DEFAULTS.work ? BAKERY.name : (fin.work || '').split(',')[0]);
 let listShown = [];
+// Police figures cover a whole parish (six divisions in Kingston & St. Andrew), so the heading names the area.
+function crimeHtml(crime, x) {
+  const a = areaCrime(crime, x.loc?.parish || x.where);
+  if (!a) return `<p class="fine">${crime ? 'The ad doesn’t give the parish, so there are no crime figures for it.' : 'Crime figures haven’t loaded yet — tap refresh.'}</p>`;
+  const v = crimeVerdict(a); const [py, cy] = crime.years; const n = (r) => fmt(r, r < 10 ? 1 : 0);
+  return `<h4>Crime in ${esc(a.area)} <span class="vchip ${v.level}">${esc(v.label)}</span></h4>
+    <div class="tblwrap"><table class="yt odt"><thead><tr><th>So far</th><th>${cy}</th><th>${py}</th><th>Per 100k</th><th>Jamaica</th></tr></thead><tbody>
+    ${a.rows.map((r) => `<tr><td>${r.label}</td><td>${r.cur}</td><td>${r.prev}</td><td>${n(r.rate)}</td><td>${n(r.nat)}</td></tr>`).join('')}</tbody></table></div>
+    ${a.divisions.length ? `<details><summary>By police division</summary><div class="tblwrap"><table class="yt odt"><thead><tr><th>${cy} so far</th>${CRIMES.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
+    ${a.divisions.map((dv) => `<tr><td>${esc(dv.name)}</td>${CRIMES.map(([k]) => `<td>${dv[k]?.[1] ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}
+    <p class="fine">Police serious-crime counts (JCF) for ${esc(crime.period)}, beside the same weeks of ${py}. Rates are per 100,000 residents (2022 census). The police count by division, so this covers all of ${esc(a.area)}; neighbourhoods inside it differ a lot.</p>`;
+}
+const crimeNewsCache = new Map(); // place -> headlines promise, for this session
+function loadCrimeNews(root, place) {
+  const el = root.querySelector('#ls-news'); if (!el) return;
+  if (!crimeNewsCache.has(place)) crimeNewsCache.set(place, crimeNews(place).catch((e) => { crimeNewsCache.delete(place); throw e; }));
+  crimeNewsCache.get(place).then((items) => {
+    if (!el.isConnected) return; // another sheet replaced this one
+    el.innerHTML = items.length
+      ? `<h4>News reports naming ${esc(place)} · last 12 months</h4><ul class="tips">${items.slice(0, 8).map((it) => `<li><a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title)}</a> <span class="fine">${esc(it.outlet)} · ${fd(it.date)}</span></li>`).join('')}</ul>${items.length > 8 ? `<p class="fine">${items.length - 8} older reports not shown.</p>` : ''}`
+      : `<p class="fine">No crime reports naming ${esc(place)} turned up in Jamaican news over the last 12 months (Google News search).</p>`;
+  }, (e) => { if (el.isConnected) el.innerHTML = `<p class="fine bad">Couldn’t search the news: ${esc(e.message)}</p>`; });
+}
 function listingSheet(i) {
   const r = listShown[i]; if (!r) return; const x = r.x; const land = x.type === 'land';
   const d = data(); const traffic = +fin.traffic || 1.4;
@@ -489,6 +513,7 @@ function listingSheet(i) {
   const from = pin || (/^(community|street)$/.test(L0.precision) ? `${L0.place}, ${L0.parish}, Jamaica` : null);
   const startAt = L0.street && geoCache[L0.query] ? `${L0.street}, from the ad` : pin ? `the middle of ${L0.place}${L0.street ? '' : '; the ad has no street address'}` : from;
   const to = (fin.work || FIN_DEFAULTS.work) === FIN_DEFAULTS.work ? BAKERY : fin.work;
+  const newsPlace = L0.precision === 'community' || (L0.precision === 'street' && geoCache[L0.query]) ? L0.place : null;
   const draw = (root) => {
     const out = root.querySelector('#ls-out'); const opts = { nht: nhtOpts(), bankRateLive: liveMort(d), land };
     out.innerHTML = !P ? '<p class="note">No price in the ad — enter the asking price above to see the costs.</p>'
@@ -502,12 +527,14 @@ function listingSheet(i) {
     ${r.min != null ? `<p class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to ${esc(workName())} without traffic · ~${fmt(r.min * traffic, 0)} min at rush hour · ${fmt(r.km, 1)} km</p>` : ''}
     ${from ? `<div class="btnrow"><a class="btn" href="${esc(directionsUrl(from, to))}" target="_blank" rel="noopener">🧭 Directions to ${esc(workName())} ↗</a></div><p class="fine">The route starts at ${esc(startAt)}.</p>`
     : `<p class="fine">No directions: the ad doesn’t say where in ${esc(L0.parish || 'Jamaica')} it is.</p>`}
+    ${crimeHtml(d.crime, x)}
     <div class="calc2"><label>Price to test (J$)<input id="ls-price" inputmode="numeric" value="${P || ''}" placeholder="asking price"></label></div>
     <p class="tap-hint">Try your offer price — everything below updates.</p>
     <div id="ls-out"></div>
     ${land ? '<p class="fine">Land: bank lot loans usually finance less (your Land settings), cost more and run shorter; NHT house-lot limits apply. Building later needs a separate construction loan.</p>' : ''}
+    ${newsPlace ? `<div id="ls-news"><p class="fine"><span class="spin"></span>Searching Jamaican news for crime reports naming ${esc(newsPlace)}…</p></div>` : ''}
     <div class="btnrow"><a class="btn pri" href="${esc(x.url)}" target="_blank" rel="noopener">Open the ad ↗</a><button class="btn" id="save-ad">${saved[x.id] ? '♥ Saved' : '♡ Save'}</button><button class="btn" data-close>Close</button></div>`,
-  (root) => { draw(root); bindSave(root, 'home', x); root.querySelector('#ls-price').addEventListener('input', (e) => { P = +String(e.target.value).replace(/[,\s$J]/g, '') || 0; draw(root); }); });
+  (root) => { draw(root); bindSave(root, 'home', x); if (newsPlace) loadCrimeNews(root, newsPlace); root.querySelector('#ls-price').addEventListener('input', (e) => { P = +String(e.target.value).replace(/[,\s$J]/g, '') || 0; draw(root); }); });
 }
 
 async function enrichListings() {
