@@ -54,6 +54,25 @@ Both are back-tested with realistic fills: buy at the closing ask, sell at the c
 
 `scripts/test_registry.py` keeps every test ever run in `data/test_registry.json` and judges each by a stricter bar: overlap-adjusted |t| of at least 3, the same sign in both halves, and at least 30 cases.
 
+## Run it on your PC
+`npm run desktop` opens the app in a Microsoft Edge app window on Windows. A small local server fetches every source for the window, so the sources that block browsers load the same as on the phone. The window keeps its data in your own Edge profile, so clearing site data in Edge also clears what you saved in the PC app. Close the window to stop the app. Use Node.js 24.5 or later, which has the certificate fix that Gleaner Classifieds needs.
+
+To add a **JA Econ Pulse** shortcut to the desktop and the Start menu, run `npm run desktop:install`. It copies the app to `%LOCALAPPDATA%\JA Econ Pulse\app`, so the shortcut keeps working when you switch branches. Run it again after you pull changes.
+
+### Link your phone to your PC
+The link keeps your saved houses and cars, holdings, filters, settings, and keys the same in both apps. Each app still downloads its own data. The phone and the PC must be on the same Wi-Fi.
+
+1. On the PC, open **Sources** and turn on **Let my phone connect**. The PC shows its address and a link code.
+2. If Windows asks whether Node.js may use the network, allow it on private networks.
+3. On the phone, open **Sources**, go to **Desktop link**, and enter the address and the code.
+4. Tap **Link to my PC**.
+
+If the phone can't reach the PC, check that Windows lists your Wi-Fi as a private network in **Settings** > **Network & internet** > **Wi-Fi**.
+
+While **Let my phone connect** is off, nothing on the PC listens for the phone. The phone keeps your changes and sends them when the switch is back on. To pause syncing on the phone without unlinking it, turn off **Sync with my PC**. To unlink every phone, click **New code** on the PC. Each phone links again when you enter the new code on it.
+
+The link uses plain HTTP on port 47319, and only while the switch is on. The apps encrypt everything they send with a key made from the link code. The app window uses port 47318, which only this PC can reach.
+
 ## Building
 Every push to `main` runs `.github/workflows/build.yml`:
 1. **Check data sources** runs every scraper against the live sites and posts a pass/fail table in the run summary. It also runs every Monday, so if a site changes its layout you'll see a red row.

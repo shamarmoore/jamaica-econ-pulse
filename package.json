@@ -6,7 +6,9 @@
   "scripts": {
     "smoke": "node scripts/smoke.mjs",
     "test": "node --test tests/js/*.test.mjs",
-    "sync": "npx cap sync android"
+    "sync": "npx cap sync android",
+    "desktop": "node desktop/server.mjs",
+    "desktop:install": "node desktop/server.mjs --install"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",
