@@ -4,6 +4,7 @@ import { writeFileSync, appendFileSync } from 'node:fs';
 import { SOURCES } from '../www/js/sources.js';
 import { analyse, borrowing } from '../www/js/analysis.js';
 import { decide } from '../www/js/decisions.js';
+import { areaCrime, crimeVerdict } from '../www/js/crime.js';
 
 const cache = {}; const rows = [];
 for (const s of SOURCES) {
@@ -49,6 +50,10 @@ if (d.listings) {
   cache._drive = Object.fromEntries(pts.map((p, i) => [ck(p[1]), dt[i]]));
   const f = { ...FIN_DEFAULTS, myIncome: 350000, savings: 3000000, coOn: true, coIncome: 250000 };
   it.filter((x) => x.price).slice(0, 12).forEach((x) => { const b = bestScenario(x.price, f, { land: x.type === 'land', bankRateLive: 7.6 }); console.log('LIST', x.src, '|', x.type, '|', x.title.slice(0, 50), '|', x.where || x.loc.place, '| J$', x.price, '|', b.mode, b.verdict, Math.round(b.monthly), 'cash', Math.round(b.cash), x.preferred ? '★' : ''); });
+}
+if (d.crime) {
+  console.log('CRIME', d.crime.period, Object.keys(d.crime.divisions).length, 'divisions');
+  for (const p of ['Kingston', 'St. Catherine', 'St. Thomas']) { const c = areaCrime(d.crime, p); console.log('CRIME', c.area, '|', crimeVerdict(c).label, '|', c.rows.map((r) => `${r.label} ${r.cur}`).join(', ')); }
 }
 if (d.jobs) { const j = d.jobs.jobs; console.log('JOBS', j.length, 'Jamaica', j.filter((x) => /jamaica/i.test(x.country)).length); j.slice(0, 8).forEach((x) => console.log('JOB', x.title, '|', x.company, '|', x.country, x.location, '|', x.updated, '|', x.salary)); }
 if (d.cars) { const c = d.cars.items; console.log('CARS', c.length, 'errors', d.cars.errors); c.slice(0, 14).forEach((x) => console.log('CAR', x.src, '|', x.model, '|', x.title, '|', x.year, '| J$', x.price, '|', x.where, x.date || '', x.lhd ? 'LHD' : '')); }

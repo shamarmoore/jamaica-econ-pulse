@@ -4,6 +4,7 @@ import { research } from './research.js';
 // so results can be cached on the phone. If a publisher changes its page, only that card goes stale.
 import { listings as scrapeListings, analystJobs } from './homes.js';
 import { carListings } from './cars.js';
+import { jcfCrime } from './crime.js';
 import { jseQuotes, globalNews } from './markets.js';
 import { getText, getJSON, getBinary, htmlToText, after, firstNumber, parseRSS, MONTH_YEAR, DAY_MONTH_YEAR, isoDaysAgo } from './util.js';
 
@@ -450,6 +451,7 @@ export const SOURCES = [
   { id: 'jse', name: 'Jamaica Stock Exchange', home: 'https://www.jamstockex.com/', scope: 'Jamaica', what: 'Daily JSE Main, Junior, Combined and USD index closes', fn: jse, ttlH: 6 },
   { id: 'petrojam', name: 'Petrojam', home: 'https://www.petrojam.com/', scope: 'Jamaica', what: 'Weekly ex-refinery fuel prices', fn: petrojam, ttlH: 12 },
   { id: 'listings', name: 'Property listings (Jamaica MLS, JamaicaRepo, Gleaner)', home: 'https://www.cbjamaica.com/property-search?rent_sale=sale', scope: 'Jamaica', what: 'Houses, apartments, land & bank repossessions for sale in Kingston & St. Andrew, St. Thomas and St. Catherine', fn: async () => { let fx = 158; try { const j = await getJSON('https://open.er-api.com/v6/latest/USD'); fx = j.rates.JMD || fx; } catch (_) { /* default */ } return scrapeListings(fx); }, ttlH: 12 },
+  { id: 'crime', name: 'Crime statistics (Jamaica Constabulary Force)', home: 'https://jcf.gov.jm/stats-2/', scope: 'Jamaica', what: 'Murders, shootings, robberies and break-ins this year by police division, shown with each house listing', fn: jcfCrime, ttlH: 24 },
   { id: 'jobs', name: 'CaribbeanJobs', home: 'https://www.caribbeanjobs.com/analyst-jobs', scope: 'Jamaica', what: 'Job openings with “analyst” in the title', fn: analystJobs, ttlH: 8 },
   { id: 'cars', name: 'Car listings (AutoAdsJa, Gleaner Classifieds, JaCars)', home: 'https://www.autoadsja.com/', scope: 'Jamaica', what: 'Recently posted Honda Civics and Toyota GT86s', fn: carListings, ttlH: 6 },
   { id: 'jsequotes', name: 'JSE Trade Quotes', home: 'https://www.jamstockex.com/trading/trade-quotes/', scope: 'Jamaica', what: 'Daily closing prices, volume and 52-week ranges for the stock picker', fn: jseQuotes, ttlH: 8 },
