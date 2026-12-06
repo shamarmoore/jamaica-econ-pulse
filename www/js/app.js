@@ -6,7 +6,7 @@ import { EXPLAIN } from './explain.js';
 import { fredKey, ghToken, FORECAST_REPO } from './sources.js';
 import { MODELS, jacarsLinks } from './cars.js';
 import { quotesOn, rankStocks, TV_SYMBOLS, tvUrl, GLOBAL_TAGS, targetOdds, fcAt, fcChange, hypeLabel, calibrate, oneIn, chance20Line } from './markets.js';
-import { fmt, signed, last, changeOver, yoySeries, esc, fd } from './util.js';
+import { fmt, signed, last, changeOver, yoySeries, esc, fd, priceOrder } from './util.js';
 import { edge2Card, edge2Block, asymmetricCard } from './edge2.js';
 import { alerts, alertPrefs, ALERT_KINDS, alertsSync, alertsStatus, alertsPermission, alertsCheckNow, alertsTest } from './alerts.js';
 import { nano, nanoCheck, nanoDownload, nanoAsk, nanoCached, nanoForget, nanoLabel, nanoUsed, nanoSetMode, MODEL_NAME, aiReady, aiLabel, cloud, PROVIDERS, cloudTest, willUseCloud, explainPrompt, newsPrompt, digestPrompt, planPrompt, catalystPrompt, asymmetricBriefPrompt } from './nano.js';
@@ -447,7 +447,11 @@ const GEO_KEY = 'ep_geo_v3'; const DRV_KEY = 'ep_drive_v2';
 // the older caches hold unchecked lookups (work itself was placed on Molynes Road), so they are dropped
 try { localStorage.removeItem('ep_geo_v2'); localStorage.removeItem('ep_drive_v1'); } catch (_) { /* ignore */ }
 let geoCache = load(GEO_KEY, {}); let drvCache = load(DRV_KEY, {});
-let listFilter = { type: 'all', outside: false };
+const LISTF_KEY = 'ep_listf_v1';
+let listFilter = load(LISTF_KEY, { type: 'all', sort: 'best' });
+const saveListFilter = () => { try { localStorage.setItem(LISTF_KEY, JSON.stringify(listFilter)); } catch (_) { /* ignore */ } };
+const sortRow = (attr, sorts, cur) => `<div class="sorts">${sorts.map(([k, l]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const LIST_SORTS = [['best', 'Best match'], ['asc', 'Lowest price'], ['desc', 'Highest price']];
 let enrich = { running: false, done: 0, total: 0, error: null };
 const ck = (g) => `${g[0].toFixed(4)},${g[1].toFixed(4)}`;
 // a checked lookup (the ad's street, or a community with no stored point) beats the built-in community or zone centre
@@ -527,7 +531,8 @@ function viewListings(d) {
   const outRange = rows.filter((r) => r.min != null && (r.min < minM || r.min > maxM));
   const unclear = rows.filter((r) => r.min == null);
   const rank = { yes: 0, check: 1, stretch: 2, no: 3, unknown: 4 };
-  const sorter = (a, b) => ((rank[a.best?.verdict ?? 'unknown']) - (rank[b.best?.verdict ?? 'unknown'])) || ((b.x.preferred ? 1 : 0) - (a.x.preferred ? 1 : 0)) || ((a.x.price || 9e12) - (b.x.price || 9e12));
+  const bestMatch = (a, b) => ((rank[a.best?.verdict ?? 'unknown']) - (rank[b.best?.verdict ?? 'unknown'])) || ((b.x.preferred ? 1 : 0) - (a.x.preferred ? 1 : 0)) || ((a.x.price || 9e12) - (b.x.price || 9e12));
+  const sorter = { best: bestMatch, asc: (a, b) => priceOrder(1)(a.x, b.x), desc: (a, b) => priceOrder(-1)(a.x, b.x) }[listFilter.sort] || bestMatch;
   listShown = [];
   const card = (r) => {
     const v = r.best ? VERDICT[r.best.verdict] : ['ok', 'No price'];
@@ -547,6 +552,7 @@ function viewListings(d) {
       <div class="calc2">${field('minMin', 'Min drive (min)', fin.minMin)}${field('maxMin', 'Max drive (min)', fin.maxMin)}
         ${field('work', 'Work address', fin.work)}${field('traffic', 'Rush-hour factor', fin.traffic)}</div>
       <div class="chips">${[['all', 'All'], ['house', 'Houses'], ['land', 'Land']].map(([k, l]) => `<button data-ltype="${k}" class="${listFilter.type === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${sortRow('lsort', LIST_SORTS, listFilter.sort)}
       ${!hasInc ? '<p class="note">Add your income and savings under Home → Your buying power to sort listings by what you can afford.</p>' : ''}
       <p class="fine prog" id="enrich-prog">${enrich.running ? `<span class="spin"></span>Finding commute times… ${enrich.done}/${enrich.total}` : ''}</p>
       ${enrich.error ? `<p class="fine bad">Commute lookup failed: ${esc(enrich.error)}</p>` : ''}
@@ -560,7 +566,8 @@ function viewListings(d) {
 
 // ---------- Car shopping ----------
 const CAR_KEY = 'ep_car_v1'; const SEEN_KEY = 'ep_carseen_v1';
-let carCfg = load(CAR_KEY, { model: 'all', depositPct: 20, years: 5, rate: '', showLhd: false });
+let carCfg = load(CAR_KEY, { model: 'all', depositPct: 20, years: 5, rate: '', showLhd: false, sort: 'new' });
+const CAR_SORTS = [['new', 'Newest'], ['asc', 'Lowest price'], ['desc', 'Highest price']];
 let carSeen = load(SEEN_KEY, {});
 function viewCar(d) {
   const C = d.cars?.items; const b = borrowing(d);
@@ -570,7 +577,8 @@ function viewCar(d) {
   if (C) { const first = !Object.keys(carSeen).length; const now = Date.now(); let ch = false; for (const x of C) if (!carSeen[x.id]) { carSeen[x.id] = first ? 1 : now; ch = true; } if (ch) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(carSeen)); } catch (_) { /* ignore */ } } }
   const list = (C || []).filter((x) => (carCfg.model === 'all' || x.model === carCfg.model) && (carCfg.showLhd || !x.lhd));
   const firstSeen = (x) => carSeen[x.id] || 0;
-  list.sort((a, b2) => (b2.date || '').localeCompare(a.date || '') || (firstSeen(b2) - firstSeen(a)) || ((a.rank ?? 99) - (b2.rank ?? 99)));
+  const newest = (a, b2) => (b2.date || '').localeCompare(a.date || '') || (firstSeen(b2) - firstSeen(a)) || ((a.rank ?? 99) - (b2.rank ?? 99));
+  list.sort({ new: newest, asc: priceOrder(1), desc: priceOrder(-1) }[carCfg.sort] || newest);
   const lhdCount = (C || []).filter((x) => x.lhd).length;
   const card = (x) => {
     const loan = x.price ? x.price * (1 - dep) : 0; const m = x.price ? pmt2(loan, rate, yrs) : 0;
@@ -586,6 +594,7 @@ function viewCar(d) {
       <div class="glabel ${STEP_CLASS[b.step]}"><span class="gi">${STEP_ICON[b.step]}</span>Loan rates: ${esc(b.label)}</div>
       <p class="fine">Average vehicle (instalment) loan rate ${fmt(instAvg, 2)}% (BOJ). ${esc(b.carLabel)}: ${b.car.map((c) => `${esc(c.name)} ${esc(c.change)}`).join(' · ')}</p>
       <div class="chips">${[['all', 'All'], ...MODELS.map((m) => [m.key, m.label])].map(([k, l]) => `<button data-cmodel="${k}" class="${carCfg.model === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${sortRow('csort', CAR_SORTS, carCfg.sort)}
       <div class="calc2">
         <label>Down payment (%)<input data-car="depositPct" inputmode="decimal" value="${esc(carCfg.depositPct)}"></label>
         <label>Loan term (years)<input data-car="years" inputmode="numeric" value="${esc(carCfg.years)}"></label>
@@ -594,7 +603,7 @@ function viewCar(d) {
       </div>
       ${inc ? '' : '<p class="fine">Add your income under Home → Your buying power to see each payment as a share of income.</p>'}
     </section>
-    ${C ? `<h2 class="sec">Recently posted <small>${list.length} listing${list.length === 1 ? '' : 's'}</small></h2><ul class="lsts">${list.map(card).join('') || '<li class="fine">None posted right now — check back; new ads are picked up every 6 hours.</li>'}</ul>` : empty(running.has('cars') ? 'Searching car ads…' : 'Car ads haven’t loaded yet — tap refresh.')}
+    ${C ? `<h2 class="sec">${carCfg.sort === 'new' ? 'Recently posted' : 'By price'} <small>${list.length} listing${list.length === 1 ? '' : 's'}</small></h2><ul class="lsts">${list.map(card).join('') || '<li class="fine">None posted right now — check back; new ads are picked up every 6 hours.</li>'}</ul>` : empty(running.has('cars') ? 'Searching car ads…' : 'Car ads haven’t loaded yet — tap refresh.')}
     <h2 class="sec">Also check</h2><ul class="tips">${jacarsLinks.map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l}</a> for ads newer than the last JaCars snapshot.</li>`).join('')}</ul>
     <p class="fine">Listings from AutoAdsJa, Gleaner Classifieds and a JaCars snapshot saved from your PC. Jamaican cars are right-hand drive by default; ads that mention left-hand drive are hidden unless you switch them on — always confirm the steering side, import status and title before paying. Payment colours: green ≤15% of gross income, amber ≤22%, red above.</p>`;
 }
@@ -1967,10 +1976,12 @@ function render(opts = {}) {
   if (tab === 'decide' && sub === 'home') bindFin(v);
   if (tab === 'decide' && sub === 'listings') {
     v.querySelectorAll('[data-fin]').forEach((i) => i.addEventListener('change', () => { fin[i.dataset.fin] = i.value; try { localStorage.setItem(FIN_KEY, JSON.stringify(fin)); } catch (_) { /* ignore */ } if (i.dataset.fin === 'work') { delete geoCache['@work']; enrichListings(); } render({ keepScroll: true }); }));
-    v.querySelectorAll('[data-ltype]').forEach((b) => b.addEventListener('click', () => { listFilter.type = b.dataset.ltype; render({ keepScroll: true }); }));
+    v.querySelectorAll('[data-ltype]').forEach((b) => b.addEventListener('click', () => { listFilter.type = b.dataset.ltype; saveListFilter(); render({ keepScroll: true }); }));
+    v.querySelectorAll('[data-lsort]').forEach((b) => b.addEventListener('click', () => { listFilter.sort = b.dataset.lsort; saveListFilter(); render({ keepScroll: true }); }));
   }
   if (tab === 'decide' && sub === 'car') {
     v.querySelectorAll('[data-cmodel]').forEach((b) => b.addEventListener('click', () => { carCfg.model = b.dataset.cmodel; try { localStorage.setItem(CAR_KEY, JSON.stringify(carCfg)); } catch (_) { /* ignore */ } render({ keepScroll: true }); }));
+    v.querySelectorAll('[data-csort]').forEach((b) => b.addEventListener('click', () => { carCfg.sort = b.dataset.csort; try { localStorage.setItem(CAR_KEY, JSON.stringify(carCfg)); } catch (_) { /* ignore */ } render({ keepScroll: true }); }));
     v.querySelectorAll('[data-car]').forEach((i) => i.addEventListener('change', () => { carCfg[i.dataset.car] = i.type === 'checkbox' ? i.checked : i.value; try { localStorage.setItem(CAR_KEY, JSON.stringify(carCfg)); } catch (_) { /* ignore */ } render({ keepScroll: true }); }));
   }
   if (tab === 'decide' && sub === 'trade') bindTrade(v);

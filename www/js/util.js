@@ -146,6 +146,8 @@ export function yoySeries(series) {
   return out;
 }
 
+// Sort by .price (dir 1 = lowest first, -1 = highest first); items without a price go last either way.
+export const priceOrder = (dir) => (a, b) => (!a.price - !b.price) || dir * ((a.price || 0) - (b.price || 0));
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 export function fd(iso, day = true) { if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso || ''; const [y, m, d] = iso.split('-'); return `${day ? `${+d} ` : ''}${MON[+m - 1]} ${y}`; }
