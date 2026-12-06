@@ -382,28 +382,23 @@ async function jamaicaRepo(fxRate) {
   return out;
 }
 
-const GLEANER_CATS = ['559-sale-house-apts-corp-area', '571-sale-lots-res-comm-kgn', '562-sale-houses-apts-island', '574-sale-lots-res-comm-islan', '560-sale-houses-apts-st-cth', '572-sale-lots-res-comm-st-c'];
-async function gleaner(fxRate) {
+// The parent "real estate for sale" page lists every sub-category; each ad's footer names its own.
+export function parseGleanerHomes(html, fxRate) {
   const out = [];
-  const res = await Promise.allSettled(GLEANER_CATS.map((c) => getText(`https://www.gleanerclassifieds.com/marketplace/category/550-real-estate-for-sale/${c}`)));
-  if (res.every((r) => r.status === 'rejected')) {
-    throw new Error(`Gleaner Classifieds: ${res[0].reason?.message || res[0].reason || 'failed'}`);
+  for (const b of String(html).split('<div id="advert_').slice(1)) {
+    const link = /<h4><a href="([^"]+)">([\s\S]*?)<\/a>/.exec(b); if (!link) continue;
+    const cat = htmlToText((/class="time-stamp">([^<|]*)/.exec(b) || [])[1] || '');
+    if (/N\.?\s*CST/i.test(cat)) continue; // North Coast is outside the three parishes this list covers
+    const head = htmlToText(link[2]); const desc = htmlToText((/class="description[^"]*">([\s\S]*?)<\/span>/.exec(b) || [])[1] || '');
+    const priceRaw = htmlToText((/sr_ad_price">([\s\S]*?)<\/span>/.exec(b) || [])[1] || '');
+    const date = (/datetime="([^"]+)"/.exec(b) || [])[1];
+    out.push({ src: 'Gleaner Classifieds', id: `gc:${(/_(\d+)$/.exec(link[1]) || [])[1] || link[1]}`, url: link[1], title: head || desc.slice(0, 70) || 'Property for sale', desc, where: '',
+      price: moneyFrom(priceRaw, fxRate) ?? moneyFrom(`${head} ${desc}`, fxRate), priceText: priceRaw || '—',
+      type: /\bLOTS?\b/i.test(cat) ? 'land' : typeOf(`${head} ${desc}`), parishHint: /CORP|KGN/i.test(cat) ? 'St. Andrew' : /ST\.?\s*C/i.test(cat) ? 'St. Catherine' : null, date: date ? date.slice(0, 10) : null });
   }
-  res.forEach((r, i) => {
-    if (r.status !== 'fulfilled') return;
-    for (const b of r.value.split('<div id="advert_').slice(1)) {
-      const link = /<h4><a href="([^"]+)">([\s\S]*?)<\/a>/.exec(b); if (!link) continue;
-      const title = htmlToText(link[2]); const desc = htmlToText((/class="description[^"]*">([\s\S]*?)<\/span>/.exec(b) || [])[1] || '');
-      const priceRaw = htmlToText((/sr_ad_price">([\s\S]*?)<\/span>/.exec(b) || [])[1] || '');
-      const date = (/datetime="([^"]+)"/.exec(b) || [])[1];
-      const price = moneyFrom(priceRaw, fxRate) ?? moneyFrom(`${title} ${desc}`, fxRate);
-      const cat = GLEANER_CATS[i];
-      out.push({ src: 'Gleaner Classifieds', id: `gc:${(/_(\d+)$/.exec(link[1]) || [])[1] || link[1]}`, url: link[1], title, desc, where: '', price, priceText: priceRaw || '—',
-        type: /lots/.test(cat) ? 'land' : typeOf(`${title} ${desc}`), parishHint: /corp-area|kgn/.test(cat) ? 'St. Andrew' : /st-c/.test(cat) ? 'St. Catherine' : null, date: date ? date.slice(0, 10) : null });
-    }
-  });
   return out;
 }
+const gleaner = async (fxRate) => parseGleanerHomes(await getText('https://www.gleanerclassifieds.com/marketplace/category/550-real-estate-for-sale'), fxRate);
 
 export async function listings(fxRate) {
   const res = await Promise.allSettled([jamaicaMls(fxRate), jamaicaRepo(fxRate), gleaner(fxRate)]);
