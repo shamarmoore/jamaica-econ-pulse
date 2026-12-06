@@ -14,9 +14,11 @@ An Android app that scrapes Jamaica's economic indicators straight from the publ
 | BOJ Remittance Bulletin (PDF) | Monthly net remittances, year-on-year change, US share | 24 h |
 | Tourism Analytics (JTB & airport data) | Stopover arrivals and Montego Bay / Kingston airport passengers, year-on-year | 24 h |
 | Jamaica Stock Exchange | Daily Main, Junior, Combined, Select and USD index closes (the app builds its own trend history) | 6 h |
-| PropertyAdsJa & Gleaner Classifieds | Houses and land for sale (KSA, St. Thomas, St. Catherine) | 12 h |
+| Jamaica MLS, JamaicaRepo & Gleaner Classifieds | Houses and land for sale (KSA, St. Thomas, St. Catherine) | 12 h |
+| Jamaica Constabulary Force (stats page) | Murders, shootings, robberies and break-ins by police division, this year and the same weeks last year, shown in each house listing as rates per 100,000 beside the Jamaica rate | 24 h |
+| Google News search | Crime reports from Jamaican outlets in the last 12 months that name a listing's community | when a listing opens |
 | CaribbeanJobs | Openings with “analyst” in the title | 8 h |
-| OpenStreetMap Nominatim + OSRM | Listing locations and drive times from your work address (cached on the phone) | on demand |
+| OpenStreetMap Nominatim + OSRM | Map points for streets and places missing from the app's checked list, and drive times from National Bakery or your work address (cached on the phone) | on demand |
 | Petrojam | Weekly ex-refinery prices for gasolene 87/90, diesel, ULSD, LPG | 12 h |
 | FRED (St. Louis Fed) | Brent, Henry Hub gas, Fed funds, US 10-yr, US unemployment, US CPI, consumer sentiment, broad USD, IMF food index, wheat, maize, aluminium, deep-sea freight, VIX, EM high-yield spread, Canada unemployment | 12 h |
 | open.er-api.com + fawazahmed0 currency-api | USD/JMD and JPY/JMD now and 1, 3, 6 and 12 months ago | 6 h |
@@ -31,7 +33,8 @@ Glanceable verdicts for personal decisions, each with its reasons shown:
 - **Invest** — example asset-class mixes for Conservative / Balanced / Growth, tilted by real JMD yields, JMD pressure, rate outlook, global risk mood and inflation; compares JMD/USD safe yields.
 - **Work** — whether it’s a good time to look or negotiate, with sector temperatures from tourism, mining, remittance and news data.
 - **Home → Your buying power** — compares Bank only vs NHT (you) + bank vs NHT + co-applicant + bank for any price: NHT loan (rate from average weekly income band, term from the youngest applicant’s age, July 2025 loan limits), bank top-up at the live BOJ mortgage average, deposit, closing costs, monthly payment, total interest and the maximum price you can afford. All limits and rates are editable.
-- **Listings** — houses and land for sale scraped from PropertyAdsJa and Gleaner Classifieds, located via OpenStreetMap and timed by car (OSRM) from your work address; filtered to your commute window, starred for St. Thomas / Bull Bay, and sorted by whether you can afford them.
+- **Listings** — houses and land for sale scraped from Jamaica MLS, JamaicaRepo and Gleaner Classifieds. Each ad is placed on a checked OpenStreetMap point for its community, its postal zone or the street it names, and timed by car (OSRM) from National Bakery or your work address. The list is filtered to your commute window, starred for St. Thomas / Bull Bay, and sorted by best match (what you can afford) or by price. Tap ♡ to save an ad; it stays under **Saved** after the ad comes down. Each listing opens Google Maps directions to work and shows the police crime figures for its parish, plus recent Jamaican news reports of crime that name its community.
+- **Car** — recently posted right-hand-drive Honda Civics and Toyota GT86s (AutoAdsJa, Gleaner Classifieds, JaCars snapshot) with the monthly payment for each. Sort by newest or by price, and tap ♡ to save one.
 - **Jobs** — openings with “analyst” in the title from CaribbeanJobs (Jamaica only by default).
 These are general rule-based readings, not personalised financial advice.
 
@@ -57,5 +60,7 @@ Every push to `main` runs `.github/workflows/build.yml`:
 2. **Build signed APK** produces `JA-Econ-Pulse-1.0.N.apk` and attaches it to a GitHub Release.
 
 By default the APK is signed with the fixed debug key in `android/app/debug.keystore`. That key isn't secret, but because every build uses it, new APKs install over old ones and your cached data is kept. If you later add the repo secrets `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`, the build switches to a signed release build. You'd have to uninstall once when you switch.
+
+`npm test` runs the offline tests in `tests/js` (listing parsing and placement, crime figures, directions, price sorting). **Check data sources** runs them before the live scrape.
 
 Local preview: `cd www && python3 -m http.server`, then open it in a browser. Some sources block browser requests (CORS), so they will only load inside the app.

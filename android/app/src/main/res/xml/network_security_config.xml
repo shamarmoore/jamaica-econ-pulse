@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- gleanerclassifieds.com sends the wrong intermediate certificate, so Android cannot reach a trusted root and
+         every Gleaner request failed. Trusting the right DigiCert intermediate (RapidSSL G5, valid to 2032-06-01) for
+         that domain only fixes it. shortcut: pinned to Gleaner's current CA; drop this once Gleaner serves its full chain. -->
+    <domain-config>
+        <domain includeSubdomains="true">gleanerclassifieds.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/rapidssl_g5_ca" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

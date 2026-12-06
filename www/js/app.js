@@ -1,12 +1,13 @@
 import { SOURCES, FRED } from './sources.js';
 import { analyse, borrowing } from './analysis.js';
 import { decide, PROFILES, ASSETS } from './decisions.js';
-import { NHT_DEFAULTS, FIN_DEFAULTS, scenario, bestScenario, geocode, driveTimes, pmt as pmt2, MODES, JOINT } from './homes.js';
+import { areaCrime, crimeVerdict, crimeNews, CRIMES } from './crime.js';
+import { NHT_DEFAULTS, FIN_DEFAULTS, BAKERY, directionsUrl, scenario, bestScenario, geocode, driveTimes, pmt as pmt2, MODES, JOINT } from './homes.js';
 import { EXPLAIN } from './explain.js';
 import { fredKey, ghToken, FORECAST_REPO } from './sources.js';
 import { MODELS, jacarsLinks } from './cars.js';
 import { quotesOn, rankStocks, TV_SYMBOLS, tvUrl, GLOBAL_TAGS, targetOdds, fcAt, fcChange, hypeLabel, calibrate, oneIn, chance20Line } from './markets.js';
-import { fmt, signed, last, changeOver, yoySeries, esc, fd } from './util.js';
+import { fmt, signed, last, changeOver, yoySeries, esc, fd, priceOrder } from './util.js';
 import { edge2Card, edge2Block, asymmetricCard } from './edge2.js';
 import { alerts, alertPrefs, ALERT_KINDS, alertsSync, alertsStatus, alertsPermission, alertsCheckNow, alertsTest } from './alerts.js';
 import { nano, nanoCheck, nanoDownload, nanoAsk, nanoCached, nanoForget, nanoLabel, nanoUsed, nanoSetMode, MODEL_NAME, aiReady, aiLabel, cloud, PROVIDERS, cloudTest, willUseCloud, explainPrompt, newsPrompt, digestPrompt, planPrompt, catalystPrompt, asymmetricBriefPrompt } from './nano.js';
@@ -442,19 +443,77 @@ function bindFin(v) {
   updateFin();
 }
 
+// ---------- Saved houses and cars ----------
+// A copy of the ad is kept so it still shows after it drops off the source site.
+const SAVED_KEY = 'ep_saved_v1';
+let saved = load(SAVED_KEY, {}); // id -> { kind: 'home' | 'car', at, item }
+const SAVED_FEED = { home: () => data().listings?.items || [], car: () => data().cars?.items || [] };
+function toggleSaved(kind, item) {
+  if (saved[item.id]) delete saved[item.id]; else saved[item.id] = { kind, at: Date.now(), item };
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(saved)); } catch (_) { /* ignore */ }
+}
+function savedOf(kind) {
+  const live = new Map(SAVED_FEED[kind]().map((x) => [x.id, x]));
+  return Object.values(saved).filter((v) => v.kind === kind).map((v) => live.get(v.item.id) || { ...v.item, gone: true });
+}
+const savedChip = (kind) => { const n = Object.values(saved).filter((v) => v.kind === kind).length; return `♥ Saved${n ? ` (${n})` : ''}`; };
+const saveBtn = (kind, id) => `<button class="bm${saved[id] ? ' on' : ''}" data-bm="${esc(id)}" data-bk="${kind}" aria-pressed="${!!saved[id]}" aria-label="${saved[id] ? 'Remove from saved' : 'Save this ad'}">${saved[id] ? '♥' : '♡'}</button>`;
+function bindSave(root, kind, item) {
+  const b = root.querySelector('#save-ad');
+  b.addEventListener('click', () => { toggleSaved(kind, item); b.textContent = saved[item.id] ? '♥ Saved' : '♡ Save'; render({ keepScroll: true }); });
+}
+const goneTag = (x) => (x.gone ? '<span class="bad">No longer listed</span>' : '');
+
 // ---------- Listings near work ----------
-const GEO_KEY = 'ep_geo_v2'; const DRV_KEY = 'ep_drive_v1';
+const GEO_KEY = 'ep_geo_v3'; const DRV_KEY = 'ep_drive_v2';
+// the older caches hold unchecked lookups (work itself was placed on Molynes Road), so they are dropped
+try { localStorage.removeItem('ep_geo_v2'); localStorage.removeItem('ep_drive_v1'); } catch (_) { /* ignore */ }
 let geoCache = load(GEO_KEY, {}); let drvCache = load(DRV_KEY, {});
-let listFilter = { type: 'all', outside: false };
+const LISTF_KEY = 'ep_listf_v1';
+let listFilter = load(LISTF_KEY, { type: 'all', sort: 'best' });
+const saveListFilter = () => { try { localStorage.setItem(LISTF_KEY, JSON.stringify(listFilter)); } catch (_) { /* ignore */ } };
+const sortRow = (attr, sorts, cur) => `<div class="sorts">${sorts.map(([k, l]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const LIST_SORTS = [['best', 'Best match'], ['asc', 'Lowest price'], ['desc', 'Highest price']];
 let enrich = { running: false, done: 0, total: 0, error: null };
-const WORK_FALLBACK = [18.0061, -76.7942]; // Half Way Tree Road (OpenStreetMap)
 const ck = (g) => `${g[0].toFixed(4)},${g[1].toFixed(4)}`;
+// a checked lookup (the ad's street, or a community with no stored point) beats the built-in community or zone centre
+const pinOf = (x) => (x.loc?.query && geoCache[x.loc.query]) || x.loc?.coords || null;
+const workName = () => ((fin.work || FIN_DEFAULTS.work) === FIN_DEFAULTS.work ? BAKERY.name : (fin.work || '').split(',')[0]);
 let listShown = [];
+// Police figures cover a whole parish (six divisions in Kingston & St. Andrew), so the heading names the area.
+function crimeHtml(crime, x) {
+  const a = areaCrime(crime, x.loc?.parish || x.where);
+  if (!a) return `<p class="fine">${crime ? 'The ad doesn’t give the parish, so there are no crime figures for it.' : 'Crime figures haven’t loaded yet — tap refresh.'}</p>`;
+  const v = crimeVerdict(a); const [py, cy] = crime.years; const n = (r) => fmt(r, r < 10 ? 1 : 0);
+  return `<h4>Crime in ${esc(a.area)} <span class="vchip ${v.level}">${esc(v.label)}</span></h4>
+    <div class="tblwrap"><table class="yt odt"><thead><tr><th>So far</th><th>${cy}</th><th>${py}</th><th>Per 100k</th><th>Jamaica</th></tr></thead><tbody>
+    ${a.rows.map((r) => `<tr><td>${r.label}</td><td>${r.cur}</td><td>${r.prev}</td><td>${n(r.rate)}</td><td>${n(r.nat)}</td></tr>`).join('')}</tbody></table></div>
+    ${a.divisions.length ? `<details><summary>By police division</summary><div class="tblwrap"><table class="yt odt"><thead><tr><th>${cy} so far</th>${CRIMES.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
+    ${a.divisions.map((dv) => `<tr><td>${esc(dv.name)}</td>${CRIMES.map(([k]) => `<td>${dv[k]?.[1] ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}
+    <p class="fine">Police serious-crime counts (JCF) for ${esc(crime.period)}, beside the same weeks of ${py}. Rates are per 100,000 residents (2022 census). The police count by division, so this covers all of ${esc(a.area)}; neighbourhoods inside it differ a lot.</p>`;
+}
+const crimeNewsCache = new Map(); // place -> headlines promise, for this session
+function loadCrimeNews(root, place) {
+  const el = root.querySelector('#ls-news'); if (!el) return;
+  if (!crimeNewsCache.has(place)) crimeNewsCache.set(place, crimeNews(place).catch((e) => { crimeNewsCache.delete(place); throw e; }));
+  crimeNewsCache.get(place).then((items) => {
+    if (!el.isConnected) return; // another sheet replaced this one
+    el.innerHTML = items.length
+      ? `<h4>News reports naming ${esc(place)} · last 12 months</h4><ul class="tips">${items.slice(0, 8).map((it) => `<li><a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title)}</a> <span class="fine">${esc(it.outlet)} · ${fd(it.date)}</span></li>`).join('')}</ul>${items.length > 8 ? `<p class="fine">${items.length - 8} older reports not shown.</p>` : ''}`
+      : `<p class="fine">No crime reports naming ${esc(place)} turned up in Jamaican news over the last 12 months (Google News search).</p>`;
+  }, (e) => { if (el.isConnected) el.innerHTML = `<p class="fine bad">Couldn’t search the news: ${esc(e.message)}</p>`; });
+}
 function listingSheet(i) {
   const r = listShown[i]; if (!r) return; const x = r.x; const land = x.type === 'land';
   const d = data(); const traffic = +fin.traffic || 1.4;
   let P = x.price || 0;
   const hasInc = +String(fin.myIncome).replace(/[,\s$J]/g, '') > 0;
+  // a route from the middle of a parish says nothing, so an ad that only names its parish gets no directions
+  const pin = pinOf(x); const L0 = x.loc || {};
+  const from = pin || (/^(community|street)$/.test(L0.precision) ? `${L0.place}, ${L0.parish}, Jamaica` : null);
+  const startAt = L0.street && geoCache[L0.query] ? `${L0.street}, from the ad` : pin ? `the middle of ${L0.place}${L0.street ? '' : '; the ad has no street address'}` : from;
+  const to = (fin.work || FIN_DEFAULTS.work) === FIN_DEFAULTS.work ? BAKERY : fin.work;
+  const newsPlace = L0.precision === 'community' || (L0.precision === 'street' && geoCache[L0.query]) ? L0.place : null;
   const draw = (root) => {
     const out = root.querySelector('#ls-out'); const opts = { nht: nhtOpts(), bankRateLive: liveMort(d), land };
     out.innerHTML = !P ? '<p class="note">No price in the ad — enter the asking price above to see the costs.</p>'
@@ -465,13 +524,17 @@ function listingSheet(i) {
   openSheet(`<h3>${esc(x.title)}</h3>
     <p class="l-p">${x.price ? J(x.price) : 'Price not listed'} <span class="tag">${x.type}</span>${x.preferred ? ' <span class="star">★ Top pick area</span>' : ''}</p>
     <p class="fine">${esc(x.where || x.loc?.place || '')}${x.loc?.parish && !(x.where || '').includes(x.loc.parish) ? ` · ${esc(x.loc.parish)}` : ''} · ${esc(x.src)}${x.date ? ` · posted ${fd(x.date)}` : ''}</p>
-    ${r.min != null ? `<p class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to work without traffic · ~${fmt(r.min * traffic, 0)} min at rush hour · ${fmt(r.km, 1)} km</p>` : ''}
+    ${r.min != null ? `<p class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to ${esc(workName())} without traffic · ~${fmt(r.min * traffic, 0)} min at rush hour · ${fmt(r.km, 1)} km</p>` : ''}
+    ${from ? `<div class="btnrow"><a class="btn" href="${esc(directionsUrl(from, to))}" target="_blank" rel="noopener">🧭 Directions to ${esc(workName())} ↗</a></div><p class="fine">The route starts at ${esc(startAt)}.</p>`
+    : `<p class="fine">No directions: the ad doesn’t say where in ${esc(L0.parish || 'Jamaica')} it is.</p>`}
+    ${crimeHtml(d.crime, x)}
     <div class="calc2"><label>Price to test (J$)<input id="ls-price" inputmode="numeric" value="${P || ''}" placeholder="asking price"></label></div>
     <p class="tap-hint">Try your offer price — everything below updates.</p>
     <div id="ls-out"></div>
     ${land ? '<p class="fine">Land: bank lot loans usually finance less (your Land settings), cost more and run shorter; NHT house-lot limits apply. Building later needs a separate construction loan.</p>' : ''}
-    <div class="btnrow"><a class="btn pri" href="${esc(x.url)}" target="_blank" rel="noopener">Open the ad ↗</a><button class="btn" data-close>Close</button></div>`,
-  (root) => { draw(root); root.querySelector('#ls-price').addEventListener('input', (e) => { P = +String(e.target.value).replace(/[,\s$J]/g, '') || 0; draw(root); }); });
+    ${newsPlace ? `<div id="ls-news"><p class="fine"><span class="spin"></span>Searching Jamaican news for crime reports naming ${esc(newsPlace)}…</p></div>` : ''}
+    <div class="btnrow"><a class="btn pri" href="${esc(x.url)}" target="_blank" rel="noopener">Open the ad ↗</a><button class="btn" id="save-ad">${saved[x.id] ? '♥ Saved' : '♡ Save'}</button><button class="btn" data-close>Close</button></div>`,
+  (root) => { draw(root); bindSave(root, 'home', x); if (newsPlace) loadCrimeNews(root, newsPlace); root.querySelector('#ls-price').addEventListener('input', (e) => { P = +String(e.target.value).replace(/[,\s$J]/g, '') || 0; draw(root); }); });
 }
 
 async function enrichListings() {
@@ -480,23 +543,22 @@ async function enrichListings() {
   try {
     const wq = fin.work || FIN_DEFAULTS.work;
     if (!geoCache['@work'] || geoCache['@workq'] !== wq) {
-      let w = null; try { w = await geocode(wq); } catch (_) { /* fallback */ }
-      geoCache['@work'] = w || WORK_FALLBACK; geoCache['@workq'] = wq; drvCache = {};
+      let w = wq === FIN_DEFAULTS.work ? BAKERY.coords : null; // the default work address is National Bakery
+      if (!w) try { w = await geocode(wq); } catch (_) { /* fallback */ }
+      geoCache['@work'] = w || BAKERY.coords; geoCache['@workq'] = wq; drvCache = {};
     }
-    // Seed built-in community & Kingston postal-zone coordinates instantly (no Nominatim wait)
-    for (const x of L) if (x.loc?.query && x.loc.coords) geoCache[x.loc.query] = x.loc.coords;
-    const qs = [...new Set(L.map((x) => x.loc?.query).filter((q) => q && !(q in geoCache)))];
+    const qs = [...new Map(L.filter((x) => x.loc?.query && !(x.loc.query in geoCache)).map((x) => [x.loc.query, x.loc.coords])).entries()];
     enrich.total = qs.length;
-    for (const q of qs) {
+    for (const [q, near] of qs) {
       try {
-        geoCache[q] = (await geocode(q)) || 0;
+        geoCache[q] = (await geocode(q, near)) || 0;
       } catch (e) {
         if (/HTTP (429|629|503)/.test(String(e.message || e))) break; // stop politely on rate limit; retry next visit
       }
       enrich.done++; if (enrich.done % 5 === 0) save2(); enrichUi();
       await new Promise((r) => setTimeout(r, 1100)); // OpenStreetMap usage policy: max 1 request/second
     }
-    const need = [...new Set(L.map((x) => x.loc?.coords || (x.loc?.query ? geoCache[x.loc.query] : null)).filter((g) => g && !(ck(g) in drvCache)).map((g) => ck(g)))];
+    const need = [...new Set(L.map(pinOf).filter((g) => g && !(ck(g) in drvCache)).map(ck))];
     if (need.length) {
       const pts = need.map((k) => k.split(',').map(Number));
       const res = await driveTimes(geoCache['@work'], pts);
@@ -512,11 +574,12 @@ function save2() { try { localStorage.setItem(GEO_KEY, JSON.stringify(geoCache))
 function viewListings(d) {
   const L = d.listings?.items;
   if (!L) return empty(running.has('listings') ? 'Searching listings…' : 'Listings haven’t loaded yet — tap refresh.');
-  if (!enrich.running && L.some((x) => (x.loc?.coords && !(ck(x.loc.coords) in drvCache)) || (x.loc?.query && !x.loc.coords && !(x.loc.query in geoCache)))) setTimeout(enrichListings, 50);
+  if (!enrich.running && L.some((x) => (x.loc?.query && !(x.loc.query in geoCache)) || (pinOf(x) && !(ck(pinOf(x)) in drvCache)))) setTimeout(enrichListings, 50);
   const opts = { nht: nhtOpts(), bankRateLive: liveMort(d) };
   const minM = +fin.minMin || 0; const maxM = +fin.maxMin || 999; const traffic = +fin.traffic || 1.4;
-  const rows = L.filter((x) => listFilter.type === 'all' || x.type === listFilter.type).map((x) => {
-    const g = x.loc?.coords || (x.loc?.query ? geoCache[x.loc.query] : null); const dr = g ? drvCache[ck(g)] : null;
+  const base = listFilter.type === 'saved' ? savedOf('home') : L.filter((x) => listFilter.type === 'all' || x.type === listFilter.type);
+  const rows = base.map((x) => {
+    const g = pinOf(x); const dr = g ? drvCache[ck(g)] : null;
     const best = x.price ? bestScenario(x.price, fin, { ...opts, land: x.type === 'land' }) : null;
     return { x, min: dr?.min ?? null, km: dr?.km ?? null, best };
   });
@@ -524,14 +587,15 @@ function viewListings(d) {
   const outRange = rows.filter((r) => r.min != null && (r.min < minM || r.min > maxM));
   const unclear = rows.filter((r) => r.min == null);
   const rank = { yes: 0, check: 1, stretch: 2, no: 3, unknown: 4 };
-  const sorter = (a, b) => ((rank[a.best?.verdict ?? 'unknown']) - (rank[b.best?.verdict ?? 'unknown'])) || ((b.x.preferred ? 1 : 0) - (a.x.preferred ? 1 : 0)) || ((a.x.price || 9e12) - (b.x.price || 9e12));
+  const bestMatch = (a, b) => ((rank[a.best?.verdict ?? 'unknown']) - (rank[b.best?.verdict ?? 'unknown'])) || ((b.x.preferred ? 1 : 0) - (a.x.preferred ? 1 : 0)) || ((a.x.price || 9e12) - (b.x.price || 9e12));
+  const sorter = { best: bestMatch, asc: (a, b) => priceOrder(1)(a.x, b.x), desc: (a, b) => priceOrder(-1)(a.x, b.x) }[listFilter.sort] || bestMatch;
   listShown = [];
   const card = (r) => {
     const v = r.best ? VERDICT[r.best.verdict] : ['ok', 'No price'];
     const idx = listShown.push(r) - 1;
-    return `<li class="lst v-${v[0]}" data-li="${idx}"><div class="l-h"><span class="vchip ${v[0]}">${v[1]}</span>${r.x.preferred ? '<span class="star">★ Top pick area</span>' : ''}</div>
+    return `<li class="lst v-${v[0]}" data-li="${idx}"><div class="l-h"><span class="vchip ${v[0]}">${v[1]}</span>${r.x.preferred ? '<span class="star">★ Top pick area</span>' : ''}${goneTag(r.x)}${saveBtn('home', r.x.id)}</div>
       <b class="l-t">${esc(r.x.title)}</b>
-      <div class="l-p">${r.x.price ? J(r.x.price) : /\d[1-9]|[1-9]/.test(r.x.priceText || '') ? esc(r.x.priceText) : r.x.src === 'PropertyAdsJa' ? 'Price on request' : 'Price not listed'} <span class="tag">${r.x.type}</span></div>
+      <div class="l-p">${r.x.price ? J(r.x.price) : /\d[1-9]|[1-9]/.test(r.x.priceText || '') ? esc(r.x.priceText) : 'Price not listed'} <span class="tag">${r.x.type}</span></div>
       <div class="fine">${esc(r.x.where || r.x.loc?.place || '')}${r.x.loc?.parish && !(r.x.where || '').includes(r.x.loc.parish) ? ` · ${esc(r.x.loc.parish)}` : ''}</div>
       ${r.min != null ? `<div class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to work (no traffic) · ~${fmt(r.min * traffic, 0)} min rush hour · ${fmt(r.km, 1)} km</div>` : `<div class="l-d fine">Commute unknown — ${enrich.running && r.x.loc?.query ? 'looking up location…' : r.x.loc?.precision === 'parish' ? 'only the parish is given' : r.x.loc?.place ? `“${esc(r.x.loc.place)}” not found on map` : 'no location in the ad'}</div>`}
       ${r.best && r.best.income ? `<div class="l-f">Best option: <b>${MODE_NAME[r.best.mode]}</b> · ${J(r.best.monthly)}/mo · cash needed ${J(r.best.cash)}</div>` : ''}
@@ -540,24 +604,27 @@ function viewListings(d) {
   const group = (title, list, open = true) => list.length ? `<details class="grp" data-k="lg-${title.slice(0, 12)}" ${(openState[`lg-${title.slice(0, 12)}`] ?? open) ? 'open' : ''}><summary>${title} <span class="cnt">${list.length}</span></summary><ul class="lsts">${list.sort(sorter).map(card).join('')}</ul></details>` : '';
   const hasInc = +String(fin.myIncome).replace(/[,\s$J]/g, '') > 0;
   return `<section class="hero-b"><div class="gname">Houses & land near work</div>
-      <p class="lede-s">${inRange.length} listing${inRange.length === 1 ? '' : 's'} within ${minM}–${maxM} min of ${esc((fin.work || FIN_DEFAULTS.work).split(',')[0])}${inRange.filter((r) => r.x.preferred).length ? ` · ${inRange.filter((r) => r.x.preferred).length} in St. Thomas / Bull Bay` : ''}</p>
+      <p class="lede-s">${inRange.length} listing${inRange.length === 1 ? '' : 's'} within ${minM}–${maxM} min of ${esc(workName())}${inRange.filter((r) => r.x.preferred).length ? ` · ${inRange.filter((r) => r.x.preferred).length} in St. Thomas / Bull Bay` : ''}</p>
       <div class="calc2">${field('minMin', 'Min drive (min)', fin.minMin)}${field('maxMin', 'Max drive (min)', fin.maxMin)}
         ${field('work', 'Work address', fin.work)}${field('traffic', 'Rush-hour factor', fin.traffic)}</div>
-      <div class="chips">${[['all', 'All'], ['house', 'Houses'], ['land', 'Land']].map(([k, l]) => `<button data-ltype="${k}" class="${listFilter.type === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="chips">${[['all', 'All'], ['house', 'Houses'], ['land', 'Land'], ['saved', savedChip('home')]].map(([k, l]) => `<button data-ltype="${k}" class="${listFilter.type === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${sortRow('lsort', LIST_SORTS, listFilter.sort)}
       ${!hasInc ? '<p class="note">Add your income and savings under Home → Your buying power to sort listings by what you can afford.</p>' : ''}
       <p class="fine prog" id="enrich-prog">${enrich.running ? `<span class="spin"></span>Finding commute times… ${enrich.done}/${enrich.total}` : ''}</p>
       ${enrich.error ? `<p class="fine bad">Commute lookup failed: ${esc(enrich.error)}</p>` : ''}
     </section>
+    ${listFilter.type === 'saved' && !rows.length ? '<p class="fine">Tap ♡ on a listing to keep it here, even after the ad comes down.</p>' : ''}
     ${group('Within your commute range', inRange)}
-    ${group('Commute unknown — check the ad', unclear, false)}
-    ${group('Outside your commute range', outRange, false)}
-    <p class="fine">Listings come from Jamaica MLS (via Coldwell Banker / Century 21), PropertyAdsJa, JamaicaRepo (bank repossessions &amp; private treaties) and Gleaner Classifieds. Locations are matched from the ad text and placed with OpenStreetMap; drive times are OSRM no-traffic estimates. Affordability uses your Home settings — always confirm with the lender and NHT.</p>`;
+    ${group('Commute unknown — check the ad', unclear, listFilter.type === 'saved')}
+    ${group('Outside your commute range', outRange, listFilter.type === 'saved')}
+    <p class="fine">Listings come from Jamaica MLS (via Coldwell Banker / Century 21), JamaicaRepo (bank repossessions &amp; private treaties) and Gleaner Classifieds. Locations are matched from the ad text against checked OpenStreetMap places (a street named in the ad is used when it can be found nearby); drive times are OSRM no-traffic estimates. Affordability uses your Home settings — always confirm with the lender and NHT.</p>`;
 }
 
 
 // ---------- Car shopping ----------
 const CAR_KEY = 'ep_car_v1'; const SEEN_KEY = 'ep_carseen_v1';
-let carCfg = load(CAR_KEY, { model: 'all', depositPct: 20, years: 5, rate: '', showLhd: false });
+let carCfg = load(CAR_KEY, { model: 'all', depositPct: 20, years: 5, rate: '', showLhd: false, sort: 'new' });
+const CAR_SORTS = [['new', 'Newest'], ['asc', 'Lowest price'], ['desc', 'Highest price']];
 let carSeen = load(SEEN_KEY, {});
 function viewCar(d) {
   const C = d.cars?.items; const b = borrowing(d);
@@ -565,15 +632,16 @@ function viewCar(d) {
   const rate = +carCfg.rate || instAvg; const dep = (+carCfg.depositPct || 0) / 100; const yrs = +carCfg.years || 5;
   const inc = +String(fin.myIncome).replace(/[,\s$J]/g, '') || 0;
   if (C) { const first = !Object.keys(carSeen).length; const now = Date.now(); let ch = false; for (const x of C) if (!carSeen[x.id]) { carSeen[x.id] = first ? 1 : now; ch = true; } if (ch) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(carSeen)); } catch (_) { /* ignore */ } } }
-  const list = (C || []).filter((x) => (carCfg.model === 'all' || x.model === carCfg.model) && (carCfg.showLhd || !x.lhd));
+  const list = carCfg.model === 'saved' ? savedOf('car') : (C || []).filter((x) => (carCfg.model === 'all' || x.model === carCfg.model) && (carCfg.showLhd || !x.lhd));
   const firstSeen = (x) => carSeen[x.id] || 0;
-  list.sort((a, b2) => (b2.date || '').localeCompare(a.date || '') || (firstSeen(b2) - firstSeen(a)) || ((a.rank ?? 99) - (b2.rank ?? 99)));
+  const newest = (a, b2) => (b2.date || '').localeCompare(a.date || '') || (firstSeen(b2) - firstSeen(a)) || ((a.rank ?? 99) - (b2.rank ?? 99));
+  list.sort({ new: newest, asc: priceOrder(1), desc: priceOrder(-1) }[carCfg.sort] || newest);
   const lhdCount = (C || []).filter((x) => x.lhd).length;
   const card = (x) => {
     const loan = x.price ? x.price * (1 - dep) : 0; const m = x.price ? pmt2(loan, rate, yrs) : 0;
     const share = inc && m ? (m / inc) * 100 : null; const cls = share == null ? 'ok' : share <= 15 ? 'good' : share <= 22 ? 'warn' : 'bad';
     const isNew = (x.date && Date.now() - Date.parse(x.date) < 7 * 864e5) || (firstSeen(x) > 1 && Date.now() - firstSeen(x) < 7 * 864e5);
-    return `<li class="lst v-${cls}" data-ci="${esc(x.id)}"><div class="l-h"><span class="tag">${x.model === 'gt86' ? 'GT86' : 'Civic'}</span>${isNew ? '<span class="star">● New this week</span>' : ''}${x.lhd ? '<span class="bad">⚠ Left-hand drive</span>' : ''}</div>
+    return `<li class="lst v-${cls}" data-ci="${esc(x.id)}"><div class="l-h"><span class="tag">${x.model === 'gt86' ? 'GT86' : 'Civic'}</span>${isNew ? '<span class="star">● New this week</span>' : ''}${x.lhd ? '<span class="bad">⚠ Left-hand drive</span>' : ''}${goneTag(x)}${saveBtn('car', x.id)}</div>
       <b class="l-t">${esc(x.title)}</b>
       <div class="l-p">${x.price ? J(x.price) : 'Price not listed'}${x.year ? ` · ${x.year}` : ''}</div>
       ${x.price ? `<div class="l-f">${fmt(carCfg.depositPct, 0)}% down = ${J(x.price * dep)} · loan ${J(loan)} → <b>${J(m)}/mo</b> for ${yrs} yrs at ${fmt(rate, 2)}%${share != null ? ` · ${fmt(share, 0)}% of gross income` : ''}</div>` : ''}
@@ -582,7 +650,8 @@ function viewCar(d) {
   return `<section class="hero-b"><div class="gname">Car shopping · right-hand drive Civic & GT86</div>
       <div class="glabel ${STEP_CLASS[b.step]}"><span class="gi">${STEP_ICON[b.step]}</span>Loan rates: ${esc(b.label)}</div>
       <p class="fine">Average vehicle (instalment) loan rate ${fmt(instAvg, 2)}% (BOJ). ${esc(b.carLabel)}: ${b.car.map((c) => `${esc(c.name)} ${esc(c.change)}`).join(' · ')}</p>
-      <div class="chips">${[['all', 'All'], ...MODELS.map((m) => [m.key, m.label])].map(([k, l]) => `<button data-cmodel="${k}" class="${carCfg.model === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="chips">${[['all', 'All'], ...MODELS.map((m) => [m.key, m.label]), ['saved', savedChip('car')]].map(([k, l]) => `<button data-cmodel="${k}" class="${carCfg.model === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${sortRow('csort', CAR_SORTS, carCfg.sort)}
       <div class="calc2">
         <label>Down payment (%)<input data-car="depositPct" inputmode="decimal" value="${esc(carCfg.depositPct)}"></label>
         <label>Loan term (years)<input data-car="years" inputmode="numeric" value="${esc(carCfg.years)}"></label>
@@ -591,13 +660,13 @@ function viewCar(d) {
       </div>
       ${inc ? '' : '<p class="fine">Add your income under Home → Your buying power to see each payment as a share of income.</p>'}
     </section>
-    ${C ? `<h2 class="sec">Recently posted <small>${list.length} listing${list.length === 1 ? '' : 's'}</small></h2><ul class="lsts">${list.map(card).join('') || '<li class="fine">None posted right now — check back; new ads are picked up every 6 hours.</li>'}</ul>` : empty(running.has('cars') ? 'Searching car ads…' : 'Car ads haven’t loaded yet — tap refresh.')}
+    ${C ? `<h2 class="sec">${carCfg.model === 'saved' ? 'Saved cars' : carCfg.sort === 'new' ? 'Recently posted' : 'By price'} <small>${list.length} listing${list.length === 1 ? '' : 's'}</small></h2><ul class="lsts">${list.map(card).join('') || `<li class="fine">${carCfg.model === 'saved' ? 'Tap ♡ on an ad to keep it here, even after it comes down.' : 'None posted right now — check back; new ads are picked up every 6 hours.'}</li>`}</ul>` : empty(running.has('cars') ? 'Searching car ads…' : 'Car ads haven’t loaded yet — tap refresh.')}
     <h2 class="sec">Also check</h2><ul class="tips">${jacarsLinks.map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l}</a> for ads newer than the last JaCars snapshot.</li>`).join('')}</ul>
     <p class="fine">Listings from AutoAdsJa, Gleaner Classifieds and a JaCars snapshot saved from your PC. Jamaican cars are right-hand drive by default; ads that mention left-hand drive are hidden unless you switch them on — always confirm the steering side, import status and title before paying. Payment colours: green ≤15% of gross income, amber ≤22%, red above.</p>`;
 }
 
 function carSheet(id) {
-  const d = data(); const x = (d.cars?.items || []).find((c) => c.id === id); if (!x) return;
+  const d = data(); const x = (d.cars?.items || []).find((c) => c.id === id) || saved[id]?.item; if (!x) return;
   const instAvg = d.bojrates?.loans?.instalment?.length ? last(d.bojrates.loans.instalment).value : 11.5;
   const inc = +String(fin.myIncome).replace(/[,\s$J]/g, '') || 0;
   const cs = calcState(instAvg);
@@ -632,8 +701,8 @@ function carSheet(id) {
       <label>Term (years)<input data-cs="yrs" inputmode="numeric" value="${st.yrs}"></label>
       <label>Rate (%)<input data-cs="rate" inputmode="decimal" value="${fmt(st.rate, 2)}"></label></div>
     <div id="cs-out"></div>
-    <div class="btnrow"><a class="btn pri" href="${esc(x.url)}" target="_blank" rel="noopener">Open the ad ↗</a><button class="btn" data-close>Close</button></div>`,
-  (root) => { draw(root); root.querySelectorAll('[data-cs]').forEach((i) => i.addEventListener('input', () => { st[i.dataset.cs] = +String(i.value).replace(/[,\s$J]/g, '') || 0; if (!st.yrs) st.yrs = 1; draw(root); })); });
+    <div class="btnrow"><a class="btn pri" href="${esc(x.url)}" target="_blank" rel="noopener">Open the ad ↗</a><button class="btn" id="save-ad">${saved[x.id] ? '♥ Saved' : '♡ Save'}</button><button class="btn" data-close>Close</button></div>`,
+  (root) => { draw(root); bindSave(root, 'car', x); root.querySelectorAll('[data-cs]').forEach((i) => i.addEventListener('input', () => { st[i.dataset.cs] = +String(i.value).replace(/[,\s$J]/g, '') || 0; if (!st.yrs) st.yrs = 1; draw(root); })); });
 }
 
 // ---------- Trade: TradingView charts + live JSE trend picker ----------
@@ -1964,10 +2033,12 @@ function render(opts = {}) {
   if (tab === 'decide' && sub === 'home') bindFin(v);
   if (tab === 'decide' && sub === 'listings') {
     v.querySelectorAll('[data-fin]').forEach((i) => i.addEventListener('change', () => { fin[i.dataset.fin] = i.value; try { localStorage.setItem(FIN_KEY, JSON.stringify(fin)); } catch (_) { /* ignore */ } if (i.dataset.fin === 'work') { delete geoCache['@work']; enrichListings(); } render({ keepScroll: true }); }));
-    v.querySelectorAll('[data-ltype]').forEach((b) => b.addEventListener('click', () => { listFilter.type = b.dataset.ltype; render({ keepScroll: true }); }));
+    v.querySelectorAll('[data-ltype]').forEach((b) => b.addEventListener('click', () => { listFilter.type = b.dataset.ltype; saveListFilter(); render({ keepScroll: true }); }));
+    v.querySelectorAll('[data-lsort]').forEach((b) => b.addEventListener('click', () => { listFilter.sort = b.dataset.lsort; saveListFilter(); render({ keepScroll: true }); }));
   }
   if (tab === 'decide' && sub === 'car') {
     v.querySelectorAll('[data-cmodel]').forEach((b) => b.addEventListener('click', () => { carCfg.model = b.dataset.cmodel; try { localStorage.setItem(CAR_KEY, JSON.stringify(carCfg)); } catch (_) { /* ignore */ } render({ keepScroll: true }); }));
+    v.querySelectorAll('[data-csort]').forEach((b) => b.addEventListener('click', () => { carCfg.sort = b.dataset.csort; try { localStorage.setItem(CAR_KEY, JSON.stringify(carCfg)); } catch (_) { /* ignore */ } render({ keepScroll: true }); }));
     v.querySelectorAll('[data-car]').forEach((i) => i.addEventListener('change', () => { carCfg[i.dataset.car] = i.type === 'checkbox' ? i.checked : i.value; try { localStorage.setItem(CAR_KEY, JSON.stringify(carCfg)); } catch (_) { /* ignore */ } render({ keepScroll: true }); }));
   }
   if (tab === 'decide' && sub === 'trade') bindTrade(v);
@@ -2032,6 +2103,8 @@ $('#view').addEventListener('click', (e) => {
   if (pf) { profile = pf.dataset.profile; try { localStorage.setItem(PROFILE_KEY, profile); } catch (_) { /* ignore */ } render({ keepScroll: true }); return; }
   const gt = e.target.closest('[data-goto]'); if (gt) { setTab(gt.dataset.goto); return; }
   if (e.target.closest('a, input, select, textarea, summary, label')) return;
+  const bm = e.target.closest('[data-bm]');
+  if (bm) { const { bk, bm: id } = bm.dataset; const item = SAVED_FEED[bk]().find((x) => x.id === id) || saved[id]?.item; if (item) toggleSaved(bk, item); render({ keepScroll: true }); return; }
   const li = e.target.closest('[data-li]'); if (li) { listingSheet(+li.dataset.li); return; }
   const ci = e.target.closest('[data-ci]'); if (ci) { carSheet(ci.dataset.ci); return; }
   const po = e.target.closest('[data-pos]'); if (po) { positionSheet(po.dataset.pos); return; }

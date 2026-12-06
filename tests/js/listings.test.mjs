@@ -1,0 +1,69 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseGleanerHomes, locate, pickPlace, directionsUrl, BAKERY } from '../../www/js/homes.js';
+import { priceOrder } from '../../www/js/util.js';
+
+test('Gleaner house ads: North Coast skipped, parish taken from the category, price from the text', () => {
+  const ads = parseGleanerHomes(readFileSync(new URL('../fixtures/gleaner_real_estate.html', import.meta.url), 'utf8'), 157);
+  assert.deepEqual(ads.map((a) => a.id), ['gc:63712', 'gc:63707', 'gc:63692', 'gc:63677']);
+  assert.deepEqual(ads.map((a) => a.parishHint), ['St. Andrew', 'St. Andrew', 'St. Andrew', 'St. Catherine']);
+  assert.equal(ads[0].price, 36000000);
+  assert.match(ads[0].title, /^Large one bedroom/, 'an ad with no heading is titled from its text');
+  assert.equal(locate(ads[3]).place, 'Greater Portmore');
+});
+
+test('a community with a checked map point needs no lookup', () => {
+  const loc = locate({ where: 'Bull Bay, St. Thomas', title: '3 bed house' });
+  assert.equal(loc.place, 'Bull Bay');
+  assert.equal(loc.precision, 'community');
+  assert.equal(loc.query, null);
+  assert.equal(loc.coords.length, 2);
+  assert.equal(locate({ where: 'Marverley, St. Andrew', title: 'House' }).place, 'Maverley');
+});
+
+test('a street in the ad is looked up, starting from the postal zone', () => {
+  const zone = locate({ where: 'Kingston 10, Kingston & St. Andrew', title: 'Apartment' });
+  assert.equal(zone.precision, 'zone');
+  const loc = locate({ where: 'Strata Lot 68, Apt. 803, 20 South Avenue, Kingston 10, St. Andrew', title: 'Apartment' });
+  assert.equal(loc.street, 'South Avenue');
+  assert.equal(loc.query, 'South Avenue, St. Andrew, Jamaica');
+  assert.deepEqual(loc.coords, zone.coords);
+});
+
+test('an ad that only names a parish gets no map point', () => {
+  const loc = locate({ where: 'St. Catherine', title: 'House for sale' });
+  assert.equal(loc.precision, 'parish');
+  assert.equal(loc.coords, null);
+  assert.equal(locate({ where: '', title: 'Lovely home', desc: 'Close to Portmore Mall' }).precision, 'parish', '"close to" is not "in"');
+});
+
+test('a lookup is kept only when it is a place near the expected point, or in the right parish', () => {
+  const q = 'Hope Pastures, St. Andrew, Jamaica'; const near = [18.0, -76.8];
+  const r = (cls, lat, lon, name) => ({ class: cls, lat: String(lat), lon: String(lon), display_name: name });
+  assert.equal(pickPlace([r('place', 18.2, -76.8, 'Hope Pastures, Saint Andrew, Jamaica')], q, near), null, '22 km away');
+  assert.equal(pickPlace([r('amenity', 18.001, -76.8, 'A shop, Saint Andrew, Jamaica')], q, near), null, 'a shop is not a place');
+  assert.deepEqual(pickPlace([r('amenity', 18.001, -76.8, 'A shop'), r('highway', 18.01, -76.79, 'Hope Pastures Drive, Saint Andrew')], q, near), [18.01, -76.79]);
+  assert.deepEqual(pickPlace([r('place', 18.03, -76.75, 'Hope Pastures, Saint Andrew, Jamaica')], q, null), [18.03, -76.75]);
+  assert.equal(pickPlace([r('place', 17.99, -76.95, 'Hope Pastures, Saint Catherine, Jamaica')], q, null), null);
+});
+
+test('directions go to National Bakery by its Google place, or to a typed work address', () => {
+  const u = new URL(directionsUrl([18.0123456, -76.7654321]));
+  assert.equal(u.origin + u.pathname, 'https://www.google.com/maps/dir/');
+  assert.equal(u.searchParams.get('api'), '1');
+  assert.equal(u.searchParams.get('origin'), '18.01235,-76.76543');
+  assert.equal(u.searchParams.get('destination'), BAKERY.address);
+  assert.equal(u.searchParams.get('destination_place_id'), BAKERY.placeId);
+  assert.equal(u.searchParams.get('travelmode'), 'driving');
+  const w = new URL(directionsUrl('Bushy Park, St. Catherine, Jamaica', 'Digicel, 14 Ocean Boulevard, Kingston'));
+  assert.equal(w.searchParams.get('origin'), 'Bushy Park, St. Catherine, Jamaica');
+  assert.equal(w.searchParams.get('destination'), 'Digicel, 14 Ocean Boulevard, Kingston');
+  assert.equal(w.searchParams.has('destination_place_id'), false);
+});
+
+test('price sorting puts ads without a price last, both ways', () => {
+  const ads = [{ price: 5 }, { price: null }, { price: 2 }, { price: 9 }, {}];
+  assert.deepEqual([...ads].sort(priceOrder(1)).map((a) => a.price), [2, 5, 9, null, undefined]);
+  assert.deepEqual([...ads].sort(priceOrder(-1)).map((a) => a.price), [9, 5, 2, null, undefined]);
+});
