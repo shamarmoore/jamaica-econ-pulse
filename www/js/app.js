@@ -1,7 +1,7 @@
 import { SOURCES, FRED } from './sources.js';
 import { analyse, borrowing } from './analysis.js';
 import { decide, PROFILES, ASSETS } from './decisions.js';
-import { NHT_DEFAULTS, FIN_DEFAULTS, scenario, bestScenario, geocode, driveTimes, pmt as pmt2, MODES, JOINT } from './homes.js';
+import { NHT_DEFAULTS, FIN_DEFAULTS, BAKERY, scenario, bestScenario, geocode, driveTimes, pmt as pmt2, MODES, JOINT } from './homes.js';
 import { EXPLAIN } from './explain.js';
 import { fredKey, ghToken, FORECAST_REPO } from './sources.js';
 import { MODELS, jacarsLinks } from './cars.js';
@@ -443,12 +443,16 @@ function bindFin(v) {
 }
 
 // ---------- Listings near work ----------
-const GEO_KEY = 'ep_geo_v2'; const DRV_KEY = 'ep_drive_v1';
+const GEO_KEY = 'ep_geo_v3'; const DRV_KEY = 'ep_drive_v2';
+// the older caches hold unchecked lookups (work itself was placed on Molynes Road), so they are dropped
+try { localStorage.removeItem('ep_geo_v2'); localStorage.removeItem('ep_drive_v1'); } catch (_) { /* ignore */ }
 let geoCache = load(GEO_KEY, {}); let drvCache = load(DRV_KEY, {});
 let listFilter = { type: 'all', outside: false };
 let enrich = { running: false, done: 0, total: 0, error: null };
-const WORK_FALLBACK = [18.0061, -76.7942]; // Half Way Tree Road (OpenStreetMap)
 const ck = (g) => `${g[0].toFixed(4)},${g[1].toFixed(4)}`;
+// a checked lookup (the ad's street, or a community with no stored point) beats the built-in community or zone centre
+const pinOf = (x) => (x.loc?.query && geoCache[x.loc.query]) || x.loc?.coords || null;
+const workName = () => ((fin.work || FIN_DEFAULTS.work) === FIN_DEFAULTS.work ? BAKERY.name : (fin.work || '').split(',')[0]);
 let listShown = [];
 function listingSheet(i) {
   const r = listShown[i]; if (!r) return; const x = r.x; const land = x.type === 'land';
@@ -480,23 +484,22 @@ async function enrichListings() {
   try {
     const wq = fin.work || FIN_DEFAULTS.work;
     if (!geoCache['@work'] || geoCache['@workq'] !== wq) {
-      let w = null; try { w = await geocode(wq); } catch (_) { /* fallback */ }
-      geoCache['@work'] = w || WORK_FALLBACK; geoCache['@workq'] = wq; drvCache = {};
+      let w = wq === FIN_DEFAULTS.work ? BAKERY.coords : null; // the default work address is National Bakery
+      if (!w) try { w = await geocode(wq); } catch (_) { /* fallback */ }
+      geoCache['@work'] = w || BAKERY.coords; geoCache['@workq'] = wq; drvCache = {};
     }
-    // Seed built-in community & Kingston postal-zone coordinates instantly (no Nominatim wait)
-    for (const x of L) if (x.loc?.query && x.loc.coords) geoCache[x.loc.query] = x.loc.coords;
-    const qs = [...new Set(L.map((x) => x.loc?.query).filter((q) => q && !(q in geoCache)))];
+    const qs = [...new Map(L.filter((x) => x.loc?.query && !(x.loc.query in geoCache)).map((x) => [x.loc.query, x.loc.coords])).entries()];
     enrich.total = qs.length;
-    for (const q of qs) {
+    for (const [q, near] of qs) {
       try {
-        geoCache[q] = (await geocode(q)) || 0;
+        geoCache[q] = (await geocode(q, near)) || 0;
       } catch (e) {
         if (/HTTP (429|629|503)/.test(String(e.message || e))) break; // stop politely on rate limit; retry next visit
       }
       enrich.done++; if (enrich.done % 5 === 0) save2(); enrichUi();
       await new Promise((r) => setTimeout(r, 1100)); // OpenStreetMap usage policy: max 1 request/second
     }
-    const need = [...new Set(L.map((x) => x.loc?.coords || (x.loc?.query ? geoCache[x.loc.query] : null)).filter((g) => g && !(ck(g) in drvCache)).map((g) => ck(g)))];
+    const need = [...new Set(L.map(pinOf).filter((g) => g && !(ck(g) in drvCache)).map(ck))];
     if (need.length) {
       const pts = need.map((k) => k.split(',').map(Number));
       const res = await driveTimes(geoCache['@work'], pts);
@@ -512,11 +515,11 @@ function save2() { try { localStorage.setItem(GEO_KEY, JSON.stringify(geoCache))
 function viewListings(d) {
   const L = d.listings?.items;
   if (!L) return empty(running.has('listings') ? 'Searching listings…' : 'Listings haven’t loaded yet — tap refresh.');
-  if (!enrich.running && L.some((x) => (x.loc?.coords && !(ck(x.loc.coords) in drvCache)) || (x.loc?.query && !x.loc.coords && !(x.loc.query in geoCache)))) setTimeout(enrichListings, 50);
+  if (!enrich.running && L.some((x) => (x.loc?.query && !(x.loc.query in geoCache)) || (pinOf(x) && !(ck(pinOf(x)) in drvCache)))) setTimeout(enrichListings, 50);
   const opts = { nht: nhtOpts(), bankRateLive: liveMort(d) };
   const minM = +fin.minMin || 0; const maxM = +fin.maxMin || 999; const traffic = +fin.traffic || 1.4;
   const rows = L.filter((x) => listFilter.type === 'all' || x.type === listFilter.type).map((x) => {
-    const g = x.loc?.coords || (x.loc?.query ? geoCache[x.loc.query] : null); const dr = g ? drvCache[ck(g)] : null;
+    const g = pinOf(x); const dr = g ? drvCache[ck(g)] : null;
     const best = x.price ? bestScenario(x.price, fin, { ...opts, land: x.type === 'land' }) : null;
     return { x, min: dr?.min ?? null, km: dr?.km ?? null, best };
   });
@@ -540,7 +543,7 @@ function viewListings(d) {
   const group = (title, list, open = true) => list.length ? `<details class="grp" data-k="lg-${title.slice(0, 12)}" ${(openState[`lg-${title.slice(0, 12)}`] ?? open) ? 'open' : ''}><summary>${title} <span class="cnt">${list.length}</span></summary><ul class="lsts">${list.sort(sorter).map(card).join('')}</ul></details>` : '';
   const hasInc = +String(fin.myIncome).replace(/[,\s$J]/g, '') > 0;
   return `<section class="hero-b"><div class="gname">Houses & land near work</div>
-      <p class="lede-s">${inRange.length} listing${inRange.length === 1 ? '' : 's'} within ${minM}–${maxM} min of ${esc((fin.work || FIN_DEFAULTS.work).split(',')[0])}${inRange.filter((r) => r.x.preferred).length ? ` · ${inRange.filter((r) => r.x.preferred).length} in St. Thomas / Bull Bay` : ''}</p>
+      <p class="lede-s">${inRange.length} listing${inRange.length === 1 ? '' : 's'} within ${minM}–${maxM} min of ${esc(workName())}${inRange.filter((r) => r.x.preferred).length ? ` · ${inRange.filter((r) => r.x.preferred).length} in St. Thomas / Bull Bay` : ''}</p>
       <div class="calc2">${field('minMin', 'Min drive (min)', fin.minMin)}${field('maxMin', 'Max drive (min)', fin.maxMin)}
         ${field('work', 'Work address', fin.work)}${field('traffic', 'Rush-hour factor', fin.traffic)}</div>
       <div class="chips">${[['all', 'All'], ['house', 'Houses'], ['land', 'Land']].map(([k, l]) => `<button data-ltype="${k}" class="${listFilter.type === k ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -551,7 +554,7 @@ function viewListings(d) {
     ${group('Within your commute range', inRange)}
     ${group('Commute unknown — check the ad', unclear, false)}
     ${group('Outside your commute range', outRange, false)}
-    <p class="fine">Listings come from Jamaica MLS (via Coldwell Banker / Century 21), JamaicaRepo (bank repossessions &amp; private treaties) and Gleaner Classifieds. Locations are matched from the ad text and placed with OpenStreetMap; drive times are OSRM no-traffic estimates. Affordability uses your Home settings — always confirm with the lender and NHT.</p>`;
+    <p class="fine">Listings come from Jamaica MLS (via Coldwell Banker / Century 21), JamaicaRepo (bank repossessions &amp; private treaties) and Gleaner Classifieds. Locations are matched from the ad text against checked OpenStreetMap places (a street named in the ad is used when it can be found nearby); drive times are OSRM no-traffic estimates. Affordability uses your Home settings — always confirm with the lender and NHT.</p>`;
 }
 
 

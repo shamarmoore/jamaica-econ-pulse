@@ -29,24 +29,23 @@ console.log('GAUGES:', JSON.stringify(a.gauges));
 for (const i of a.insights) console.log(`[${i.level}/${i.severity}] ${i.title} — ${i.signal}`);
 // Listings, commute times and jobs
 if (d.listings) {
-  const { geocode, driveTimes, bestScenario, FIN_DEFAULTS } = await import('../www/js/homes.js');
+  const { geocode, driveTimes, bestScenario, FIN_DEFAULTS, BAKERY } = await import('../www/js/homes.js');
   const it = d.listings.items;
   const by = (k) => it.reduce((m, x) => ((m[x[k]] = (m[x[k]] || 0) + 1), m), {});
   console.log('LISTINGS', it.length, JSON.stringify(by('src')), JSON.stringify(by('type')), 'preferred', it.filter((x) => x.preferred).length, 'errors', d.listings.errors);
   console.log('PRECISION', JSON.stringify(it.reduce((m, x) => ((m[x.loc.precision] = (m[x.loc.precision] || 0) + 1), m), {})));
-  const work = await geocode('Half Way Tree Road, Kingston, Jamaica');
-  const pts = []; const seenQ = new Set();
-  for (const x of it) {
-    if (!x.loc?.query || seenQ.has(x.loc.query)) continue;
-    seenQ.add(x.loc.query);
-    if (x.loc.coords) pts.push([x.loc.query, x.loc.coords]);
+  const work = BAKERY.coords; // the app's default work address
+  const pts = []; const seenQ = new Set(); const geo = {};
+  for (const x of it) if (x.loc?.coords && !pts.some((p) => p[0] === x.loc.place)) pts.push([x.loc.place, x.loc.coords]);
+  for (const x of it.filter((y) => y.loc?.query).slice(0, 40)) {
+    const q = x.loc.query; if (seenQ.has(q)) continue; seenQ.add(q);
+    await new Promise((r) => setTimeout(r, 1100));
+    try { const g = await geocode(q, x.loc.coords); geo[q] = g || 0; console.log('GEO', q, '→', g ? g.map((v) => v.toFixed(4)).join(',') : 'rejected/none'); if (g) pts.push([q, g]); } catch (e) { console.log('GEO ERR', q, e.message); if (/HTTP (429|629|503)/.test(e.message)) break; }
   }
-  const qs = [...seenQ].filter((q) => !pts.some((p) => p[0] === q)).slice(0, 40);
-  for (const q of qs) { await new Promise((r) => setTimeout(r, 1100)); try { const g = await geocode(q); if (g) pts.push([q, g]); } catch (e) { console.log('GEO ERR', q, e.message); if (/HTTP (429|629|503)/.test(e.message)) break; } }
   const dt = work && pts.length ? await driveTimes(work, pts.map((p) => p[1])) : [];
   pts.slice(0, 25).forEach((p, i) => console.log('DRIVE', p[0], '→', dt[i]?.min?.toFixed(0), 'min', dt[i]?.km?.toFixed(1), 'km'));
   const ck = (g) => `${g[0].toFixed(4)},${g[1].toFixed(4)}`;
-  cache._geo = Object.fromEntries([['@work', work], ['@workq', '43 Half Way Tree Road, Kingston, Jamaica'], ...[...seenQ].map((q) => [q, (pts.find((p) => p[0] === q) || [])[1] || 0])]);
+  cache._geo = { '@work': work, '@workq': FIN_DEFAULTS.work, ...geo };
   cache._drive = Object.fromEntries(pts.map((p, i) => [ck(p[1]), dt[i]]));
   const f = { ...FIN_DEFAULTS, myIncome: 350000, savings: 3000000, coOn: true, coIncome: 250000 };
   it.filter((x) => x.price).slice(0, 12).forEach((x) => { const b = bestScenario(x.price, f, { land: x.type === 'land', bankRateLive: 7.6 }); console.log('LIST', x.src, '|', x.type, '|', x.title.slice(0, 50), '|', x.where || x.loc.place, '| J$', x.price, '|', b.mode, b.verdict, Math.round(b.monthly), 'cash', Math.round(b.cash), x.preferred ? '★' : ''); });
