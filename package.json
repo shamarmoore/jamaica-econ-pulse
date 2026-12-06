@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "smoke": "node scripts/smoke.mjs",
+    "test": "node --test tests/js/*.test.mjs",
     "sync": "npx cap sync android"
   },
   "dependencies": {

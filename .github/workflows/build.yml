@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - run: npm test
       - run: node scripts/smoke.mjs
         # Gleaner Classifieds sends an incomplete certificate chain; the app ships the missing intermediate
         env: { GH_READ_TOKEN: '${{ github.token }}', NODE_EXTRA_CA_CERTS: android/app/src/main/res/raw/rapidssl_g5_ca.pem }
