@@ -1,6 +1,6 @@
 // Home buying: NHT + co-applicant financing maths, property listing scrapers, and commute estimates.
 // Rules and limits are defaults the user can edit in the app (NHT changes them from time to time).
-import { getText, getJSON, htmlToText, decodeEntities } from './util.js';
+import { getText, getJSON, htmlToText } from './util.js';
 
 // ---------- NHT defaults (NHT booklet, July 2025; income bands from NHT policy effective July 2023) ----------
 export const NHT_DEFAULTS = {
@@ -269,25 +269,6 @@ function moneyFrom(text, fx) {
 }
 const typeOf = (t) => (/\b(lot|land|acre|acres|development land|farm)\b/i.test(t) && !/\b(bed|bdrm|house|townhouse|apartment|apt|villa|cottage)\b/i.test(t) ? 'land' : 'house');
 
-async function propertyAdsJa(fxRate) {
-  const out = [];
-  for (const parish of [1, 13, 2]) {
-    let url = `https://www.propertyadsja.com/search.asp?SearchListingType=1&SearchParish=${parish}`;
-    for (let page = 0; page < 6 && url; page++) {
-      const h = await getText(url);
-      for (const m of h.matchAll(/<a href="(https:\/\/www\.propertyadsja\.com\/[A-Z0-9]{3,6})"[^>]*title="([^"]+)"[\s\S]{0,1200}?<span>\s*((?:JMD|USD)\$[\d.,]+[KMB]?)\s*<\/span>/g)) {
-        const title = decodeEntities(m[2]);
-        if (!/for sale/i.test(title)) continue;
-        const [what, where = ''] = title.split(/\s+For Sale\s+-\s+/i);
-        out.push({ src: 'PropertyAdsJa', id: `pa:${m[1].slice(-6)}`, url: m[1], title: what.trim(), where: where.replace(/,\s*Jamaica$/i, '').trim(), price: moneyFrom(m[3], fxRate), priceText: m[3], type: typeOf(what) });
-      }
-      const next = /<a[^>]+href="([^"]*(?:search\.asp|[?&]page=\d+)[^"]*)"[^>]*>\s*(?:Next|&raquo;|»)/i.exec(h);
-      url = next ? new URL(decodeEntities(next[1]), 'https://www.propertyadsja.com/search.asp').href : null;
-    }
-  }
-  return out;
-}
-
 const MLS_PARISHES = ['St. Thomas', 'St. Catherine', 'Kingston & St. Andrew'];
 const MLS_TYPES = [
   ['House', 'house', 40],
@@ -425,7 +406,7 @@ async function gleaner(fxRate) {
 }
 
 export async function listings(fxRate) {
-  const res = await Promise.allSettled([jamaicaMls(fxRate), propertyAdsJa(fxRate), jamaicaRepo(fxRate), gleaner(fxRate)]);
+  const res = await Promise.allSettled([jamaicaMls(fxRate), jamaicaRepo(fxRate), gleaner(fxRate)]);
   const items = res.flatMap((x) => (x.status === 'fulfilled' ? x.value : []));
   const errors = res.filter((x) => x.status === 'rejected').map((x) => String(x.reason?.message || x.reason));
   if (!items.length) throw new Error(errors.join('; ') || 'No listings found');

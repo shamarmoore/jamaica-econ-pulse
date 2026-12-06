@@ -531,7 +531,7 @@ function viewListings(d) {
     const idx = listShown.push(r) - 1;
     return `<li class="lst v-${v[0]}" data-li="${idx}"><div class="l-h"><span class="vchip ${v[0]}">${v[1]}</span>${r.x.preferred ? '<span class="star">★ Top pick area</span>' : ''}</div>
       <b class="l-t">${esc(r.x.title)}</b>
-      <div class="l-p">${r.x.price ? J(r.x.price) : /\d[1-9]|[1-9]/.test(r.x.priceText || '') ? esc(r.x.priceText) : r.x.src === 'PropertyAdsJa' ? 'Price on request' : 'Price not listed'} <span class="tag">${r.x.type}</span></div>
+      <div class="l-p">${r.x.price ? J(r.x.price) : /\d[1-9]|[1-9]/.test(r.x.priceText || '') ? esc(r.x.priceText) : 'Price not listed'} <span class="tag">${r.x.type}</span></div>
       <div class="fine">${esc(r.x.where || r.x.loc?.place || '')}${r.x.loc?.parish && !(r.x.where || '').includes(r.x.loc.parish) ? ` · ${esc(r.x.loc.parish)}` : ''}</div>
       ${r.min != null ? `<div class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to work (no traffic) · ~${fmt(r.min * traffic, 0)} min rush hour · ${fmt(r.km, 1)} km</div>` : `<div class="l-d fine">Commute unknown — ${enrich.running && r.x.loc?.query ? 'looking up location…' : r.x.loc?.precision === 'parish' ? 'only the parish is given' : r.x.loc?.place ? `“${esc(r.x.loc.place)}” not found on map` : 'no location in the ad'}</div>`}
       ${r.best && r.best.income ? `<div class="l-f">Best option: <b>${MODE_NAME[r.best.mode]}</b> · ${J(r.best.monthly)}/mo · cash needed ${J(r.best.cash)}</div>` : ''}
@@ -551,7 +551,7 @@ function viewListings(d) {
     ${group('Within your commute range', inRange)}
     ${group('Commute unknown — check the ad', unclear, false)}
     ${group('Outside your commute range', outRange, false)}
-    <p class="fine">Listings come from Jamaica MLS (via Coldwell Banker / Century 21), PropertyAdsJa, JamaicaRepo (bank repossessions &amp; private treaties) and Gleaner Classifieds. Locations are matched from the ad text and placed with OpenStreetMap; drive times are OSRM no-traffic estimates. Affordability uses your Home settings — always confirm with the lender and NHT.</p>`;
+    <p class="fine">Listings come from Jamaica MLS (via Coldwell Banker / Century 21), JamaicaRepo (bank repossessions &amp; private treaties) and Gleaner Classifieds. Locations are matched from the ad text and placed with OpenStreetMap; drive times are OSRM no-traffic estimates. Affordability uses your Home settings — always confirm with the lender and NHT.</p>`;
 }
 
 
