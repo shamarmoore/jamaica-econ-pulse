@@ -10,6 +10,7 @@ import { quotesOn, rankStocks, TV_SYMBOLS, tvUrl, GLOBAL_TAGS, targetOdds, fcAt,
 import { fmt, signed, last, changeOver, yoySeries, esc, fd, priceOrder } from './util.js';
 import { edge2Card, edge2Block, asymmetricCard } from './edge2.js';
 import { alerts, alertPrefs, ALERT_KINDS, alertsSync, alertsStatus, alertsPermission, alertsCheckNow, alertsTest } from './alerts.js';
+import { createLink, normCode } from './link.js';
 import { nano, nanoCheck, nanoDownload, nanoAsk, nanoCached, nanoForget, nanoLabel, nanoUsed, nanoSetMode, MODEL_NAME, aiReady, aiLabel, cloud, PROVIDERS, cloudTest, willUseCloud, explainPrompt, newsPrompt, digestPrompt, planPrompt, catalystPrompt, asymmetricBriefPrompt } from './nano.js';
 
 const KEY = 'ep_cache_v1';
@@ -285,8 +286,8 @@ function viewWorld(d) {
 // ---------- Decide tab ----------
 let sub = ui.sub || 'overview';
 const PROFILE_KEY = 'ep_profile_v1';
-let profile = 'balanced';
-try { profile = localStorage.getItem(PROFILE_KEY) || 'balanced'; } catch (_) { /* default */ }
+const readProfile = () => { try { return localStorage.getItem(PROFILE_KEY) || 'balanced'; } catch (_) { return 'balanced'; } };
+let profile = readProfile();
 const SUBS = [['overview', 'Overview'], ['spend', 'Spend'], ['borrow', 'Borrow'], ['home', 'Home'], ['listings', 'Listings'], ['car', 'Car'], ['invest', 'Invest'], ['trade', 'Trade'], ['work', 'Work'], ['jobs', 'Jobs']];
 
 function chip(dec) { return `<span class="vchip ${STEP_CLASS[dec.step]}"><span class="gi">${STEP_ICON[dec.step]}</span>${esc(dec.label)}</span>`; }
@@ -339,9 +340,10 @@ function viewDecide(d) {
 // ---------- Home: buying power with NHT + co-applicant ----------
 const FIN_KEY = 'ep_fin_v1'; const NHT_KEY = 'ep_nht_v1';
 const load = (k, def) => { try { return { ...def, ...(JSON.parse(localStorage.getItem(k)) || {}) }; } catch (_) { return { ...def }; } };
-let fin = load(FIN_KEY, { ...FIN_DEFAULTS, target: 20000000 });
-delete fin.closingPct;
-let nhtCfg = load(NHT_KEY, { ...NHT_DEFAULTS, bands: NHT_DEFAULTS.bands.map((b) => b[1]) });
+const readFin = () => { const f = load(FIN_KEY, { ...FIN_DEFAULTS, target: 20000000 }); delete f.closingPct; return f; };
+let fin = readFin();
+const readNht = () => load(NHT_KEY, { ...NHT_DEFAULTS, bands: NHT_DEFAULTS.bands.map((b) => b[1]) });
+let nhtCfg = readNht();
 const nhtOpts = () => ({ ...nhtCfg, bands: NHT_DEFAULTS.bands.map((b, i) => [b[0], +nhtCfg.bands[i]]) });
 const liveMort = (d) => { const m = d.bojrates?.loans?.mortgage; return m?.length ? last(m).value : 7.6; };
 const MODE_NAME = { bank: 'Bank only · you', nht: 'NHT + bank · you', bankco: 'Bank only · joint', nhtco: 'NHT + bank · joint' };
@@ -470,7 +472,8 @@ const GEO_KEY = 'ep_geo_v3'; const DRV_KEY = 'ep_drive_v2';
 try { localStorage.removeItem('ep_geo_v2'); localStorage.removeItem('ep_drive_v1'); } catch (_) { /* ignore */ }
 let geoCache = load(GEO_KEY, {}); let drvCache = load(DRV_KEY, {});
 const LISTF_KEY = 'ep_listf_v1';
-let listFilter = load(LISTF_KEY, { type: 'all', sort: 'best' });
+const readListFilter = () => load(LISTF_KEY, { type: 'all', sort: 'best' });
+let listFilter = readListFilter();
 const saveListFilter = () => { try { localStorage.setItem(LISTF_KEY, JSON.stringify(listFilter)); } catch (_) { /* ignore */ } };
 const sortRow = (attr, sorts, cur) => `<div class="sorts">${sorts.map(([k, l]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 const LIST_SORTS = [['best', 'Best match'], ['asc', 'Lowest price'], ['desc', 'Highest price']];
@@ -623,7 +626,8 @@ function viewListings(d) {
 
 // ---------- Car shopping ----------
 const CAR_KEY = 'ep_car_v1'; const SEEN_KEY = 'ep_carseen_v1';
-let carCfg = load(CAR_KEY, { model: 'all', depositPct: 20, years: 5, rate: '', showLhd: false, sort: 'new' });
+const readCarCfg = () => load(CAR_KEY, { model: 'all', depositPct: 20, years: 5, rate: '', showLhd: false, sort: 'new' });
+let carCfg = readCarCfg();
 const CAR_SORTS = [['new', 'Newest'], ['asc', 'Lowest price'], ['desc', 'Highest price']];
 let carSeen = load(SEEN_KEY, {});
 function viewCar(d) {
@@ -1010,7 +1014,8 @@ function sizingVerdict(S) {
   return `Tested (3-month holds, 1.5% costs charged only on what changes): ${Object.keys(names).filter((k) => S[k]).map((k) => `${names[k]} ${ptsTxt(S[k].annReturn, '%/yr')}`).join(' · ')}; market ${ptsTxt(S.market?.annReturn, '%/yr')}. Best return for the risk: <b>${names[best]}</b> (worst drop ${fmt(S[best].maxDrawdown, 1)}%, ahead of the market ${S[best].beatMarketPct}% of quarters).`;
 }
 const SIZE_KEY = 'ep_size_v1';
-let { sizeCap, sizeN, sizeMode } = (() => { try { return { sizeCap: 1000000, sizeN: 10, sizeMode: 'edge', ...(JSON.parse(localStorage.getItem(SIZE_KEY)) || {}) }; } catch (_) { return { sizeCap: 1000000, sizeN: 10, sizeMode: 'edge' }; } })();
+const readSize = () => { try { return { sizeCap: 1000000, sizeN: 10, sizeMode: 'edge', ...(JSON.parse(localStorage.getItem(SIZE_KEY)) || {}) }; } catch (_) { return { sizeCap: 1000000, sizeN: 10, sizeMode: 'edge' }; } };
+let { sizeCap, sizeN, sizeMode } = readSize();
 const saveSize = () => { try { localStorage.setItem(SIZE_KEY, JSON.stringify({ sizeCap, sizeN, sizeMode })); } catch (_) { /* full */ } };
 function sizingCard(F) {
   if (!F?.stocks) return '';
@@ -1032,12 +1037,14 @@ function sizingCard(F) {
 }
 // ---------- My positions: what I actually bought, tracked against the tested rules ----------
 const POS_KEY = 'ep_positions_v1';
-let positions = (() => { try { const v = JSON.parse(localStorage.getItem(POS_KEY)); return Array.isArray(v) ? v : []; } catch (_) { return []; } })();
+const readPositions = () => { try { const v = JSON.parse(localStorage.getItem(POS_KEY)); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+let positions = readPositions();
 let posDelArm = null;
 // Seed the position the owner holds, once, so it survives reinstalling the app. Removing it in the app keeps it removed.
+// The desktop app skips it and gets holdings from the linked phone, because a second seed could show TJH twice.
 const SEED_KEY = 'ep_seed_tjh_2026_11';
 try {
-  if (!localStorage.getItem(SEED_KEY)) {
+  if (!globalThis.DESKTOP && !localStorage.getItem(SEED_KEY)) {
     if (!positions.some((p) => p.sym === 'TJH' && !p.exit)) positions.push({ id: 'TJH-seed-2026-11', sym: 'TJH', date: '2026-11-13', price: 10.1, shares: 2475, fees: '', divs: 0, note: 'J$25,000 at J$10.10', entry: null });
     localStorage.setItem(POS_KEY, JSON.stringify(positions)); localStorage.setItem(SEED_KEY, '1');
   }
@@ -1967,8 +1974,8 @@ function viewLocal(d) {
 }
 
 function viewSources() {
-  return `<h2 class="sec">Where the numbers come from</h2>
-  <p class="fine">Everything is fetched directly from these publishers by your phone — no middleman server. The only AI is Gemini Nano, which runs on the phone itself. Each source refreshes on its own schedule; tap refresh to force all.</p>
+  return `${linkSection()}<h2 class="sec">Where the numbers come from</h2>
+  <p class="fine">Everything is fetched directly from these publishers by ${DESKTOP ? 'this PC' : 'your phone'} — no middleman server. The only AI is Gemini Nano, which runs on the phone itself. Each source refreshes on its own schedule; tap refresh to force all.</p>
   <ul class="srcs">${SOURCES.map((s) => {
     const c = cache[s.id] || {}; const bad = c.error && (!c.at || c.errorAt > c.at);
     const st = running.has(s.id) ? '<span class="dot run"></span>fetching' : bad ? `<span class="dot bad"></span>${c.at ? 'using saved copy' : 'unreachable'}` : c.at ? '<span class="dot good"></span>live' : '<span class="dot"></span>not yet fetched';
@@ -1995,6 +2002,88 @@ function viewSources() {
   <h2 class="sec">How the readings work</h2>
   <p class="fine">Each card applies a fixed rule to the live numbers — for example, Brent oil up more than 10% in three months counts as pressure, because fuel is a large share of Jamaica’s imports and feeds into electricity, transport and the exchange rate. The four gauges add up those signals. Rules describe the usual direction of impact; they are not forecasts, and real outcomes depend on policy and timing.</p>
   <p class="fine">Version 1.5</p>`;
+}
+
+// ---------- Linked devices: the phone app and the desktop app share your saved data ----------
+const DESKTOP = globalThis.DESKTOP || null; // set by the desktop app's server, absent on the phone
+const link = createLink({ storage: localStorage, kind: DESKTOP ? 'desktop' : 'phone', ...(DESKTOP && { name: DESKTOP.name }) });
+let deskLink = null; // desktop only: what the server reports at /desktop/link
+let pairError = '';
+const deskApi = (body) => fetch('/desktop/link', { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-session': DESKTOP.token }, body: body && JSON.stringify(body) }).then((r) => r.json());
+async function deskSync(body) {
+  deskLink = await deskApi(body);
+  if (link.code !== deskLink.code) await link.pair('', deskLink.code, { on: deskLink.on, base: 0 });
+  else if (link.on !== deskLink.on) { link.setOn(deskLink.on); runLink(true); }
+}
+// A sync rewrote some keys in storage: reload the copies kept in memory, or the next save here would undo it.
+function reloadSynced(keys) {
+  const work = fin.work;
+  saved = load(SAVED_KEY, {}); fin = readFin(); nhtCfg = readNht(); listFilter = readListFilter(); carCfg = readCarCfg();
+  ({ sizeCap, sizeN, sizeMode } = readSize()); positions = readPositions(); profile = readProfile();
+  if (fin.work !== work) { delete geoCache['@work']; enrichListings(); }
+  if (keys.includes(POS_KEY) || keys.includes('ep_ghtoken_v1')) syncAlerts();
+  if (keys.includes('ep_ghtoken_v1')) SOURCES.filter((s) => s.optional).forEach((s) => { if (cache[s.id]) delete cache[s.id].at; });
+  if (keys.includes('ep_fredkey_v1') && cache.fred) delete cache.fred.at;
+  if (keys.includes('ep_ghtoken_v1') || keys.includes('ep_fredkey_v1')) refresh(false);
+  bgRender();
+}
+function linkStatusHtml() {
+  const s = link.status;
+  if (!link.paired || (DESKTOP && !s.error)) return ''; // the desktop page's own sync is local; show it only when it fails
+  if (!link.on) return '<p class="fine">Syncing is off. Changes stay on this phone until you turn it back on.</p>';
+  if (s.error?.code === 'code') return `<p class="fine bad">${DESKTOP ? esc(s.error.message) : 'The link code no longer works because the PC has a new one. Enter the code it shows now.'}</p>`;
+  if (s.error) return `<p class="fine bad">${DESKTOP ? `Link trouble: ${esc(s.error.message)}` : `Can’t reach your PC${s.ok ? ` (last synced ${new Date(s.ok).toLocaleTimeString()})` : ''}. Check that the PC app is open with “Let my phone connect” on, and that both are on the same Wi-Fi.`}</p>`;
+  const pc = s.peers.find((x) => x.kind === 'desktop');
+  return s.ok ? `<p class="fine">Synced at ${new Date(s.ok).toLocaleTimeString()}${!DESKTOP && pc ? ` with ${esc(pc.name)}` : ''}.</p>` : '<p class="fine">Connecting…</p>';
+}
+const devicesHtml = () => (deskLink?.devices.length
+  ? `<ul class="fine">${deskLink.devices.map((x) => `<li><b>${esc(x.name)}</b> · ${x.seen ? `checked in ${ago(new Date(x.seen))}` : 'hasn’t checked in since this app opened'}</li>`).join('')}</ul>`
+  : '<p class="fine">No phone has linked yet.</p>');
+function linkSection() {
+  const what = 'saved houses and cars, holdings, settings and keys';
+  if (DESKTOP) {
+    const s = deskLink;
+    return `<h2 class="sec">Phone link <small>same saved data on phone and PC</small></h2>
+    <p class="fine">Keeps your ${what} the same here and in the phone app, over your home Wi-Fi. Nothing goes through the internet, and both sides encrypt it with the link code.</p>
+    ${!s ? '<p class="fine">Starting…</p>' : `<label class="chk"><input type="checkbox" id="link-on" ${s.on ? 'checked' : ''}> Let my phone connect</label>
+    ${s.error ? `<p class="fine bad">${esc(s.error)}</p>` : ''}
+    ${s.on ? `<p class="fine">On your phone, open <b>Sources</b>, go to <b>Desktop link</b> and enter:</p>
+      <p class="linkcode">PC address <b>${s.addresses.length ? s.addresses.map((a) => `${esc(a.address)}:${s.port}</b> <small>${esc(a.name)}</small>`).join(' or <b>') : 'no Wi-Fi connection found</b>'}<br>Link code <b>${esc(s.code)}</b></p>
+      <p class="fine">If Windows asks whether Node.js may use the network, allow it on private networks.</p>`
+      : '<p class="fine">Off. Nothing on this PC listens for your phone, and the link sends nothing over the network.</p>'}
+    <h4>Linked phones</h4><div id="link-devices">${devicesHtml()}</div><div id="link-status">${linkStatusHtml()}</div>
+    <div class="btnrow" style="margin-top:10px"><button class="btn" id="link-newcode">New code</button></div><p class="fine">A new code unlinks every phone until you enter it there again.</p>`}`;
+  }
+  return `<h2 class="sec">Desktop link <small>same saved data on phone and PC</small></h2>
+  <p class="fine">Keeps your ${what} the same as the JA Econ Pulse app on your PC. On the PC, turn on <b>Let my phone connect</b> under Sources and enter what it shows. It works on your home Wi-Fi only.</p>
+  <section class="calc"><label class="wide">PC address<input id="link-host" value="${esc(link.host.replace(/^https?:\/\//, ''))}" placeholder="192.168.1.20:47319" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <label class="wide">Link code<input id="link-code" value="${esc(link.code)}" placeholder="ABCDE-FGHJK" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></section>
+  <div class="btnrow" style="margin-top:10px"><button class="btn" id="link-go">${link.paired ? 'Save and sync now' : 'Link to my PC'}</button></div>
+  ${pairError ? `<p class="fine bad">${esc(pairError)}</p>` : ''}
+  ${link.paired ? `<label class="chk"><input type="checkbox" id="link-on" ${link.on ? 'checked' : ''}> Sync with my PC</label>` : ''}
+  <div id="link-status">${linkStatusHtml()}</div>`;
+}
+function bindLinkSection() {
+  const on = $('#link-on'); const nc = $('#link-newcode'); const go = $('#link-go');
+  if (DESKTOP) {
+    if (on) on.onchange = () => { on.disabled = true; deskSync({ on: on.checked }).catch(() => {}).finally(() => render({ keepScroll: true })); };
+    if (nc) nc.onclick = () => { nc.disabled = true; deskSync({ newCode: true }).catch(() => {}).finally(() => render({ keepScroll: true })); };
+    return;
+  }
+  if (on) on.onchange = () => { link.setOn(on.checked); runLink(true).then(() => render({ keepScroll: true })); };
+  if (go) go.onclick = async () => {
+    const host = $('#link-host').value.trim(); const code = $('#link-code').value;
+    if (!host || normCode(code).length !== 10) { pairError = 'Enter the PC address and the 10-character link code the PC shows.'; render({ keepScroll: true }); return; }
+    go.disabled = true; go.textContent = 'Linking…';
+    try { const changed = await link.pair(host, code); pairError = ''; if (changed.length) reloadSynced(changed); } catch (e) {
+      pairError = e.code === 'code' ? 'That code doesn’t match the one the PC shows.' : `Can’t reach the PC at ${host}. Check that the PC app is open with “Let my phone connect” on, and that both are on the same Wi-Fi.`;
+    }
+    render({ keepScroll: true });
+  };
+}
+function onLinkStatus() {
+  const st = $('#link-status'); if (st) st.innerHTML = linkStatusHtml();
+  if (DESKTOP && tab === 'sources') deskApi().then((s) => { deskLink = s; const el = $('#link-devices'); if (el) el.innerHTML = devicesHtml(); }).catch(() => {});
 }
 
 // ---------- rendering that doesn't yank the page while you read ----------
@@ -2046,6 +2135,7 @@ function render(opts = {}) {
   if (tab === 'sources') { const g = document.getElementById('gh-token'); if (g) g.onchange = () => { ghToken.set(g.value); syncAlerts(); delete cache.forecasts?.at; refresh(false); }; }
   if (tab === 'sources') bindAiSection();
   if (tab === 'sources') bindAlertsSection();
+  if (tab === 'sources') bindLinkSection();
   if (tab === 'sources') { const nb = document.getElementById('nano-dl'); if (nb) nb.onclick = async () => { nb.disabled = true; nb.textContent = 'Starting download…'; await nanoDownload(); render({ keepScroll: true }); }; const nr = document.getElementById('nano-re'); if (nr) nr.onclick = async () => { nr.disabled = true; await nanoCheck(true); render({ keepScroll: true }); }; document.querySelectorAll('[data-ndl]').forEach((b) => { b.onclick = async () => { b.disabled = true; b.textContent = 'starting…'; await nanoDownload(b.dataset.ndl); render({ keepScroll: true }); }; }); document.querySelectorAll('[data-nmode]').forEach((b) => { b.onclick = async () => { b.disabled = true; await nanoSetMode(b.dataset.nmode); render({ keepScroll: true }); }; }); }
   if (tab === 'sources') { const k = document.getElementById('fred-key'); if (k) k.onchange = () => { fredKey.set(k.value); delete cache.fred?.at; refresh(false); }; }
 }
@@ -2120,3 +2210,5 @@ status(); render(); refresh(false);
 syncAlerts().then(() => { if (tab === 'sources') bgRender(); });
 nanoCheck().then(() => { if ((tab === 'decide' && sub === 'trade') || tab === 'sources') bgRender(); });
 setInterval(status, 60000);
+const runLink = link.start(reloadSynced, onLinkStatus);
+if (DESKTOP) deskSync().catch(() => {});
