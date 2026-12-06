@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
+    <!-- The desktop link talks plain HTTP to your PC's Wi-Fi address, which can't be listed here in advance. What it
+         sends is sealed with the link code, and every other source the app reads is HTTPS. -->
+    <base-config cleartextTrafficPermitted="true" />
     <!-- gleanerclassifieds.com sends the wrong intermediate certificate, so Android cannot reach a trusted root and
          every Gleaner request failed. Trusting the right DigiCert intermediate (RapidSSL G5, valid to 2032-06-01) for
          that domain only fixes it. shortcut: pinned to Gleaner's current CA; drop this once Gleaner serves its full chain. -->
