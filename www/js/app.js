@@ -7,7 +7,7 @@ import { EXPLAIN } from './explain.js';
 import { fredKey, ghToken, FORECAST_REPO } from './sources.js';
 import { MODELS, jacarsLinks } from './cars.js';
 import { quotesOn, rankStocks, TV_SYMBOLS, tvUrl, GLOBAL_TAGS, targetOdds, fcAt, fcChange, hypeLabel, calibrate, oneIn, chance20Line } from './markets.js';
-import { fmt, signed, last, changeOver, yoySeries, esc, fd, priceOrder } from './util.js';
+import { fmt, signed, last, changeOver, yoySeries, esc, fd, priceOrder, listedAgo, daysAgoText } from './util.js';
 import { edge2Card, edge2Block, asymmetricCard } from './edge2.js';
 import { alerts, alertPrefs, ALERT_KINDS, alertsSync, alertsStatus, alertsPermission, alertsCheckNow, alertsTest } from './alerts.js';
 import { createLink, normCode } from './link.js';
@@ -466,6 +466,21 @@ function bindSave(root, kind, item) {
 }
 const goneTag = (x) => (x.gone ? '<span class="bad">No longer listed</span>' : '');
 
+// When you last opened each ad, shared with linked devices so an ad read on the PC shows as viewed on the phone.
+const VIEWED_KEY = 'ep_viewed_v1';
+let viewed = load(VIEWED_KEY, {});
+function markViewed(id) { viewed[id] = Date.now(); try { localStorage.setItem(VIEWED_KEY, JSON.stringify(viewed)); } catch (_) { /* ignore */ } }
+const viewedTag = (id) => (viewed[id] ? `<span class="seen">✓ Viewed ${daysAgoText(viewed[id])}</span>` : '');
+// First sighting of each ad on this device, for sites that don't date their ads. Ads already listed the first time are marked 1.
+function noteSeen(key, seen, items) {
+  const first = !Object.keys(seen).length; const now = Date.now(); let ch = false;
+  for (const x of items) if (!seen[x.id]) { seen[x.id] = first ? 1 : now; ch = true; }
+  if (ch) { try { localStorage.setItem(key, JSON.stringify(seen)); } catch (_) { /* ignore */ } }
+}
+const whenTxt = (x, seen) => { const t = listedAgo(x.date, seen[x.id]); return t ? ` · ${t}` : ''; };
+const HOME_SEEN_KEY = 'ep_homeseen_v1';
+const homeSeen = load(HOME_SEEN_KEY, {});
+
 // ---------- Listings near work ----------
 const GEO_KEY = 'ep_geo_v3'; const DRV_KEY = 'ep_drive_v2';
 // the older caches hold unchecked lookups (work itself was placed on Molynes Road), so they are dropped
@@ -526,7 +541,7 @@ function listingSheet(i) {
   };
   openSheet(`<h3>${esc(x.title)}</h3>
     <p class="l-p">${x.price ? J(x.price) : 'Price not listed'} <span class="tag">${x.type}</span>${x.preferred ? ' <span class="star">★ Top pick area</span>' : ''}</p>
-    <p class="fine">${esc(x.where || x.loc?.place || '')}${x.loc?.parish && !(x.where || '').includes(x.loc.parish) ? ` · ${esc(x.loc.parish)}` : ''} · ${esc(x.src)}${x.date ? ` · posted ${fd(x.date)}` : ''}</p>
+    <p class="fine">${esc(x.where || x.loc?.place || '')}${x.loc?.parish && !(x.where || '').includes(x.loc.parish) ? ` · ${esc(x.loc.parish)}` : ''} · ${esc(x.src)}${whenTxt(x, homeSeen)}${viewed[x.id] ? ` · you viewed it ${daysAgoText(viewed[x.id])}` : ''}</p>
     ${r.min != null ? `<p class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to ${esc(workName())} without traffic · ~${fmt(r.min * traffic, 0)} min at rush hour · ${fmt(r.km, 1)} km</p>` : ''}
     ${from ? `<div class="btnrow"><a class="btn" href="${esc(directionsUrl(from, to))}" target="_blank" rel="noopener">🧭 Directions to ${esc(workName())} ↗</a></div><p class="fine">The route starts at ${esc(startAt)}.</p>`
     : `<p class="fine">No directions: the ad doesn’t say where in ${esc(L0.parish || 'Jamaica')} it is.</p>`}
@@ -537,7 +552,7 @@ function listingSheet(i) {
     ${land ? '<p class="fine">Land: bank lot loans usually finance less (your Land settings), cost more and run shorter; NHT house-lot limits apply. Building later needs a separate construction loan.</p>' : ''}
     ${newsPlace ? `<div id="ls-news"><p class="fine"><span class="spin"></span>Searching Jamaican news for crime reports naming ${esc(newsPlace)}…</p></div>` : ''}
     <div class="btnrow"><a class="btn pri" href="${esc(x.url)}" target="_blank" rel="noopener">Open the ad ↗</a><button class="btn" id="save-ad">${saved[x.id] ? '♥ Saved' : '♡ Save'}</button><button class="btn" data-close>Close</button></div>`,
-  (root) => { draw(root); bindSave(root, 'home', x); if (newsPlace) loadCrimeNews(root, newsPlace); root.querySelector('#ls-price').addEventListener('input', (e) => { P = +String(e.target.value).replace(/[,\s$J]/g, '') || 0; draw(root); }); });
+  (root) => { markViewed(x.id); render({ keepScroll: true }); draw(root); bindSave(root, 'home', x); if (newsPlace) loadCrimeNews(root, newsPlace); root.querySelector('#ls-price').addEventListener('input', (e) => { P = +String(e.target.value).replace(/[,\s$J]/g, '') || 0; draw(root); }); });
 }
 
 async function enrichListings() {
@@ -577,6 +592,7 @@ function save2() { try { localStorage.setItem(GEO_KEY, JSON.stringify(geoCache))
 function viewListings(d) {
   const L = d.listings?.items;
   if (!L) return empty(running.has('listings') ? 'Searching listings…' : 'Listings haven’t loaded yet — tap refresh.');
+  noteSeen(HOME_SEEN_KEY, homeSeen, L);
   if (!enrich.running && L.some((x) => (x.loc?.query && !(x.loc.query in geoCache)) || (pinOf(x) && !(ck(pinOf(x)) in drvCache)))) setTimeout(enrichListings, 50);
   const opts = { nht: nhtOpts(), bankRateLive: liveMort(d) };
   const minM = +fin.minMin || 0; const maxM = +fin.maxMin || 999; const traffic = +fin.traffic || 1.4;
@@ -596,13 +612,13 @@ function viewListings(d) {
   const card = (r) => {
     const v = r.best ? VERDICT[r.best.verdict] : ['ok', 'No price'];
     const idx = listShown.push(r) - 1;
-    return `<li class="lst v-${v[0]}" data-li="${idx}"><div class="l-h"><span class="vchip ${v[0]}">${v[1]}</span>${r.x.preferred ? '<span class="star">★ Top pick area</span>' : ''}${goneTag(r.x)}${saveBtn('home', r.x.id)}</div>
+    return `<li class="lst v-${v[0]}" data-li="${idx}"><div class="l-h"><span class="vchip ${v[0]}">${v[1]}</span>${r.x.preferred ? '<span class="star">★ Top pick area</span>' : ''}${goneTag(r.x)}${viewedTag(r.x.id)}${saveBtn('home', r.x.id)}</div>
       <b class="l-t">${esc(r.x.title)}</b>
       <div class="l-p">${r.x.price ? J(r.x.price) : /\d[1-9]|[1-9]/.test(r.x.priceText || '') ? esc(r.x.priceText) : 'Price not listed'} <span class="tag">${r.x.type}</span></div>
       <div class="fine">${esc(r.x.where || r.x.loc?.place || '')}${r.x.loc?.parish && !(r.x.where || '').includes(r.x.loc.parish) ? ` · ${esc(r.x.loc.parish)}` : ''}</div>
       ${r.min != null ? `<div class="l-d">🚗 ≈ ${fmt(r.min, 0)} min to work (no traffic) · ~${fmt(r.min * traffic, 0)} min rush hour · ${fmt(r.km, 1)} km</div>` : `<div class="l-d fine">Commute unknown — ${enrich.running && r.x.loc?.query ? 'looking up location…' : r.x.loc?.precision === 'parish' ? 'only the parish is given' : r.x.loc?.place ? `“${esc(r.x.loc.place)}” not found on map` : 'no location in the ad'}</div>`}
       ${r.best && r.best.income ? `<div class="l-f">Best option: <b>${MODE_NAME[r.best.mode]}</b> · ${J(r.best.monthly)}/mo · cash needed ${J(r.best.cash)}</div>` : ''}
-      <div class="fine">${esc(r.x.src)}${r.x.date ? ` · posted ${fd(r.x.date)}` : ''} · <u>tap for cost breakdown</u></div></li>`;
+      <div class="fine">${esc(r.x.src)}${whenTxt(r.x, homeSeen)} · <u>tap for cost breakdown</u></div></li>`;
   };
   const group = (title, list, open = true) => list.length ? `<details class="grp" data-k="lg-${title.slice(0, 12)}" ${(openState[`lg-${title.slice(0, 12)}`] ?? open) ? 'open' : ''}><summary>${title} <span class="cnt">${list.length}</span></summary><ul class="lsts">${list.sort(sorter).map(card).join('')}</ul></details>` : '';
   const hasInc = +String(fin.myIncome).replace(/[,\s$J]/g, '') > 0;
@@ -635,7 +651,7 @@ function viewCar(d) {
   const instAvg = d.bojrates?.loans?.instalment?.length ? last(d.bojrates.loans.instalment).value : 11.5;
   const rate = +carCfg.rate || instAvg; const dep = (+carCfg.depositPct || 0) / 100; const yrs = +carCfg.years || 5;
   const inc = +String(fin.myIncome).replace(/[,\s$J]/g, '') || 0;
-  if (C) { const first = !Object.keys(carSeen).length; const now = Date.now(); let ch = false; for (const x of C) if (!carSeen[x.id]) { carSeen[x.id] = first ? 1 : now; ch = true; } if (ch) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(carSeen)); } catch (_) { /* ignore */ } } }
+  if (C) noteSeen(SEEN_KEY, carSeen, C);
   const list = carCfg.model === 'saved' ? savedOf('car') : (C || []).filter((x) => (carCfg.model === 'all' || x.model === carCfg.model) && (carCfg.showLhd || !x.lhd));
   const firstSeen = (x) => carSeen[x.id] || 0;
   const newest = (a, b2) => (b2.date || '').localeCompare(a.date || '') || (firstSeen(b2) - firstSeen(a)) || ((a.rank ?? 99) - (b2.rank ?? 99));
@@ -645,11 +661,11 @@ function viewCar(d) {
     const loan = x.price ? x.price * (1 - dep) : 0; const m = x.price ? pmt2(loan, rate, yrs) : 0;
     const share = inc && m ? (m / inc) * 100 : null; const cls = share == null ? 'ok' : share <= 15 ? 'good' : share <= 22 ? 'warn' : 'bad';
     const isNew = (x.date && Date.now() - Date.parse(x.date) < 7 * 864e5) || (firstSeen(x) > 1 && Date.now() - firstSeen(x) < 7 * 864e5);
-    return `<li class="lst v-${cls}" data-ci="${esc(x.id)}"><div class="l-h"><span class="tag">${x.model === 'gt86' ? 'GT86' : 'Civic'}</span>${isNew ? '<span class="star">● New this week</span>' : ''}${x.lhd ? '<span class="bad">⚠ Left-hand drive</span>' : ''}${goneTag(x)}${saveBtn('car', x.id)}</div>
+    return `<li class="lst v-${cls}" data-ci="${esc(x.id)}"><div class="l-h"><span class="tag">${x.model === 'gt86' ? 'GT86' : 'Civic'}</span>${isNew ? '<span class="star">● New this week</span>' : ''}${x.lhd ? '<span class="bad">⚠ Left-hand drive</span>' : ''}${goneTag(x)}${viewedTag(x.id)}${saveBtn('car', x.id)}</div>
       <b class="l-t">${esc(x.title)}</b>
       <div class="l-p">${x.price ? J(x.price) : 'Price not listed'}${x.year ? ` · ${x.year}` : ''}</div>
       ${x.price ? `<div class="l-f">${fmt(carCfg.depositPct, 0)}% down = ${J(x.price * dep)} · loan ${J(loan)} → <b>${J(m)}/mo</b> for ${yrs} yrs at ${fmt(rate, 2)}%${share != null ? ` · ${fmt(share, 0)}% of gross income` : ''}</div>` : ''}
-      <div class="fine">${esc(x.where || '')}${x.where ? ' · ' : ''}${esc(x.src)}${x.date ? ` · posted ${fd(x.date)}` : firstSeen(x) > 1 ? ` · first seen ${fd(new Date(firstSeen(x)).toISOString().slice(0, 10))}` : ''} · <u>tap for cost breakdown</u></div></li>`;
+      <div class="fine">${esc(x.where || '')}${x.where ? ' · ' : ''}${esc(x.src)}${whenTxt(x, carSeen)} · <u>tap for cost breakdown</u></div></li>`;
   };
   return `<section class="hero-b"><div class="gname">Car shopping · right-hand drive Civic & GT86</div>
       <div class="glabel ${STEP_CLASS[b.step]}"><span class="gi">${STEP_ICON[b.step]}</span>Loan rates: ${esc(b.label)}</div>
@@ -698,7 +714,7 @@ function carSheet(id) {
   };
   openSheet(`<h3>${esc(x.title)}</h3>
     <p class="l-p">${x.price ? J(x.price) : 'Price not listed'}${x.year ? ` · ${x.year}` : ''}${x.lhd ? ' <span class="bad">⚠ Left-hand drive</span>' : ''}</p>
-    <p class="fine">${esc(x.where || '')}${x.where ? ' · ' : ''}${esc(x.src)}${x.date ? ` · posted ${fd(x.date)}` : ''}</p>
+    <p class="fine">${esc(x.where || '')}${x.where ? ' · ' : ''}${esc(x.src)}${whenTxt(x, carSeen)}${viewed[x.id] ? ` · you viewed it ${daysAgoText(viewed[x.id])}` : ''}</p>
     <div class="calc2">
       <label>Price (J$)<input data-cs="price" inputmode="numeric" value="${st.price || ''}" placeholder="asking price"></label>
       <label>Down payment (%)<input data-cs="dep" inputmode="decimal" value="${st.dep}"></label>
@@ -706,7 +722,7 @@ function carSheet(id) {
       <label>Rate (%)<input data-cs="rate" inputmode="decimal" value="${fmt(st.rate, 2)}"></label></div>
     <div id="cs-out"></div>
     <div class="btnrow"><a class="btn pri" href="${esc(x.url)}" target="_blank" rel="noopener">Open the ad ↗</a><button class="btn" id="save-ad">${saved[x.id] ? '♥ Saved' : '♡ Save'}</button><button class="btn" data-close>Close</button></div>`,
-  (root) => { draw(root); bindSave(root, 'car', x); root.querySelectorAll('[data-cs]').forEach((i) => i.addEventListener('input', () => { st[i.dataset.cs] = +String(i.value).replace(/[,\s$J]/g, '') || 0; if (!st.yrs) st.yrs = 1; draw(root); })); });
+  (root) => { markViewed(x.id); render({ keepScroll: true }); draw(root); bindSave(root, 'car', x); root.querySelectorAll('[data-cs]').forEach((i) => i.addEventListener('input', () => { st[i.dataset.cs] = +String(i.value).replace(/[,\s$J]/g, '') || 0; if (!st.yrs) st.yrs = 1; draw(root); })); });
 }
 
 // ---------- Trade: TradingView charts + live JSE trend picker ----------
@@ -2018,7 +2034,7 @@ async function deskSync(body) {
 // A sync rewrote some keys in storage: reload the copies kept in memory, or the next save here would undo it.
 function reloadSynced(keys) {
   const work = fin.work;
-  saved = load(SAVED_KEY, {}); fin = readFin(); nhtCfg = readNht(); listFilter = readListFilter(); carCfg = readCarCfg();
+  saved = load(SAVED_KEY, {}); viewed = load(VIEWED_KEY, {}); fin = readFin(); nhtCfg = readNht(); listFilter = readListFilter(); carCfg = readCarCfg();
   ({ sizeCap, sizeN, sizeMode } = readSize()); positions = readPositions(); profile = readProfile();
   if (fin.work !== work) { delete geoCache['@work']; enrichListings(); }
   if (keys.includes(POS_KEY) || keys.includes('ep_ghtoken_v1')) syncAlerts();
@@ -2040,7 +2056,7 @@ const devicesHtml = () => (deskLink?.devices.length
   ? `<ul class="fine">${deskLink.devices.map((x) => `<li><b>${esc(x.name)}</b> · ${x.seen ? `checked in ${ago(new Date(x.seen))}` : 'hasn’t checked in since this app opened'}</li>`).join('')}</ul>`
   : '<p class="fine">No phone has linked yet.</p>');
 function linkSection() {
-  const what = 'saved houses and cars, holdings, settings and keys';
+  const what = 'saved houses and cars, the ads you’ve viewed, holdings, settings and keys';
   if (DESKTOP) {
     const s = deskLink;
     return `<h2 class="sec">Phone link <small>same saved data on phone and PC</small></h2>

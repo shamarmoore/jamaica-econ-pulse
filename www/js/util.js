@@ -151,6 +151,19 @@ export const priceOrder = (dir) => (a, b) => (!a.price - !b.price) || dir * ((a.
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 export function fd(iso, day = true) { if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso || ''; const [y, m, d] = iso.split('-'); return `${day ? `${+d} ` : ''}${MON[+m - 1]} ${y}`; }
+const localDay = (t) => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+// Calendar days on this device's clock, so an ad dated today still reads "today" at 11 pm. A string is a date, a number a moment.
+export function daysAgoText(when, now = Date.now()) {
+  const n = Math.max(0, Math.round((localDay(now) - (typeof when === 'number' ? localDay(when) : Date.parse(String(when).slice(0, 10)))) / 864e5));
+  if (!Number.isFinite(n)) return '';
+  return n === 0 ? 'today' : n === 1 ? 'yesterday' : n < 14 ? `${n} days ago` : n < 60 ? `${Math.round(n / 7)} weeks ago` : `${Math.round(n / 30.4)} months ago`;
+}
+// When an ad went up: the site's own date, else when this device first saw it (1 marks ads already listed when tracking began).
+export function listedAgo(date, seen, now = Date.now()) {
+  const d = date ? daysAgoText(date, now) : '';
+  if (d) return `posted ${d}`;
+  return seen > 1 ? `first seen ${daysAgoText(seen, now)}` : '';
+}
 export function fmt(v, d = 1) {
   if (v == null || Number.isNaN(v)) return '—';
   return Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
