@@ -482,9 +482,9 @@ const HOME_SEEN_KEY = 'ep_homeseen_v1';
 const homeSeen = load(HOME_SEEN_KEY, {});
 
 // ---------- Listings near work ----------
-const GEO_KEY = 'ep_geo_v3'; const DRV_KEY = 'ep_drive_v2';
-// the older caches hold unchecked lookups (work itself was placed on Molynes Road), so they are dropped
-try { localStorage.removeItem('ep_geo_v2'); localStorage.removeItem('ep_drive_v1'); } catch (_) { /* ignore */ }
+const GEO_KEY = 'ep_geo_v3'; const DRV_KEY = 'ep_drive_v3';
+// the older caches hold unchecked lookups (work itself was placed on Molynes Road) or v2's work-to-home times, so they are dropped
+try { localStorage.removeItem('ep_geo_v2'); localStorage.removeItem('ep_drive_v1'); localStorage.removeItem('ep_drive_v2'); } catch (_) { /* ignore */ }
 let geoCache = load(GEO_KEY, {}); let drvCache = load(DRV_KEY, {});
 const LISTF_KEY = 'ep_listf_v1';
 const readListFilter = () => load(LISTF_KEY, { type: 'all', sort: 'best' });
