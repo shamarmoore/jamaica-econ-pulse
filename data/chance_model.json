@@ -1,98 +1,98 @@
 {
  "w": [
-  -0.7648,
-  1.0001,
-  1.3426
+  -0.7284,
+  0.8875,
+  1.8843
  ],
  "inputs": [
   "edge percentile (0\u20131)",
   "Timestral middle forecast (fraction)"
  ],
- "cases": 7184,
- "from": "2023-11-01",
- "to": "2026-08-05",
- "split": "2025-03-26",
- "baseUp": 43.5,
- "testAUC": 0.575,
+ "cases": 4597,
+ "from": "2022-12-08",
+ "to": "2026-08-20",
+ "split": "2024-10-14",
+ "baseUp": 42.9,
+ "testAUC": 0.572,
  "testCalib": [
   [
    32,
-   34,
-   727
+   35,
+   476
   ],
   [
-   40,
-   38,
-   727
+   39,
+   37,
+   476
   ],
   [
-   46,
-   40,
-   726
-  ],
-  [
-   52,
+   45,
    41,
-   727
+   476
   ],
   [
-   58,
-   53,
-   727
+   50,
+   42,
+   476
+  ],
+  [
+   56,
+   52,
+   476
   ]
  ],
- "top10UpRate": 58.6,
- "top10Mean": 5.3,
- "allMean": -0.0,
+ "top10UpRate": 57.8,
+ "top10Mean": 5.0,
+ "allMean": -0.3,
  "plus20": {
   "w": [
-   -2.5495,
-   0.2402,
-   1.1309
+   -2.3167,
+   -0.0554,
+   1.2036
   ],
   "inputs": [
    "edge percentile (0\u20131)",
    "Timestral middle forecast (fraction)"
   ],
   "threshold": 20,
-  "cases": 4493,
+  "cases": 4597,
   "from": "2022-12-08",
-  "to": "2026-07-21",
+  "to": "2026-08-20",
   "split": "2024-10-14",
-  "baseRate": 8.1,
-  "testAUC": 0.538,
-  "testBrier": 0.0717,
-  "testBrierBase": 0.0718,
+  "baseRate": 8.7,
+  "testAUC": 0.472,
+  "testBrier": 0.0815,
+  "testBrierBase": 0.0815,
   "skill": 0.001,
   "show": true,
   "testCalib": [
    [
     8,
+    12,
+    476
+   ],
+   [
+    8,
     9,
-    456
+    476
    ],
    [
     8,
     7,
-    455
+    476
    ],
    [
     8,
-    6,
-    455
+    5,
+    476
    ],
    [
     9,
-    6,
-    455
-   ],
-   [
-    9,
-    12,
-    455
+    11,
+    476
    ]
   ],
-  "top10Rate": 14.1,
-  "allRate": 7.8
+  "top10Rate": 14.8,
+  "allRate": 8.9
  }
 }

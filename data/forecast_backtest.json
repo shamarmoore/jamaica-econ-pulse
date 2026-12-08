@@ -1,260 +1,260 @@
 {
- "origins": 51,
- "cases": 5223,
+ "origins": 52,
+ "cases": 5275,
  "from": "2022-05-12",
- "to": "2026-07-21",
+ "to": "2026-08-20",
  "model": "Timestral-209M",
  "basis": "buy at the next day\u2019s close after the forecast",
  "horizons": {
   "21": {
-   "ic": 0.115,
-   "icT": 7.55,
-   "icPositivePct": 86,
-   "topThirdExcess": 0.95,
-   "topThirdBeatPct": 69,
-   "bottomThirdExcess": -1.05,
-   "origins": 51,
-   "directionAcc": 53.9,
-   "alwaysUpAcc": 41.2,
+   "ic": 0.113,
+   "icT": 7.39,
+   "icPositivePct": 85,
+   "topThirdExcess": 0.93,
+   "topThirdBeatPct": 63,
+   "bottomThirdExcess": -1.04,
+   "origins": 52,
+   "directionAcc": 53.8,
+   "alwaysUpAcc": 41.4,
    "coverage80": 82.2,
    "coverage50": 54.1,
-   "momTopThirdExcess": -0.17
+   "momTopThirdExcess": -0.27
   },
   "63": {
-   "ic": 0.095,
-   "icT": 4.12,
-   "icPositivePct": 84,
-   "topThirdExcess": 1.5,
-   "topThirdBeatPct": 73,
-   "bottomThirdExcess": -1.1,
-   "origins": 51,
-   "directionAcc": 52.7,
-   "alwaysUpAcc": 38.0,
-   "coverage80": 83.3,
-   "coverage50": 54.6,
-   "momTopThirdExcess": 0.61
+   "ic": 0.091,
+   "icT": 3.91,
+   "icPositivePct": 81,
+   "topThirdExcess": 1.34,
+   "topThirdBeatPct": 71,
+   "bottomThirdExcess": -1.16,
+   "origins": 52,
+   "directionAcc": 52.6,
+   "alwaysUpAcc": 38.5,
+   "coverage80": 83.1,
+   "coverage50": 54.2,
+   "momTopThirdExcess": 0.57
   }
  },
  "compare": {
   "21": {
    "priceOnly": {
     "ic": 0.091,
-    "icT": 5.22,
-    "icPositivePct": 73,
-    "topThirdExcess": 0.66,
+    "icT": 5.27,
+    "icPositivePct": 71,
+    "topThirdExcess": 0.7,
     "topThirdBeatPct": 67,
-    "bottomThirdExcess": -0.88,
-    "origins": 51
+    "bottomThirdExcess": -0.91,
+    "origins": 52
    },
    "withFinancials": {
-    "ic": 0.11,
-    "icT": 7.35,
-    "icPositivePct": 86,
-    "topThirdExcess": 0.82,
-    "topThirdBeatPct": 73,
-    "bottomThirdExcess": -0.79,
-    "origins": 51
+    "ic": 0.109,
+    "icT": 7.37,
+    "icPositivePct": 83,
+    "topThirdExcess": 0.9,
+    "topThirdBeatPct": 71,
+    "bottomThirdExcess": -0.8,
+    "origins": 52
    },
    "healthScoreAlone": {
-    "ic": 0.09,
-    "icT": 4.83,
-    "icPositivePct": 80,
+    "ic": 0.089,
+    "icT": 4.86,
+    "icPositivePct": 77,
     "topThirdExcess": 0.89,
-    "topThirdBeatPct": 80,
-    "bottomThirdExcess": -0.74,
-    "origins": 51
+    "topThirdBeatPct": 73,
+    "bottomThirdExcess": -0.82,
+    "origins": 52
    },
    "earningsYieldAlone": {
     "ic": 0.07,
-    "icT": 3.7,
+    "icT": 3.83,
     "icPositivePct": 75,
-    "topThirdExcess": 0.78,
+    "topThirdExcess": 0.73,
     "topThirdBeatPct": 67,
-    "bottomThirdExcess": -0.72,
-    "origins": 51
+    "bottomThirdExcess": -0.77,
+    "origins": 52
    },
    "profitGrowthAlone": {
-    "ic": 0.066,
-    "icT": 2.96,
-    "icPositivePct": 69,
-    "topThirdExcess": 0.44,
+    "ic": 0.063,
+    "icT": 2.9,
+    "icPositivePct": 67,
+    "topThirdExcess": 0.34,
     "topThirdBeatPct": 69,
-    "bottomThirdExcess": -0.88,
-    "origins": 48
+    "bottomThirdExcess": -0.81,
+    "origins": 49
    },
    "dividendYieldAlone": {
-    "ic": 0.067,
-    "icT": 3.94,
+    "ic": 0.071,
+    "icT": 4.14,
     "icPositivePct": 71,
-    "topThirdExcess": 0.57,
+    "topThirdExcess": 0.5,
     "topThirdBeatPct": 63,
-    "bottomThirdExcess": -0.24,
-    "origins": 51
+    "bottomThirdExcess": -0.4,
+    "origins": 52
    },
    "forecastPlusHealth": {
-    "ic": 0.125,
-    "icT": 6.69,
-    "icPositivePct": 86,
-    "topThirdExcess": 1.13,
-    "topThirdBeatPct": 75,
-    "bottomThirdExcess": -0.88,
-    "origins": 51
+    "ic": 0.126,
+    "icT": 7.0,
+    "icPositivePct": 87,
+    "topThirdExcess": 1.1,
+    "topThirdBeatPct": 77,
+    "bottomThirdExcess": -0.99,
+    "origins": 52
    },
    "momentum6m": {
-    "ic": -0.004,
-    "icT": -0.24,
-    "icPositivePct": 53,
-    "topThirdExcess": -0.26,
-    "topThirdBeatPct": 39,
-    "bottomThirdExcess": 0.33,
-    "origins": 51
+    "ic": -0.007,
+    "icT": -0.37,
+    "icPositivePct": 52,
+    "topThirdExcess": -0.37,
+    "topThirdBeatPct": 40,
+    "bottomThirdExcess": 0.41,
+    "origins": 52
    },
    "coverage80": {
-    "priceOnly": 81.2,
+    "priceOnly": 81.0,
     "withFinancials": 82.4
    },
    "liquidOnly": {
     "priceOnly": {
-     "ic": 0.088,
-     "icT": 4.82,
-     "icPositivePct": 71,
-     "topThirdExcess": 0.54,
-     "topThirdBeatPct": 59,
-     "bottomThirdExcess": -0.65,
-     "origins": 51
+     "ic": 0.087,
+     "icT": 4.88,
+     "icPositivePct": 69,
+     "topThirdExcess": 0.5,
+     "topThirdBeatPct": 60,
+     "bottomThirdExcess": -0.54,
+     "origins": 52
     },
     "withFinancials": {
-     "ic": 0.107,
-     "icT": 6.65,
-     "icPositivePct": 82,
-     "topThirdExcess": 0.77,
-     "topThirdBeatPct": 73,
-     "bottomThirdExcess": -0.69,
-     "origins": 51
+     "ic": 0.106,
+     "icT": 6.79,
+     "icPositivePct": 83,
+     "topThirdExcess": 0.72,
+     "topThirdBeatPct": 71,
+     "bottomThirdExcess": -0.59,
+     "origins": 52
     },
     "healthScoreAlone": {
      "ic": 0.091,
-     "icT": 4.26,
+     "icT": 4.41,
      "icPositivePct": 75,
-     "topThirdExcess": 0.9,
-     "topThirdBeatPct": 76,
-     "bottomThirdExcess": -0.82,
-     "origins": 51
+     "topThirdExcess": 0.83,
+     "topThirdBeatPct": 71,
+     "bottomThirdExcess": -0.84,
+     "origins": 52
     }
    }
   },
   "63": {
    "priceOnly": {
-    "ic": 0.045,
-    "icT": 1.9,
-    "icPositivePct": 69,
-    "topThirdExcess": 0.43,
-    "topThirdBeatPct": 57,
-    "bottomThirdExcess": -0.51,
-    "origins": 51
+    "ic": 0.042,
+    "icT": 1.76,
+    "icPositivePct": 62,
+    "topThirdExcess": 0.3,
+    "topThirdBeatPct": 52,
+    "bottomThirdExcess": -0.47,
+    "origins": 52
    },
    "withFinancials": {
-    "ic": 0.09,
-    "icT": 3.83,
-    "icPositivePct": 82,
-    "topThirdExcess": 1.49,
-    "topThirdBeatPct": 75,
-    "bottomThirdExcess": -1.07,
-    "origins": 51
+    "ic": 0.088,
+    "icT": 3.68,
+    "icPositivePct": 81,
+    "topThirdExcess": 1.35,
+    "topThirdBeatPct": 73,
+    "bottomThirdExcess": -1.25,
+    "origins": 52
    },
    "healthScoreAlone": {
-    "ic": 0.139,
-    "icT": 4.54,
-    "icPositivePct": 86,
-    "topThirdExcess": 2.18,
-    "topThirdBeatPct": 84,
-    "bottomThirdExcess": -1.93,
-    "origins": 51
+    "ic": 0.137,
+    "icT": 4.64,
+    "icPositivePct": 88,
+    "topThirdExcess": 2.12,
+    "topThirdBeatPct": 87,
+    "bottomThirdExcess": -1.91,
+    "origins": 52
    },
    "earningsYieldAlone": {
     "ic": 0.101,
-    "icT": 3.47,
-    "icPositivePct": 80,
-    "topThirdExcess": 1.75,
-    "topThirdBeatPct": 80,
-    "bottomThirdExcess": -1.62,
-    "origins": 51
+    "icT": 3.56,
+    "icPositivePct": 79,
+    "topThirdExcess": 1.88,
+    "topThirdBeatPct": 83,
+    "bottomThirdExcess": -1.57,
+    "origins": 52
    },
    "profitGrowthAlone": {
-    "ic": 0.12,
-    "icT": 3.36,
-    "icPositivePct": 85,
-    "topThirdExcess": 1.14,
-    "topThirdBeatPct": 62,
-    "bottomThirdExcess": -2.47,
-    "origins": 48
+    "ic": 0.114,
+    "icT": 3.16,
+    "icPositivePct": 84,
+    "topThirdExcess": 1.02,
+    "topThirdBeatPct": 61,
+    "bottomThirdExcess": -2.26,
+    "origins": 49
    },
    "dividendYieldAlone": {
-    "ic": 0.113,
-    "icT": 4.21,
-    "icPositivePct": 86,
-    "topThirdExcess": 1.76,
-    "topThirdBeatPct": 78,
-    "bottomThirdExcess": -1.28,
-    "origins": 51
+    "ic": 0.116,
+    "icT": 4.41,
+    "icPositivePct": 85,
+    "topThirdExcess": 1.39,
+    "topThirdBeatPct": 75,
+    "bottomThirdExcess": -1.41,
+    "origins": 52
    },
    "forecastPlusHealth": {
-    "ic": 0.148,
-    "icT": 5.28,
+    "ic": 0.145,
+    "icT": 5.36,
     "icPositivePct": 92,
-    "topThirdExcess": 2.33,
-    "topThirdBeatPct": 78,
-    "bottomThirdExcess": -1.89,
-    "origins": 51
+    "topThirdExcess": 2.2,
+    "topThirdBeatPct": 83,
+    "bottomThirdExcess": -1.71,
+    "origins": 52
    },
    "momentum6m": {
-    "ic": 0.047,
-    "icT": 1.59,
-    "icPositivePct": 63,
-    "topThirdExcess": 0.36,
-    "topThirdBeatPct": 57,
-    "bottomThirdExcess": -0.61,
-    "origins": 51
+    "ic": 0.041,
+    "icT": 1.34,
+    "icPositivePct": 60,
+    "topThirdExcess": 0.27,
+    "topThirdBeatPct": 56,
+    "bottomThirdExcess": -0.44,
+    "origins": 52
    },
    "coverage80": {
-    "priceOnly": 78.8,
-    "withFinancials": 83.5
+    "priceOnly": 78.4,
+    "withFinancials": 83.3
    },
    "liquidOnly": {
     "priceOnly": {
-     "ic": 0.032,
-     "icT": 1.24,
-     "icPositivePct": 57,
-     "topThirdExcess": -0.01,
-     "topThirdBeatPct": 49,
-     "bottomThirdExcess": -0.17,
-     "origins": 51
+     "ic": 0.029,
+     "icT": 1.1,
+     "icPositivePct": 54,
+     "topThirdExcess": -0.13,
+     "topThirdBeatPct": 48,
+     "bottomThirdExcess": -0.07,
+     "origins": 52
     },
     "withFinancials": {
-     "ic": 0.079,
-     "icT": 3.02,
-     "icPositivePct": 76,
-     "topThirdExcess": 1.07,
+     "ic": 0.076,
+     "icT": 2.95,
+     "icPositivePct": 79,
+     "topThirdExcess": 0.9,
      "topThirdBeatPct": 65,
-     "bottomThirdExcess": -0.95,
-     "origins": 51
+     "bottomThirdExcess": -0.92,
+     "origins": 52
     },
     "healthScoreAlone": {
-     "ic": 0.144,
-     "icT": 4.42,
-     "icPositivePct": 86,
-     "topThirdExcess": 2.18,
-     "topThirdBeatPct": 84,
-     "bottomThirdExcess": -1.77,
-     "origins": 51
+     "ic": 0.139,
+     "icT": 4.31,
+     "icPositivePct": 85,
+     "topThirdExcess": 2.06,
+     "topThirdBeatPct": 85,
+     "bottomThirdExcess": -1.69,
+     "origins": 52
     }
    }
   }
  },
  "target10": {
-  "baseRate": 0.43,
-  "brier": 0.2653,
-  "brierBaseRate": 0.2451,
+  "baseRate": 0.434,
+  "brier": 0.2679,
+  "brierBaseRate": 0.2456,
   "table": [
    {
     "lo": 0,
@@ -266,158 +266,158 @@
    {
     "lo": 0.05,
     "hi": 0.1,
-    "n": 493,
+    "n": 490,
     "pred": 0.082,
-    "actual": 0.286
+    "actual": 0.3
    },
    {
     "lo": 0.1,
     "hi": 0.2,
-    "n": 1545,
+    "n": 1575,
     "pred": 0.155,
-    "actual": 0.354
+    "actual": 0.355
    },
    {
     "lo": 0.2,
     "hi": 0.3,
-    "n": 1608,
-    "pred": 0.247,
-    "actual": 0.425
+    "n": 1623,
+    "pred": 0.248,
+    "actual": 0.436
    },
    {
     "lo": 0.3,
     "hi": 0.4,
-    "n": 864,
+    "n": 877,
     "pred": 0.345,
-    "actual": 0.509
+    "actual": 0.502
    },
    {
     "lo": 0.4,
     "hi": 0.5,
-    "n": 346,
-    "pred": 0.441,
-    "actual": 0.676
+    "n": 339,
+    "pred": 0.442,
+    "actual": 0.678
    },
    {
     "lo": 0.5,
     "hi": 0.65,
-    "n": 165,
-    "pred": 0.556,
-    "actual": 0.788
+    "n": 170,
+    "pred": 0.557,
+    "actual": 0.794
    },
    {
     "lo": 0.65,
     "hi": 1.0,
-    "n": 41,
-    "pred": 0.718,
-    "actual": 0.829
+    "n": 40,
+    "pred": 0.714,
+    "actual": 0.825
    }
   ],
-  "dateMedianErrDays": 9.0
+  "dateMedianErrDays": 10.0
  },
  "target20": {
-  "baseRate": 0.204,
-  "brier": 0.1599,
-  "brierBaseRate": 0.1622,
+  "baseRate": 0.208,
+  "brier": 0.1633,
+  "brierBaseRate": 0.1647,
   "table": [
    {
     "lo": 0,
     "hi": 0.05,
-    "n": 1047,
+    "n": 1064,
     "pred": 0.037,
-    "actual": 0.096
+    "actual": 0.101
    },
    {
     "lo": 0.05,
     "hi": 0.1,
-    "n": 1437,
+    "n": 1440,
     "pred": 0.079,
-    "actual": 0.18
+    "actual": 0.187
    },
    {
     "lo": 0.1,
     "hi": 0.2,
-    "n": 1775,
+    "n": 1795,
     "pred": 0.144,
-    "actual": 0.207
+    "actual": 0.209
    },
    {
     "lo": 0.2,
     "hi": 0.3,
-    "n": 644,
+    "n": 648,
     "pred": 0.245,
-    "actual": 0.281
+    "actual": 0.284
    },
    {
     "lo": 0.3,
     "hi": 0.4,
-    "n": 207,
+    "n": 212,
     "pred": 0.339,
-    "actual": 0.488
+    "actual": 0.491
    },
    {
     "lo": 0.4,
     "hi": 0.5,
-    "n": 61,
-    "pred": 0.438,
-    "actual": 0.557
+    "n": 62,
+    "pred": 0.437,
+    "actual": 0.565
    },
    {
     "lo": 0.5,
     "hi": 0.65,
-    "n": 40,
-    "pred": 0.564,
-    "actual": 0.45
+    "n": 42,
+    "pred": 0.563,
+    "actual": 0.476
    }
   ],
   "dateMedianErrDays": 11.0
  },
  "target30": {
-  "baseRate": 0.107,
-  "brier": 0.0929,
-  "brierBaseRate": 0.0954,
+  "baseRate": 0.111,
+  "brier": 0.096,
+  "brierBaseRate": 0.0986,
   "table": [
    {
     "lo": 0,
     "hi": 0.05,
-    "n": 2278,
-    "pred": 0.034,
-    "actual": 0.058
+    "n": 2301,
+    "pred": 0.033,
+    "actual": 0.06
    },
    {
     "lo": 0.05,
     "hi": 0.1,
-    "n": 1547,
+    "n": 1563,
     "pred": 0.075,
-    "actual": 0.101
+    "actual": 0.107
    },
    {
     "lo": 0.1,
     "hi": 0.2,
-    "n": 1014,
+    "n": 1021,
     "pred": 0.139,
-    "actual": 0.153
+    "actual": 0.156
    },
    {
     "lo": 0.2,
     "hi": 0.3,
-    "n": 268,
+    "n": 273,
     "pred": 0.239,
-    "actual": 0.28
+    "actual": 0.293
    },
    {
     "lo": 0.3,
     "hi": 0.4,
     "n": 59,
-    "pred": 0.338,
+    "pred": 0.339,
     "actual": 0.458
    },
    {
     "lo": 0.4,
     "hi": 0.5,
-    "n": 26,
-    "pred": 0.455,
-    "actual": 0.346
+    "n": 27,
+    "pred": 0.454,
+    "actual": 0.407
    },
    {
     "lo": 0.5,
@@ -427,56 +427,56 @@
     "actual": 0.095
    }
   ],
-  "dateMedianErrDays": 15.0
+  "dateMedianErrDays": 22.0
  },
  "calibration": [
   [
    0.035,
-   0.077
+   0.08
   ],
   [
    0.078,
-   0.16
+   0.167
   ],
   [
    0.147,
-   0.247
+   0.249
   ],
   [
    0.246,
-   0.373
+   0.382
   ],
   [
    0.343,
-   0.503
+   0.497
   ],
   [
-   0.441,
-   0.64
+   0.442,
+   0.645
   ],
   [
-   0.558,
-   0.664
+   0.559,
+   0.674
   ],
   [
-   0.722,
-   0.664
+   0.718,
+   0.674
   ]
  ],
  "hype": {
   "21": {
-   "nHigh": 42,
-   "highExcessVsMarket": -4.56,
+   "nHigh": 43,
+   "highExcessVsMarket": -3.69,
    "highWorsePct": 55,
-   "highSd": 25.2,
+   "highSd": 23.6,
    "lowSd": 11.4
   },
   "63": {
-   "nHigh": 42,
-   "highExcessVsMarket": -7.32,
+   "nHigh": 43,
+   "highExcessVsMarket": -8.75,
    "highWorsePct": 73,
-   "highSd": 37.3,
-   "lowSd": 17.1
+   "highSd": 36.5,
+   "lowSd": 17.3
   }
  }
 }

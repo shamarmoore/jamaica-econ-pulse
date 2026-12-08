@@ -1,5 +1,5 @@
 {
- "made": "2026-12-04",
+ "made": "2026-12-07",
  "hold": 63,
  "fee": 0.005,
  "step": 21,
@@ -39,39 +39,39 @@
   },
   "weights": {
    "trend": 0.1331,
-   "value": 0.1603,
+   "value": 0.1607,
    "earnings": 0.1487,
    "quality": 0.1555,
    "trading": 0.1301,
    "events": 0.1425,
-   "forecast": 0.1297
+   "forecast": 0.1294
   },
-  "slope": 0.0955,
+  "slope": 0.0967,
   "buckets": [
    [
     0,
     20,
-    -4.05
+    -4.12
    ],
    [
     20,
     40,
-    -1.49
+    -1.45
    ],
    [
     40,
     60,
-    0.54
+    0.31
    ],
    [
     60,
     80,
-    0.98
+    1.16
    ],
    [
     80,
     100,
-    3.85
+    3.92
    ]
   ],
   "stats": {
@@ -131,18 +131,18 @@
     "n": 45
    },
    "bs_bp": {
-    "ic": 0.06,
+    "ic": 0.061,
     "t": 1.89,
     "n": 40
    },
    "bs_fcfy": {
-    "ic": 0.084,
-    "t": 2.48,
+    "ic": 0.085,
+    "t": 2.59,
     "n": 40
    },
    "bs_ocfy": {
     "ic": 0.09,
-    "t": 2.45,
+    "t": 2.52,
     "n": 40
    },
    "growth": {
@@ -196,33 +196,33 @@
     "n": 45
    },
    "bs_roe": {
-    "ic": 0.09,
-    "t": 2.83,
+    "ic": 0.091,
+    "t": 2.87,
     "n": 40
    },
    "bs_lowdebt": {
-    "ic": 0.08,
-    "t": 2.46,
+    "ic": 0.081,
+    "t": 2.48,
     "n": 40
    },
    "bs_netcash": {
-    "ic": 0.069,
-    "t": 2.0,
+    "ic": 0.066,
+    "t": 1.88,
     "n": 40
    },
    "bs_cashq": {
-    "ic": -0.022,
-    "t": -0.71,
+    "ic": -0.019,
+    "t": -0.61,
     "n": 40
    },
    "bs_margin": {
-    "ic": 0.144,
-    "t": 4.65,
+    "ic": 0.147,
+    "t": 4.91,
     "n": 40
    },
    "bs_eq_assets": {
-    "ic": 0.074,
-    "t": 2.3,
+    "ic": 0.072,
+    "t": 2.13,
     "n": 40
    },
    "small": {
@@ -272,8 +272,8 @@
    },
    "fcast": {
     "ic": 0.102,
-    "t": 3.88,
-    "n": 44
+    "t": 3.97,
+    "n": 45
    }
   },
   "trainDates": 45
@@ -342,81 +342,27 @@
     "from": "2024-11-13",
     "to": "2026-08-20",
     "periods": 7,
-    "annNet": 19.3,
+    "annNet": 16.5,
     "annMarket": -1.0,
-    "avgExcess": 4.69,
-    "beatPct": 91,
-    "t": 2.13,
-    "firstHalf": 3.94,
-    "secondHalf": 5.44,
-    "worstPeriod": -4.5
+    "avgExcess": 4.11,
+    "beatPct": 86,
+    "t": 1.78,
+    "firstHalf": 3.05,
+    "secondHalf": 5.18,
+    "worstPeriod": -4.7
    },
    "honest": {
     "from": "2024-11-13",
     "to": "2026-08-20",
     "periods": 7,
-    "annNet": 15.9,
+    "annNet": 12.4,
     "annMarket": -0.5,
-    "avgExcess": 3.83,
-    "beatPct": 86,
-    "t": 1.69,
-    "firstHalf": 3.06,
-    "secondHalf": 4.53,
-    "worstPeriod": -4.4
-   },
-   "honestSkipDay": {
-    "from": "2024-11-13",
-    "to": "2026-08-20",
-    "periods": 7,
-    "annNet": 18.3,
-    "annMarket": -0.6,
-    "avgExcess": 4.33,
-    "beatPct": 91,
-    "t": 2.08,
-    "firstHalf": 3.22,
-    "secondHalf": 5.44,
-    "worstPeriod": -4.7
-   },
-   "since2026": {
-    "from": "2026-01-21",
-    "to": "2026-08-20",
-    "periods": 2,
-    "annNet": 29.3,
-    "annMarket": 7.0,
-    "avgExcess": 4.87,
-    "beatPct": 71,
-    "t": 0.74,
-    "firstHalf": 9.81,
-    "secondHalf": 1.16,
-    "worstPeriod": 2.2
-   }
-  },
-  "full": {
-   "walk": {
-    "from": "2024-03-13",
-    "to": "2026-08-20",
-    "periods": 10,
-    "annNet": 12.9,
-    "annMarket": 0.6,
-    "avgExcess": 2.98,
-    "beatPct": 76,
-    "t": 1.6,
-    "firstHalf": 3.06,
-    "secondHalf": 2.91,
-    "worstPeriod": -4.8
-   },
-   "common": {
-    "from": "2024-11-13",
-    "to": "2026-08-20",
-    "periods": 7,
-    "annNet": 12.3,
-    "annMarket": -0.5,
-    "avgExcess": 2.99,
+    "avgExcess": 3.03,
     "beatPct": 81,
-    "t": 1.34,
-    "firstHalf": 2.95,
-    "secondHalf": 3.03,
-    "worstPeriod": -4.8
+    "t": 1.39,
+    "firstHalf": 2.34,
+    "secondHalf": 3.66,
+    "worstPeriod": -3.6
    },
    "honestSkipDay": {
     "from": "2024-11-13",
@@ -424,38 +370,92 @@
     "periods": 7,
     "annNet": 15.3,
     "annMarket": -0.6,
-    "avgExcess": 3.72,
+    "avgExcess": 3.71,
+    "beatPct": 86,
+    "t": 1.78,
+    "firstHalf": 2.33,
+    "secondHalf": 5.1,
+    "worstPeriod": -4.6
+   },
+   "since2026": {
+    "from": "2026-01-21",
+    "to": "2026-08-20",
+    "periods": 2,
+    "annNet": 26.9,
+    "annMarket": 7.0,
+    "avgExcess": 4.29,
+    "beatPct": 71,
+    "t": 0.68,
+    "firstHalf": 9.15,
+    "secondHalf": 0.65,
+    "worstPeriod": 1.8
+   }
+  },
+  "full": {
+   "walk": {
+    "from": "2024-03-13",
+    "to": "2026-08-20",
+    "periods": 10,
+    "annNet": 11.7,
+    "annMarket": 0.6,
+    "avgExcess": 2.74,
+    "beatPct": 79,
+    "t": 1.31,
+    "firstHalf": 3.12,
+    "secondHalf": 2.39,
+    "worstPeriod": -6.4
+   },
+   "common": {
+    "from": "2024-11-13",
+    "to": "2026-08-20",
+    "periods": 7,
+    "annNet": 10.9,
+    "annMarket": -0.5,
+    "avgExcess": 2.7,
+    "beatPct": 86,
+    "t": 1.06,
+    "firstHalf": 3.07,
+    "secondHalf": 2.35,
+    "worstPeriod": -4.8
+   },
+   "honestSkipDay": {
+    "from": "2024-11-13",
+    "to": "2026-08-20",
+    "periods": 7,
+    "annNet": 14.3,
+    "annMarket": -0.6,
+    "avgExcess": 3.47,
     "beatPct": 77,
-    "t": 1.77,
-    "firstHalf": 2.45,
-    "secondHalf": 4.99,
+    "t": 1.46,
+    "firstHalf": 2.55,
+    "secondHalf": 4.38,
     "worstPeriod": -5.4
    },
    "top5": {
     "from": "2024-11-13",
     "to": "2026-08-20",
     "periods": 7,
-    "annNet": 19.6,
+    "annNet": 17.7,
     "annMarket": -0.5,
-    "avgExcess": 4.68,
-    "beatPct": 81,
-    "t": 1.78,
-    "firstHalf": 2.3,
-    "secondHalf": 6.84,
-    "worstPeriod": -5.0
+    "avgExcess": 4.35,
+    "beatPct": 76,
+    "t": 1.26,
+    "firstHalf": 2.97,
+    "secondHalf": 5.6,
+    "worstPeriod": -5.9
    },
    "since2026": {
     "from": "2026-01-21",
     "to": "2026-08-20",
     "periods": 2,
-    "annNet": 19.4,
+    "annNet": 14.3,
     "annMarket": 7.0,
-    "avgExcess": 2.96,
+    "avgExcess": 1.78,
     "beatPct": 71,
-    "t": 0.45,
-    "firstHalf": 7.99,
-    "secondHalf": -0.81,
-    "worstPeriod": -1.1
+    "t": 0.23,
+    "firstHalf": 7.59,
+    "secondHalf": -2.57,
+    "worstPeriod": -2.8
    }
   },
   "no_forecast": {
@@ -463,26 +463,26 @@
     "from": "2024-03-13",
     "to": "2026-08-20",
     "periods": 10,
-    "annNet": 12.5,
+    "annNet": 11.4,
     "annMarket": 0.6,
-    "avgExcess": 2.91,
-    "beatPct": 72,
-    "t": 1.46,
-    "firstHalf": 2.47,
-    "secondHalf": 3.31,
+    "avgExcess": 2.67,
+    "beatPct": 69,
+    "t": 1.32,
+    "firstHalf": 2.44,
+    "secondHalf": 2.89,
     "worstPeriod": -8.3
    },
    "common": {
     "from": "2024-11-13",
     "to": "2026-08-20",
     "periods": 7,
-    "annNet": 12.3,
+    "annNet": 11.1,
     "annMarket": -0.5,
-    "avgExcess": 3.04,
-    "beatPct": 76,
-    "t": 1.24,
-    "firstHalf": 1.88,
-    "secondHalf": 4.1,
+    "avgExcess": 2.77,
+    "beatPct": 71,
+    "t": 1.09,
+    "firstHalf": 1.57,
+    "secondHalf": 3.86,
     "worstPeriod": -8.3
    }
   },
@@ -491,26 +491,26 @@
     "from": "2024-03-13",
     "to": "2026-08-20",
     "periods": 10,
-    "annNet": 12.9,
+    "annNet": 11.7,
     "annMarket": 0.6,
-    "avgExcess": 2.98,
+    "avgExcess": 2.74,
     "beatPct": 76,
-    "t": 1.6,
-    "firstHalf": 3.06,
-    "secondHalf": 2.91,
-    "worstPeriod": -4.8
+    "t": 1.29,
+    "firstHalf": 3.12,
+    "secondHalf": 2.38,
+    "worstPeriod": -6.4
    },
    "common": {
     "from": "2024-11-13",
     "to": "2026-08-20",
     "periods": 7,
-    "annNet": 12.3,
+    "annNet": 10.9,
     "annMarket": -0.5,
-    "avgExcess": 2.99,
+    "avgExcess": 2.69,
     "beatPct": 81,
-    "t": 1.34,
+    "t": 1.04,
     "firstHalf": 2.95,
-    "secondHalf": 3.03,
+    "secondHalf": 2.45,
     "worstPeriod": -4.8
    }
   },
@@ -519,27 +519,27 @@
     "from": "2024-03-13",
     "to": "2026-08-20",
     "periods": 10,
-    "annNet": 7.9,
+    "annNet": 6.8,
     "annMarket": 0.6,
-    "avgExcess": 1.84,
-    "beatPct": 66,
-    "t": 0.98,
-    "firstHalf": 2.88,
-    "secondHalf": 0.86,
-    "worstPeriod": -6.8
+    "avgExcess": 1.58,
+    "beatPct": 62,
+    "t": 0.83,
+    "firstHalf": 2.41,
+    "secondHalf": 0.8,
+    "worstPeriod": -6.7
    },
    "common": {
     "from": "2024-11-13",
     "to": "2026-08-20",
     "periods": 7,
-    "annNet": 6.7,
+    "annNet": 6.2,
     "annMarket": -0.5,
-    "avgExcess": 1.68,
+    "avgExcess": 1.56,
     "beatPct": 67,
-    "t": 0.73,
-    "firstHalf": 2.1,
-    "secondHalf": 1.3,
-    "worstPeriod": -6.8
+    "t": 0.68,
+    "firstHalf": 2.08,
+    "secondHalf": 1.08,
+    "worstPeriod": -6.7
    }
   },
   "last_trade_pullback": {
@@ -547,27 +547,27 @@
     "from": "2024-03-13",
     "to": "2026-08-20",
     "periods": 10,
-    "annNet": 9.9,
+    "annNet": 10.2,
     "annMarket": 0.6,
-    "avgExcess": 2.32,
-    "beatPct": 72,
-    "t": 1.37,
+    "avgExcess": 2.38,
+    "beatPct": 69,
+    "t": 1.39,
     "firstHalf": 2.95,
-    "secondHalf": 1.72,
+    "secondHalf": 1.84,
     "worstPeriod": -6.4
    },
    "common": {
     "from": "2024-11-13",
     "to": "2026-08-20",
     "periods": 7,
-    "annNet": 8.1,
+    "annNet": 8.8,
     "annMarket": -0.5,
-    "avgExcess": 2.05,
-    "beatPct": 76,
-    "t": 1.05,
-    "firstHalf": 2.44,
-    "secondHalf": 1.69,
-    "worstPeriod": -6.4
+    "avgExcess": 2.2,
+    "beatPct": 71,
+    "t": 1.17,
+    "firstHalf": 2.64,
+    "secondHalf": 1.79,
+    "worstPeriod": -5.3
    }
   },
   "equal_theme_weights": {
@@ -575,26 +575,26 @@
     "from": "2024-03-13",
     "to": "2026-08-20",
     "periods": 10,
-    "annNet": 12.9,
+    "annNet": 11.8,
     "annMarket": 0.6,
-    "avgExcess": 2.98,
-    "beatPct": 76,
-    "t": 1.64,
-    "firstHalf": 2.75,
-    "secondHalf": 3.19,
-    "worstPeriod": -4.8
+    "avgExcess": 2.75,
+    "beatPct": 79,
+    "t": 1.34,
+    "firstHalf": 3.0,
+    "secondHalf": 2.52,
+    "worstPeriod": -5.8
    },
    "common": {
     "from": "2024-11-13",
     "to": "2026-08-20",
     "periods": 7,
-    "annNet": 12.6,
+    "annNet": 11.1,
     "annMarket": -0.5,
-    "avgExcess": 3.07,
-    "beatPct": 81,
-    "t": 1.4,
-    "firstHalf": 2.81,
-    "secondHalf": 3.32,
+    "avgExcess": 2.73,
+    "beatPct": 86,
+    "t": 1.08,
+    "firstHalf": 3.02,
+    "secondHalf": 2.47,
     "worstPeriod": -4.8
    }
   },
@@ -603,29 +603,29 @@
     "from": "2024-03-13",
     "to": "2026-08-20",
     "periods": 10,
-    "annNet": 13.4,
+    "annNet": 14.2,
     "annMarket": 0.6,
-    "avgExcess": 3.13,
-    "beatPct": 76,
-    "t": 1.83,
-    "firstHalf": 2.52,
-    "secondHalf": 3.7,
+    "avgExcess": 3.3,
+    "beatPct": 79,
+    "t": 1.97,
+    "firstHalf": 2.76,
+    "secondHalf": 3.8,
     "worstPeriod": -6.9
    },
    "common": {
     "from": "2024-11-13",
     "to": "2026-08-20",
     "periods": 7,
-    "annNet": 13.3,
+    "annNet": 14.5,
     "annMarket": -0.5,
-    "avgExcess": 3.27,
+    "avgExcess": 3.53,
     "beatPct": 81,
-    "t": 1.63,
-    "firstHalf": 2.78,
-    "secondHalf": 3.72,
-    "worstPeriod": -5.8
+    "t": 1.74,
+    "firstHalf": 3.02,
+    "secondHalf": 4.0,
+    "worstPeriod": -5.9
    }
   }
  },
- "forecastOrigins": 1071
+ "forecastOrigins": 1092
 }
