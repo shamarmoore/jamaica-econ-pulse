@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseGleanerHomes, parseMlsCards, locate, pickPlace, directionsUrl, BAKERY } from '../../www/js/homes.js';
+import { parseGleanerHomes, parseMlsCards, locate, pickPlace, directionsUrl, driveTimes, BAKERY } from '../../www/js/homes.js';
 import { priceOrder, listedAgo } from '../../www/js/util.js';
 
 test('Gleaner house ads: North Coast skipped, parish taken from the category, price from the text', () => {
@@ -85,4 +85,19 @@ test('listing age reads in calendar days, from the ad or from when the app first
   assert.equal(listedAgo('soon', new Date(2026, 11, 5, 9).getTime(), now), 'first seen 2 days ago', 'an unreadable date falls back');
   assert.equal(listedAgo(null, 1, now), '', 'already listed when tracking began: age unknown');
   assert.equal(listedAgo(null, undefined, now), '');
+});
+
+test('drive time is the trip from the home to work, the way the directions link runs', async () => {
+  // fake OSRM table: a trip from coordinate i to coordinate j takes 10i + j minutes, so the two directions differ
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = new URL(url); const n = u.pathname.split(';').length;
+    const pick = (k) => (u.searchParams.get(k) ?? [...Array(n).keys()].join(';')).split(';').map(Number);
+    const durations = pick('sources').map((i) => pick('destinations').map((j) => 60 * (10 * i + j)));
+    return new Response(JSON.stringify({ durations, distances: durations }));
+  };
+  try {
+    const r = await driveTimes(BAKERY.coords, [[17.9718, -76.8738], [17.8736, -76.5621]]);
+    assert.deepEqual(r.map((x) => x.min), [10, 20]);
+  } finally { globalThis.fetch = real; }
 });
