@@ -446,7 +446,6 @@ async function jamaicaRepo(fxRate) {
       priceText: x.price_text ? `${x.price_text} (${x.lender || 'Repo'})` : 'Private treaty',
       type: isLand ? 'land' : typeOf(`${rawType} ${desc}`),
       parishHint: parish,
-      date: x.as_at || null,
     });
   }
   return out;

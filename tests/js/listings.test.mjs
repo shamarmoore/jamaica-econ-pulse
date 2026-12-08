@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseGleanerHomes, parseMlsCards, locate, pickPlace, directionsUrl, BAKERY } from '../../www/js/homes.js';
-import { priceOrder } from '../../www/js/util.js';
+import { priceOrder, listedAgo } from '../../www/js/util.js';
 
 test('Gleaner house ads: North Coast skipped, parish taken from the category, price from the text', () => {
   const ads = parseGleanerHomes(readFileSync(new URL('../fixtures/gleaner_real_estate.html', import.meta.url), 'utf8'), 157);
@@ -71,4 +71,18 @@ test('price sorting puts ads without a price last, both ways', () => {
 test('MLS homes under offer or under contract are left out', () => {
   const ads = parseMlsCards(readFileSync(new URL('../fixtures/cb_search.html', import.meta.url), 'utf8'), 'St. Catherine', 'house', 157, 'cb');
   assert.deepEqual(ads.map((a) => a.id), ['mls:MLS-104696'], 'the fixture holds one Under Offer, one Under Contract and one open card');
+});
+
+test('listing age reads in calendar days, from the ad or from when the app first saw it', () => {
+  const now = new Date(2026, 11, 7, 23, 0).getTime();
+  assert.equal(listedAgo('2026-12-07', 0, now), 'posted today', 'still today at 11 pm');
+  assert.equal(listedAgo('2026-12-06 00:00:00.0', 0, now), 'posted yesterday');
+  assert.equal(listedAgo('2026-12-01', 0, now), 'posted 6 days ago');
+  assert.equal(listedAgo('2026-11-09', 0, now), 'posted 4 weeks ago');
+  assert.equal(listedAgo('2026-06-30', 0, now), 'posted 5 months ago');
+  assert.equal(listedAgo('2026-12-09', 0, now), 'posted today', 'a date ahead of the clock is not negative');
+  assert.equal(listedAgo(null, new Date(2026, 11, 5, 9).getTime(), now), 'first seen 2 days ago');
+  assert.equal(listedAgo('soon', new Date(2026, 11, 5, 9).getTime(), now), 'first seen 2 days ago', 'an unreadable date falls back');
+  assert.equal(listedAgo(null, 1, now), '', 'already listed when tracking began: age unknown');
+  assert.equal(listedAgo(null, undefined, now), '');
 });

@@ -207,6 +207,7 @@ b.good, span.good { color: var(--good); } b.warn { color: var(--warn); } b.bad, 
 .lst a { color: var(--ink); text-decoration: none; font-family: var(--serif); font-size: 16px; }
 .l-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; flex-wrap: wrap; }
 .star { font: 700 11.5px var(--sans); color: var(--warn); }
+.seen { font: 600 11.5px var(--sans); color: var(--ink2); }
 .l-p { font-weight: 700; margin: 2px 0; } .l-d { font-size: 13px; margin-top: 4px; } .l-f { font-size: 13px; margin-top: 4px; color: var(--ink2); }
 .j-d { font-size: 13px; color: var(--ink2); margin: 6px 0 0; }
 

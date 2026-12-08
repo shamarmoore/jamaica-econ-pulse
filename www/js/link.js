@@ -1,4 +1,4 @@
-// Phone and desktop link: keeps your saved houses and cars, holdings, settings and keys the same on every linked device.
+// Phone and desktop link: keeps your saved houses and cars, the ads you've viewed, holdings, settings and keys the same on every linked device.
 // Each device sends its whole stamped state to the desktop's hub, sealed with the link code, and merges everyone else's.
 // The merge keeps the newest change per entry, so things saved on two devices while they were apart both survive.
 
@@ -7,7 +7,7 @@ export const LAN_PORT = 47319;
 // 'map' merges per property (one saved ad, one setting); 'list' merges an array per item id (one holding);
 // 'value' treats the whole stored string as one entry.
 export const SYNCED = {
-  ep_saved_v1: 'map', ep_positions_v1: 'list', ep_fin_v1: 'map', ep_nht_v1: 'map', ep_listf_v1: 'map', ep_car_v1: 'map',
+  ep_saved_v1: 'map', ep_viewed_v1: 'map', ep_positions_v1: 'list', ep_fin_v1: 'map', ep_nht_v1: 'map', ep_listf_v1: 'map', ep_car_v1: 'map',
   ep_calc_v1: 'map', ep_size_v1: 'map', ep_profile_v1: 'value', ep_cloudai_v1: 'map', ep_ghtoken_v1: 'value', ep_fredkey_v1: 'value',
 };
 const LINK_KEY = 'ep_link_v1';
