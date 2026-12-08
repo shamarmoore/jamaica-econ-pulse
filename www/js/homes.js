@@ -509,14 +509,14 @@ export async function geocode(q, near = null) {
   }
   return null;
 }
-export async function driveTimes(from, points) {
-  // OSRM table: minutes from `from` to each point (free-flow). Batches of 90.
+export async function driveTimes(work, points) {
+  // OSRM table: minutes from each point to `work` (free-flow), the way the commute and the directions link run. Batches of 90.
   const out = [];
   for (let i = 0; i < points.length; i += 90) {
     const batch = points.slice(i, i + 90);
-    const coords = [from, ...batch].map(([la, lo]) => `${lo.toFixed(5)},${la.toFixed(5)}`).join(';');
-    const j = await getJSON(`https://router.project-osrm.org/table/v1/driving/${coords}?sources=0&annotations=duration,distance`, 30000);
-    batch.forEach((_, k) => out.push({ min: j.durations?.[0]?.[k + 1] != null ? j.durations[0][k + 1] / 60 : null, km: j.distances?.[0]?.[k + 1] != null ? j.distances[0][k + 1] / 1000 : null }));
+    const coords = [work, ...batch].map(([la, lo]) => `${lo.toFixed(5)},${la.toFixed(5)}`).join(';');
+    const j = await getJSON(`https://router.project-osrm.org/table/v1/driving/${coords}?destinations=0&annotations=duration,distance`, 30000);
+    batch.forEach((_, k) => out.push({ min: j.durations?.[k + 1]?.[0] != null ? j.durations[k + 1][0] / 60 : null, km: j.distances?.[k + 1]?.[0] != null ? j.distances[k + 1][0] / 1000 : null }));
   }
   return out;
 }
