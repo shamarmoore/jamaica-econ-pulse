@@ -355,10 +355,10 @@ function flipParishFirst(raw, fallbackParish) {
   return parts.length ? parts.join(', ') : fallbackParish;
 }
 
-function parseMlsCards(html, parish, kind, fxRate, site) {
+export function parseMlsCards(html, parish, kind, fxRate, site) {
   const out = [];
   for (const c of html.split('property_list_colm').slice(1)) {
-    if (/contract_badge[^>]*>[^<]*(?:under contract|sold|pending)/i.test(c)) continue;
+    if (/contract_badge[^>]*>[^<]*(?:under (?:contract|offer)|sold|pending)/i.test(c)) continue; // keep only homes still open to offers
     const u = site === 'cb'
       ? /href="(https:\/\/www\.cbjamaica\.com\/[^"]+?\/(MLS-\d+))"/i.exec(c)
       : /href="(https:\/\/www\.century21jm\.com\/[^"]+?\/(MLS-\d+))"/i.exec(c);

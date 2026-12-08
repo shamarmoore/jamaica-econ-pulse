@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseGleanerHomes, locate, pickPlace, directionsUrl, BAKERY } from '../../www/js/homes.js';
+import { parseGleanerHomes, parseMlsCards, locate, pickPlace, directionsUrl, BAKERY } from '../../www/js/homes.js';
 import { priceOrder } from '../../www/js/util.js';
 
 test('Gleaner house ads: North Coast skipped, parish taken from the category, price from the text', () => {
@@ -66,4 +66,9 @@ test('price sorting puts ads without a price last, both ways', () => {
   const ads = [{ price: 5 }, { price: null }, { price: 2 }, { price: 9 }, {}];
   assert.deepEqual([...ads].sort(priceOrder(1)).map((a) => a.price), [2, 5, 9, null, undefined]);
   assert.deepEqual([...ads].sort(priceOrder(-1)).map((a) => a.price), [9, 5, 2, null, undefined]);
+});
+
+test('MLS homes under offer or under contract are left out', () => {
+  const ads = parseMlsCards(readFileSync(new URL('../fixtures/cb_search.html', import.meta.url), 'utf8'), 'St. Catherine', 'house', 157, 'cb');
+  assert.deepEqual(ads.map((a) => a.id), ['mls:MLS-104696'], 'the fixture holds one Under Offer, one Under Contract and one open card');
 });
