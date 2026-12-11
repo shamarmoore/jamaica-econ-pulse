@@ -1,7 +1,7 @@
 {
  "period": [
   "2022-11-15",
-  "2026-12-10"
+  "2026-12-11"
  ],
  "basis": "next-day entry, dividends included, prefs excluded, traded \u226520% of days",
  "h21": {
@@ -593,18 +593,18 @@
    },
    "bs_bp": {
     "all": {
-     "ic": 0.038,
-     "t": 3.61,
-     "top3": 0.75,
-     "hit": 62,
-     "n": 136
+     "ic": 0.042,
+     "t": 3.83,
+     "top3": 0.61,
+     "hit": 61,
+     "n": 142
     },
     "first": {
-     "ic": 0.056,
-     "t": 3.22,
-     "top3": 0.51,
+     "ic": 0.062,
+     "t": 3.48,
+     "top3": 0.25,
      "hit": 56,
-     "n": 64
+     "n": 70
     },
     "second": {
      "ic": 0.023,
@@ -616,18 +616,18 @@
    },
    "bs_roe": {
     "all": {
-     "ic": 0.057,
-     "t": 5.59,
-     "top3": 0.41,
-     "hit": 57,
-     "n": 137
+     "ic": 0.041,
+     "t": 3.22,
+     "top3": 0.14,
+     "hit": 54,
+     "n": 142
     },
     "first": {
-     "ic": 0.034,
-     "t": 2.18,
-     "top3": 0.19,
-     "hit": 49,
-     "n": 65
+     "ic": 0.002,
+     "t": 0.12,
+     "top3": -0.34,
+     "hit": 44,
+     "n": 70
     },
     "second": {
      "ic": 0.078,
@@ -639,18 +639,18 @@
    },
    "bs_lowdebt": {
     "all": {
-     "ic": 0.05,
-     "t": 4.78,
-     "top3": 0.55,
-     "hit": 61,
-     "n": 137
+     "ic": 0.045,
+     "t": 4.2,
+     "top3": 0.49,
+     "hit": 59,
+     "n": 140
     },
     "first": {
-     "ic": 0.061,
-     "t": 3.62,
-     "top3": 0.57,
-     "hit": 65,
-     "n": 65
+     "ic": 0.05,
+     "t": 2.87,
+     "top3": 0.46,
+     "hit": 59,
+     "n": 68
     },
     "second": {
      "ic": 0.04,
@@ -662,18 +662,18 @@
    },
    "bs_netcash": {
     "all": {
-     "ic": 0.033,
-     "t": 2.61,
-     "top3": 0.27,
-     "hit": 60,
-     "n": 134
+     "ic": 0.027,
+     "t": 2.13,
+     "top3": 0.14,
+     "hit": 58,
+     "n": 137
     },
     "first": {
-     "ic": 0.025,
-     "t": 1.18,
-     "top3": 0.5,
-     "hit": 65,
-     "n": 62
+     "ic": 0.012,
+     "t": 0.6,
+     "top3": 0.22,
+     "hit": 60,
+     "n": 65
     },
     "second": {
      "ic": 0.04,
@@ -685,18 +685,18 @@
    },
    "bs_cashq": {
     "all": {
-     "ic": -0.005,
-     "t": -0.47,
-     "top3": -0.26,
-     "hit": 43,
-     "n": 137
+     "ic": 0.004,
+     "t": 0.33,
+     "top3": -0.02,
+     "hit": 44,
+     "n": 140
     },
     "first": {
-     "ic": 0.024,
-     "t": 1.88,
-     "top3": -0.08,
-     "hit": 51,
-     "n": 65
+     "ic": 0.042,
+     "t": 2.74,
+     "top3": 0.42,
+     "hit": 53,
+     "n": 68
     },
     "second": {
      "ic": -0.032,
@@ -708,18 +708,18 @@
    },
    "bs_ocfy": {
     "all": {
-     "ic": 0.05,
-     "t": 3.95,
-     "top3": 0.54,
-     "hit": 60,
-     "n": 134
+     "ic": 0.059,
+     "t": 4.25,
+     "top3": 0.65,
+     "hit": 61,
+     "n": 137
     },
     "first": {
-     "ic": 0.065,
-     "t": 3.47,
-     "top3": 0.53,
-     "hit": 60,
-     "n": 62
+     "ic": 0.082,
+     "t": 3.8,
+     "top3": 0.76,
+     "hit": 62,
+     "n": 65
     },
     "second": {
      "ic": 0.038,
@@ -731,18 +731,18 @@
    },
    "bs_fcfy": {
     "all": {
-     "ic": 0.046,
-     "t": 3.74,
-     "top3": 0.57,
-     "hit": 59,
-     "n": 134
+     "ic": 0.05,
+     "t": 4.09,
+     "top3": 0.69,
+     "hit": 60,
+     "n": 137
     },
     "first": {
-     "ic": 0.067,
-     "t": 3.78,
-     "top3": 1.05,
-     "hit": 71,
-     "n": 62
+     "ic": 0.075,
+     "t": 4.3,
+     "top3": 1.27,
+     "hit": 72,
+     "n": 65
     },
     "second": {
      "ic": 0.028,
@@ -754,18 +754,18 @@
    },
    "bs_margin": {
     "all": {
-     "ic": 0.069,
-     "t": 6.52,
-     "top3": 0.46,
+     "ic": 0.07,
+     "t": 6.63,
+     "top3": 0.41,
      "hit": 58,
-     "n": 137
+     "n": 142
     },
     "first": {
-     "ic": 0.042,
-     "t": 2.49,
-     "top3": 0.2,
-     "hit": 52,
-     "n": 65
+     "ic": 0.046,
+     "t": 2.77,
+     "top3": 0.13,
+     "hit": 53,
+     "n": 70
     },
     "second": {
      "ic": 0.093,
@@ -777,18 +777,18 @@
    },
    "bs_eq_assets": {
     "all": {
-     "ic": 0.039,
-     "t": 3.82,
-     "top3": 0.34,
-     "hit": 58,
-     "n": 137
+     "ic": 0.036,
+     "t": 3.55,
+     "top3": 0.33,
+     "hit": 57,
+     "n": 140
     },
     "first": {
-     "ic": 0.054,
-     "t": 3.43,
-     "top3": 0.41,
-     "hit": 63,
-     "n": 65
+     "ic": 0.049,
+     "t": 3.03,
+     "top3": 0.39,
+     "hit": 62,
+     "n": 68
     },
     "second": {
      "ic": 0.025,
@@ -820,8 +820,8 @@
    "iv_ddm": 1,
    "turn_surge": 1,
    "bs_bp": 1,
-   "bs_roe": 1,
    "bs_lowdebt": 1,
+   "bs_cashq": 1,
    "bs_ocfy": 1,
    "bs_fcfy": 1,
    "bs_margin": 1,
@@ -829,43 +829,43 @@
   },
   "blends": {
    "edge": {
-    "oosIC": 0.153,
+    "oosIC": 0.152,
     "oosT": 12.24,
     "portfolio_oos_cost1pct": {
      "periodsPerRun": 24,
      "runs": 3,
-     "annNet": 20.0,
+     "annNet": 17.0,
      "annMarket": 4.5,
-     "beatPct": 61,
+     "beatPct": 62,
      "worstPeriod": -5.8,
-     "turnover": 42,
-     "singlePickBeatPct": 61,
+     "turnover": 39,
+     "singlePickBeatPct": 60,
      "singlePickMedian": 1.1,
-     "singlePickAnn": 36.8
+     "singlePickAnn": 31.6
     },
     "portfolio_oos_cost2pct": {
      "periodsPerRun": 24,
      "runs": 3,
-     "annNet": 7.9,
+     "annNet": 5.9,
      "annMarket": 4.5,
-     "beatPct": 47,
+     "beatPct": 46,
      "worstPeriod": -6.4,
-     "turnover": 42,
-     "singlePickBeatPct": 61,
+     "turnover": 39,
+     "singlePickBeatPct": 60,
      "singlePickMedian": 1.1,
-     "singlePickAnn": 36.8
+     "singlePickAnn": 31.6
     },
     "portfolio_all_cost1pct": {
      "periodsPerRun": 47,
      "runs": 3,
-     "annNet": 14.9,
+     "annNet": 13.2,
      "annMarket": 3.0,
-     "beatPct": 61,
+     "beatPct": 62,
      "worstPeriod": -5.8,
-     "turnover": 45,
-     "singlePickBeatPct": 64,
-     "singlePickMedian": 1.3,
-     "singlePickAnn": 33.1
+     "turnover": 44,
+     "singlePickBeatPct": 61,
+     "singlePickMedian": 1.4,
+     "singlePickAnn": 31.1
     }
    },
    "health_like": {
@@ -1499,18 +1499,18 @@
    },
    "bs_bp": {
     "all": {
-     "ic": 0.045,
-     "t": 2.72,
-     "top3": 1.24,
-     "hit": 70,
-     "n": 43
+     "ic": 0.062,
+     "t": 3.54,
+     "top3": 1.46,
+     "hit": 76,
+     "n": 45
     },
     "first": {
-     "ic": 0.054,
-     "t": 2.84,
-     "top3": 0.74,
-     "hit": 75,
-     "n": 20
+     "ic": 0.09,
+     "t": 3.97,
+     "top3": 1.25,
+     "hit": 86,
+     "n": 22
     },
     "second": {
      "ic": 0.036,
@@ -1522,18 +1522,18 @@
    },
    "bs_roe": {
     "all": {
-     "ic": 0.11,
-     "t": 5.87,
-     "top3": 1.12,
-     "hit": 66,
-     "n": 44
+     "ic": 0.108,
+     "t": 5.89,
+     "top3": 0.96,
+     "hit": 67,
+     "n": 45
     },
     "first": {
-     "ic": 0.079,
-     "t": 3.39,
-     "top3": 1.07,
-     "hit": 62,
-     "n": 21
+     "ic": 0.075,
+     "t": 3.48,
+     "top3": 0.74,
+     "hit": 64,
+     "n": 22
     },
     "second": {
      "ic": 0.139,
@@ -1545,18 +1545,18 @@
    },
    "bs_lowdebt": {
     "all": {
-     "ic": 0.091,
-     "t": 4.91,
-     "top3": 1.28,
-     "hit": 68,
-     "n": 44
+     "ic": 0.089,
+     "t": 4.78,
+     "top3": 1.21,
+     "hit": 64,
+     "n": 45
     },
     "first": {
-     "ic": 0.108,
-     "t": 3.94,
-     "top3": 1.67,
-     "hit": 76,
-     "n": 21
+     "ic": 0.102,
+     "t": 3.71,
+     "top3": 1.51,
+     "hit": 68,
+     "n": 22
     },
     "second": {
      "ic": 0.076,
@@ -1568,18 +1568,18 @@
    },
    "bs_netcash": {
     "all": {
-     "ic": 0.074,
-     "t": 3.3,
-     "top3": 0.48,
-     "hit": 51,
-     "n": 43
+     "ic": 0.06,
+     "t": 2.41,
+     "top3": 0.2,
+     "hit": 50,
+     "n": 44
     },
     "first": {
-     "ic": 0.053,
-     "t": 1.88,
-     "top3": 1.43,
-     "hit": 70,
-     "n": 20
+     "ic": 0.025,
+     "t": 0.71,
+     "top3": 0.81,
+     "hit": 67,
+     "n": 21
     },
     "second": {
      "ic": 0.092,
@@ -1591,18 +1591,18 @@
    },
    "bs_cashq": {
     "all": {
-     "ic": -0.017,
-     "t": -0.83,
-     "top3": -1.2,
-     "hit": 30,
-     "n": 44
+     "ic": -0.005,
+     "t": -0.22,
+     "top3": -1.05,
+     "hit": 31,
+     "n": 45
     },
     "first": {
-     "ic": 0.041,
-     "t": 1.7,
-     "top3": -0.64,
-     "hit": 43,
-     "n": 21
+     "ic": 0.064,
+     "t": 2.58,
+     "top3": -0.36,
+     "hit": 45,
+     "n": 22
     },
     "second": {
      "ic": -0.07,
@@ -1614,18 +1614,18 @@
    },
    "bs_ocfy": {
     "all": {
-     "ic": 0.092,
-     "t": 4.75,
-     "top3": 1.28,
-     "hit": 58,
-     "n": 43
+     "ic": 0.099,
+     "t": 5.04,
+     "top3": 1.5,
+     "hit": 59,
+     "n": 44
     },
     "first": {
-     "ic": 0.13,
-     "t": 4.16,
-     "top3": 1.86,
-     "hit": 65,
-     "n": 20
+     "ic": 0.144,
+     "t": 4.63,
+     "top3": 2.28,
+     "hit": 67,
+     "n": 21
     },
     "second": {
      "ic": 0.059,
@@ -1637,18 +1637,18 @@
    },
    "bs_fcfy": {
     "all": {
-     "ic": 0.079,
-     "t": 5.06,
-     "top3": 1.66,
-     "hit": 63,
-     "n": 43
+     "ic": 0.085,
+     "t": 5.35,
+     "top3": 1.87,
+     "hit": 64,
+     "n": 44
     },
     "first": {
-     "ic": 0.113,
-     "t": 5.57,
-     "top3": 3.23,
+     "ic": 0.124,
+     "t": 6.06,
+     "top3": 3.6,
      "hit": 90,
-     "n": 20
+     "n": 21
     },
     "second": {
      "ic": 0.049,
@@ -1660,18 +1660,18 @@
    },
    "bs_margin": {
     "all": {
-     "ic": 0.138,
-     "t": 7.33,
-     "top3": 1.22,
+     "ic": 0.139,
+     "t": 7.75,
+     "top3": 1.32,
      "hit": 73,
-     "n": 44
+     "n": 45
     },
     "first": {
-     "ic": 0.102,
-     "t": 3.87,
-     "top3": 0.66,
-     "hit": 62,
-     "n": 21
+     "ic": 0.107,
+     "t": 4.41,
+     "top3": 0.9,
+     "hit": 64,
+     "n": 22
     },
     "second": {
      "ic": 0.17,
@@ -1684,17 +1684,17 @@
    "bs_eq_assets": {
     "all": {
      "ic": 0.081,
-     "t": 4.36,
-     "top3": 1.17,
+     "t": 4.29,
+     "top3": 1.22,
      "hit": 64,
-     "n": 44
+     "n": 45
     },
     "first": {
-     "ic": 0.112,
-     "t": 4.23,
-     "top3": 1.44,
-     "hit": 76,
-     "n": 21
+     "ic": 0.11,
+     "t": 4.04,
+     "top3": 1.53,
+     "hit": 77,
+     "n": 22
     },
     "second": {
      "ic": 0.053,
@@ -1725,6 +1725,7 @@
    "bs_bp": 1,
    "bs_roe": 1,
    "bs_lowdebt": 1,
+   "bs_cashq": 1,
    "bs_ocfy": 1,
    "bs_fcfy": 1,
    "bs_margin": 1,
@@ -1732,43 +1733,43 @@
   },
   "blends": {
    "edge": {
-    "oosIC": 0.208,
-    "oosT": 7.66,
+    "oosIC": 0.204,
+    "oosT": 7.64,
     "portfolio_oos_cost1pct": {
      "periodsPerRun": 7,
      "runs": 3,
-     "annNet": 23.5,
+     "annNet": 22.5,
      "annMarket": -0.1,
-     "beatPct": 88,
-     "worstPeriod": -4.6,
-     "turnover": 33,
+     "beatPct": 92,
+     "worstPeriod": -2.8,
+     "turnover": 31,
      "singlePickBeatPct": 74,
      "singlePickMedian": 6.0,
-     "singlePickAnn": 27.9
+     "singlePickAnn": 26.4
     },
     "portfolio_oos_cost2pct": {
      "periodsPerRun": 7,
      "runs": 3,
-     "annNet": 19.6,
+     "annNet": 18.8,
      "annMarket": -0.1,
      "beatPct": 83,
-     "worstPeriod": -5.0,
-     "turnover": 33,
+     "worstPeriod": -3.6,
+     "turnover": 31,
      "singlePickBeatPct": 74,
      "singlePickMedian": 6.0,
-     "singlePickAnn": 27.9
+     "singlePickAnn": 26.4
     },
     "portfolio_all_cost1pct": {
      "periodsPerRun": 15,
      "runs": 3,
-     "annNet": 18.8,
+     "annNet": 20.1,
      "annMarket": -1.0,
-     "beatPct": 87,
-     "worstPeriod": -5.4,
-     "turnover": 36,
+     "beatPct": 94,
+     "worstPeriod": -6.8,
+     "turnover": 35,
      "singlePickBeatPct": 78,
-     "singlePickMedian": 8.1,
-     "singlePickAnn": 32.9
+     "singlePickMedian": 6.7,
+     "singlePickAnn": 29.4
     }
    },
    "health_like": {
@@ -1817,34 +1818,34 @@
   "all": {
    "periodsPerRun": 15,
    "runs": 3,
-   "annNet": 26.8,
+   "annNet": 25.0,
    "annMarket": -1.0,
-   "beatPct": 89,
-   "worstPeriod": -10.2,
-   "turnover": 49,
+   "beatPct": 87,
+   "worstPeriod": -9.9,
+   "turnover": 47,
    "singlePickBeatPct": 78,
-   "singlePickMedian": 8.1,
-   "singlePickAnn": 32.9
+   "singlePickMedian": 6.7,
+   "singlePickAnn": 29.4
   },
   "oos": {
    "periodsPerRun": 7,
    "runs": 3,
-   "annNet": 32.6,
+   "annNet": 29.8,
    "annMarket": -0.1,
    "beatPct": 92,
-   "worstPeriod": -2.7,
-   "turnover": 43,
+   "worstPeriod": -4.0,
+   "turnover": 39,
    "singlePickBeatPct": 74,
    "singlePickMedian": 6.0,
-   "singlePickAnn": 27.9
+   "singlePickAnn": 26.4
   },
   "cost": 0.015
  },
  "byYear": {
-  "2022": 3.3,
-  "2023": 3.7,
-  "2024": 6.4,
-  "2025": 5.1,
-  "2026": 8.3
+  "2022": 5.4,
+  "2023": 4.5,
+  "2024": 6.6,
+  "2025": 5.3,
+  "2026": 7.3
  }
 }
