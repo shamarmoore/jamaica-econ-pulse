@@ -348,44 +348,44 @@
  },
  "position_sizing": {
   "equal": {
-   "annReturn": 18.8,
-   "quarterlyVol": 4.7,
+   "annReturn": 18.3,
+   "quarterlyVol": 4.6,
    "returnPerRisk": 0.96,
-   "maxDrawdown": -4.4,
-   "worstQuarter": -5.0,
+   "maxDrawdown": -4.8,
+   "worstQuarter": -7.3,
    "beatMarketPct": 91
   },
   "inverseVol": {
-   "annReturn": 21.8,
-   "quarterlyVol": 5.0,
-   "returnPerRisk": 1.04,
-   "maxDrawdown": -4.1,
-   "worstQuarter": -3.8,
-   "beatMarketPct": 93
+   "annReturn": 20.9,
+   "quarterlyVol": 4.9,
+   "returnPerRisk": 1.01,
+   "maxDrawdown": -4.8,
+   "worstQuarter": -6.8,
+   "beatMarketPct": 91
   },
   "scoreWeighted": {
-   "annReturn": 23.4,
-   "quarterlyVol": 5.5,
-   "returnPerRisk": 1.0,
-   "maxDrawdown": -5.3,
-   "worstQuarter": -6.2,
-   "beatMarketPct": 91
+   "annReturn": 22.6,
+   "quarterlyVol": 5.1,
+   "returnPerRisk": 1.04,
+   "maxDrawdown": -4.8,
+   "worstQuarter": -6.8,
+   "beatMarketPct": 93
   },
   "top5equal": {
-   "annReturn": 27.0,
-   "quarterlyVol": 7.2,
-   "returnPerRisk": 0.89,
-   "maxDrawdown": -6.7,
-   "worstQuarter": -10.2,
-   "beatMarketPct": 87
+   "annReturn": 26.1,
+   "quarterlyVol": 6.8,
+   "returnPerRisk": 0.91,
+   "maxDrawdown": -6.9,
+   "worstQuarter": -9.3,
+   "beatMarketPct": 91
   },
   "equalKeepTop20": {
-   "annReturn": 19.0,
-   "quarterlyVol": 4.5,
-   "returnPerRisk": 1.02,
-   "maxDrawdown": -3.4,
-   "worstQuarter": -4.2,
-   "beatMarketPct": 91
+   "annReturn": 20.4,
+   "quarterlyVol": 4.6,
+   "returnPerRisk": 1.04,
+   "maxDrawdown": -3.1,
+   "worstQuarter": -4.5,
+   "beatMarketPct": 89
   },
   "market": {
    "annReturn": -1.5,
@@ -813,14 +813,14 @@
    "verdict": "negative edge (avoid)"
   },
   "dividendConsideration21": {
-   "n": 439,
+   "n": 438,
    "months": 55,
-   "avgExcess": -1.93,
-   "median": -2.5,
+   "avgExcess": -1.96,
+   "median": -2.51,
    "winRate": 34,
-   "t": -3.0,
+   "t": -3.11,
    "firstHalf": -1.93,
-   "secondHalf": -1.92,
+   "secondHalf": -1.98,
    "verdict": "negative edge (avoid)"
   },
   "split21": {
@@ -1100,106 +1100,106 @@
   "explain": "Cheap = profit \u00f7 market value, profitable firms only; small = smaller half of the market by value. Dividend payers = top third by yield with no loss-making quarter in the last year; a lull = the market moved less than 5% over the previous 6 months. Book value, debt and cash-flow figures aren\u2019t published in a machine-readable form on the JSE site, so price-to-book, ROE, leverage and accrual tests need the balance sheets read out of the PDF reports first."
  },
  "balance_sheet": {
-  "readings": 1077,
+  "readings": 1082,
   "companies": 101,
   "from": "2022-11-10",
   "complete": true,
   "bp": {
-   "n": 1210,
+   "n": 1213,
    "months": 46,
-   "avgExcess": 1.58,
-   "median": -0.09,
-   "winRate": 49,
-   "t": 3.78,
-   "firstHalf": 1.0,
+   "avgExcess": 1.59,
+   "median": -0.06,
+   "winRate": 50,
+   "t": 3.65,
+   "firstHalf": 1.01,
    "secondHalf": 1.92,
    "verdict": "edge"
   },
   "roe": {
-   "n": 1272,
+   "n": 1275,
    "months": 46,
-   "avgExcess": 0.87,
-   "median": -0.41,
+   "avgExcess": 0.82,
+   "median": -0.44,
    "winRate": 48,
-   "t": 2.46,
-   "firstHalf": 0.08,
+   "t": 2.13,
+   "firstHalf": -0.03,
    "secondHalf": 1.33,
-   "verdict": "edge"
+   "verdict": "no reliable edge"
   },
   "lowdebt": {
-   "n": 894,
+   "n": 897,
    "months": 46,
-   "avgExcess": 0.85,
-   "median": -0.27,
+   "avgExcess": 0.82,
+   "median": -0.32,
    "winRate": 49,
-   "t": 1.53,
-   "firstHalf": 1.0,
+   "t": 1.45,
+   "firstHalf": 0.92,
    "secondHalf": 0.77,
-   "verdict": "weak edge"
+   "verdict": "no reliable edge"
   },
   "netcash": {
-   "n": 849,
+   "n": 853,
    "months": 46,
-   "avgExcess": 0.01,
-   "median": -0.76,
-   "winRate": 48,
-   "t": -0.47,
-   "firstHalf": 0.91,
+   "avgExcess": -0.03,
+   "median": -0.79,
+   "winRate": 47,
+   "t": -0.5,
+   "firstHalf": 0.8,
    "secondHalf": -0.52,
    "verdict": "no reliable edge"
   },
   "cashq": {
-   "n": 924,
+   "n": 929,
    "months": 46,
-   "avgExcess": -1.27,
-   "median": -1.43,
+   "avgExcess": -1.3,
+   "median": -1.44,
    "winRate": 45,
-   "t": -2.2,
-   "firstHalf": -0.3,
+   "t": -2.38,
+   "firstHalf": -0.39,
    "secondHalf": -1.83,
    "verdict": "negative edge (avoid)"
   },
   "ocfy": {
-   "n": 855,
+   "n": 859,
    "months": 46,
-   "avgExcess": 1.25,
-   "median": 0.21,
+   "avgExcess": 1.24,
+   "median": 0.11,
    "winRate": 51,
-   "t": 2.87,
-   "firstHalf": 2.61,
+   "t": 2.85,
+   "firstHalf": 2.57,
    "secondHalf": 0.47,
    "verdict": "edge"
   },
   "fcfy": {
-   "n": 855,
+   "n": 859,
    "months": 46,
-   "avgExcess": 1.52,
-   "median": 0.05,
+   "avgExcess": 1.49,
+   "median": 0.01,
    "winRate": 50,
-   "t": 3.73,
-   "firstHalf": 3.88,
+   "t": 3.67,
+   "firstHalf": 3.76,
    "secondHalf": 0.16,
    "verdict": "edge"
   },
   "margin": {
-   "n": 1216,
+   "n": 1221,
    "months": 46,
-   "avgExcess": 1.11,
-   "median": 0.21,
+   "avgExcess": 1.14,
+   "median": 0.34,
    "winRate": 51,
-   "t": 2.68,
-   "firstHalf": 0.0,
+   "t": 2.81,
+   "firstHalf": 0.12,
    "secondHalf": 1.72,
-   "verdict": "no reliable edge"
+   "verdict": "edge"
   },
   "eq_assets": {
-   "n": 903,
+   "n": 908,
    "months": 46,
    "avgExcess": 1.07,
-   "median": -0.2,
+   "median": -0.16,
    "winRate": 49,
-   "t": 1.79,
-   "firstHalf": 1.1,
+   "t": 1.95,
+   "firstHalf": 1.09,
    "secondHalf": 1.05,
    "verdict": "weak edge"
   },
@@ -1236,116 +1236,116 @@
    "1-5": {
     "all": {
      "n": 640,
-     "win": 24.2,
-     "loss": 3.9,
-     "avg": 12.5,
-     "median": 7.7,
+     "win": 22.5,
+     "loss": 4.1,
+     "avg": 11.8,
+     "median": 7.5,
      "p10": -10,
-     "p90": 43
+     "p90": 42
     },
     "first": {
      "n": 320,
-     "win": 22.2,
-     "loss": 5.0,
-     "avg": 11.1,
-     "median": 10.0,
-     "p10": -10,
-     "p90": 35
+     "win": 21.2,
+     "loss": 5.3,
+     "avg": 10.5,
+     "median": 8.5,
+     "p10": -11,
+     "p90": 33
     },
     "second": {
      "n": 320,
-     "win": 26.2,
+     "win": 23.8,
      "loss": 2.8,
-     "avg": 14.0,
+     "avg": 13.1,
      "median": 5.8,
      "p10": -9,
-     "p90": 53
+     "p90": 52
     }
    },
    "6-10": {
     "all": {
      "n": 640,
-     "win": 9.1,
-     "loss": 10.9,
-     "avg": 2.5,
-     "median": -0.5,
-     "p10": -16,
-     "p90": 24
-    },
-    "first": {
-     "n": 320,
-     "win": 9.1,
+     "win": 9.8,
      "loss": 11.2,
-     "avg": 3.9,
-     "median": 1.7,
+     "avg": 3.1,
+     "median": -0.3,
      "p10": -16,
      "p90": 25
     },
+    "first": {
+     "n": 320,
+     "win": 8.1,
+     "loss": 10.9,
+     "avg": 3.9,
+     "median": 1.7,
+     "p10": -15,
+     "p90": 23
+    },
     "second": {
      "n": 320,
-     "win": 9.1,
-     "loss": 10.6,
-     "avg": 1.1,
-     "median": -2.0,
-     "p10": -16,
-     "p90": 23
+     "win": 11.6,
+     "loss": 11.6,
+     "avg": 2.2,
+     "median": -1.8,
+     "p10": -17,
+     "p90": 28
     }
    },
    "11-20": {
     "all": {
      "n": 1280,
-     "win": 7.0,
-     "loss": 17.0,
-     "avg": -0.8,
+     "win": 8.0,
+     "loss": 16.8,
+     "avg": -0.5,
      "median": -2.7,
      "p10": -19,
-     "p90": 19
+     "p90": 21
     },
     "first": {
      "n": 640,
-     "win": 7.5,
-     "loss": 13.1,
-     "avg": 0.9,
-     "median": -1.8,
+     "win": 8.6,
+     "loss": 13.3,
+     "avg": 1.4,
+     "median": -1.4,
      "p10": -17,
-     "p90": 21
+     "p90": 23
     },
     "second": {
      "n": 640,
-     "win": 6.6,
-     "loss": 20.8,
-     "avg": -2.6,
-     "median": -4.7,
+     "win": 7.3,
+     "loss": 20.3,
+     "avg": -2.5,
+     "median": -4.8,
      "p10": -22,
-     "p90": 17
+     "p90": 18
     }
    },
    "21-40": {
     "all": {
      "n": 2560,
-     "win": 6.6,
-     "loss": 21.5,
-     "avg": -2.8,
-     "median": -5.2,
+     "win": 6.5,
+     "loss": 20.4,
+     "avg": -2.6,
+     "median": -5.1,
      "p10": -22,
      "p90": 19
     },
     "first": {
      "n": 1280,
      "win": 7.3,
-     "loss": 18.8,
-     "avg": -1.9,
-     "median": -4.8,
+     "loss": 17.9,
+     "avg": -2.1,
+     "median": -5.1,
      "p10": -20,
      "p90": 20
     },
     "second": {
      "n": 1280,
-     "win": 5.9,
-     "loss": 24.1,
-     "avg": -3.7,
-     "median": -5.7,
-     "p10": -24,
+     "win": 5.8,
+     "loss": 23.0,
+     "avg": -3.1,
+     "median": -5.1,
+     "p10": -23,
      "p90": 17
     }
    },
@@ -1353,27 +1353,27 @@
     "all": {
      "n": 7925,
      "win": 7.1,
-     "loss": 35.4,
-     "avg": -6.9,
-     "median": -8.9,
+     "loss": 35.8,
+     "avg": -7.0,
+     "median": -9.0,
      "p10": -32,
      "p90": 19
     },
     "first": {
      "n": 3872,
      "win": 7.4,
-     "loss": 32.5,
+     "loss": 32.8,
      "avg": -5.9,
      "median": -7.7,
      "p10": -31,
-     "p90": 19
+     "p90": 20
     },
     "second": {
      "n": 4053,
-     "win": 6.9,
-     "loss": 38.2,
-     "avg": -7.9,
-     "median": -10.1,
+     "win": 6.8,
+     "loss": 38.6,
+     "avg": -8.1,
+     "median": -10.3,
      "p10": -33,
      "p90": 17
     }
@@ -1551,75 +1551,75 @@
   },
   "top20": {
    "volatile": {
-    "n": 397,
-    "win": 8.1,
-    "loss": 19.1,
-    "avg": -1.0,
-    "median": -3.0,
+    "n": 405,
+    "win": 8.6,
+    "loss": 18.5,
+    "avg": -0.2,
+    "median": -2.1,
     "p10": -20,
-    "p90": 19
+    "p90": 22
    },
    "notVolatile": {
-    "n": 2163,
-    "win": 12.5,
-    "loss": 10.9,
+    "n": 2155,
+    "win": 12.7,
+    "loss": 11.0,
     "avg": 4.1,
     "median": -0.2,
     "p10": -16,
     "p90": 29
    },
    "flagged": {
-    "n": 758,
-    "win": 8.0,
-    "loss": 15.7,
-    "avg": -0.4,
-    "median": -2.6,
+    "n": 777,
+    "win": 8.6,
+    "loss": 15.8,
+    "avg": -0.1,
+    "median": -2.5,
     "p10": -19,
-    "p90": 20
+    "p90": 22
    },
    "clean": {
-    "n": 1802,
-    "win": 13.4,
+    "n": 1783,
+    "win": 13.6,
     "loss": 10.7,
-    "avg": 4.9,
+    "avg": 5.0,
     "median": 0.2,
     "p10": -15,
     "p90": 30
    },
    "flaggedSecond": {
-    "n": 319,
-    "win": 7.8,
-    "loss": 19.1,
+    "n": 321,
+    "win": 8.7,
+    "loss": 19.9,
     "avg": -2.2,
-    "median": -4.8,
+    "median": -5.0,
     "p10": -21,
-    "p90": 18
+    "p90": 19
    },
    "cleanSecond": {
-    "n": 961,
-    "win": 13.5,
-    "loss": 12.0,
-    "avg": 4.0,
+    "n": 959,
+    "win": 13.8,
+    "loss": 11.7,
+    "avg": 4.2,
     "median": -1.3,
-    "p10": -18,
-    "p90": 33
+    "p10": -17,
+    "p90": 34
    }
   },
   "rest": {
    "flagged": {
-    "n": 6765,
-    "win": 8.6,
+    "n": 6746,
+    "win": 8.5,
     "loss": 37.8,
-    "avg": -6.6,
-    "median": -9.4,
+    "avg": -6.7,
+    "median": -9.5,
     "p10": -33,
     "p90": 22
    },
    "clean": {
-    "n": 3720,
-    "win": 4.2,
-    "loss": 21.6,
-    "avg": -4.7,
+    "n": 3739,
+    "win": 4.1,
+    "loss": 21.5,
+    "avg": -4.6,
     "median": -5.8,
     "p10": -22,
     "p90": 14
