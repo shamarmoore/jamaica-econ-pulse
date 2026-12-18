@@ -255,25 +255,25 @@
    "verdict": "no reliable edge"
   },
   "preExDividend10d": {
-   "n": 483,
+   "n": 484,
    "months": 56,
-   "avgExcess": 0.81,
-   "median": 0.13,
+   "avgExcess": 0.82,
+   "median": 0.14,
    "winRate": 52,
-   "t": 1.85,
+   "t": 2.02,
    "firstHalf": 1.5,
-   "secondHalf": 0.28,
-   "verdict": "weak edge"
+   "secondHalf": 0.29,
+   "verdict": "edge"
   },
   "postExDividend5d": {
-   "n": 483,
+   "n": 484,
    "months": 56,
-   "avgExcess": 0.18,
+   "avgExcess": 0.17,
    "median": -0.03,
    "winRate": 50,
-   "t": 0.6,
+   "t": 0.49,
    "firstHalf": -0.15,
-   "secondHalf": 0.43,
+   "secondHalf": 0.41,
    "verdict": "no reliable edge"
   },
   "monthEnd": {
@@ -451,7 +451,7 @@
    "secondHalf": -3.45,
    "verdict": "negative edge (avoid)"
   },
-  "coverageDays": 1286,
+  "coverageDays": 1287,
   "explain": "Spread = (closing ask \u2212 closing bid) \u00f7 mid-price. Z-score compares today\u2019s spread with its own 20-day average; a big negative z means buyers and sellers suddenly agree on price."
  },
  "rates": {
@@ -552,7 +552,7 @@
   ],
   "period": [
    "2024-03-04",
-   "2026-12-17"
+   "2026-12-18"
   ],
   "explain": "USD/JMD 20-day change (daily rates from March 2024). \u201cJ$ weakening fast\u201d = more than 0.5% in 20 trading days. USD-linked = stocks quoted in or paying dividends in US dollars."
  },
@@ -569,14 +569,14 @@
    "verdict": "negative edge (avoid)"
   },
   "buy63": {
-   "n": 332,
+   "n": 333,
    "months": 53,
-   "avgExcess": -2.11,
-   "median": -3.96,
+   "avgExcess": -2.18,
+   "median": -3.97,
    "winRate": 34,
-   "t": -2.17,
+   "t": -2.25,
    "firstHalf": -4.53,
-   "secondHalf": -0.13,
+   "secondHalf": -0.28,
    "verdict": "negative edge (avoid)"
   },
   "directorBuy63": {
@@ -591,15 +591,15 @@
    "verdict": "no reliable edge"
   },
   "connectedBuy63": {
-   "n": 177,
+   "n": 178,
    "months": 51,
-   "avgExcess": -2.4,
-   "median": -4.92,
+   "avgExcess": -2.54,
+   "median": -5.15,
    "winRate": 34,
-   "t": -2.23,
+   "t": -2.36,
    "firstHalf": -6.31,
-   "secondHalf": 0.22,
-   "verdict": "no reliable edge"
+   "secondHalf": -0.04,
+   "verdict": "negative edge (avoid)"
   },
   "bigBuy63": {
    "n": 117,
@@ -635,14 +635,14 @@
    "verdict": "negative edge (avoid)"
   },
   "sell63": {
-   "n": 279,
+   "n": 280,
    "months": 53,
-   "avgExcess": -2.75,
-   "median": -3.4,
+   "avgExcess": -2.79,
+   "median": -3.47,
    "winRate": 32,
    "t": -2.86,
    "firstHalf": -4.89,
-   "secondHalf": -0.8,
+   "secondHalf": -0.89,
    "verdict": "negative edge (avoid)"
   },
   "bigSell63": {
@@ -668,25 +668,25 @@
    "verdict": "no reliable edge"
   },
   "buy63_holding": {
-   "n": 332,
+   "n": 333,
    "months": 53,
-   "avgExcess": 0.89,
-   "median": -0.96,
+   "avgExcess": 0.82,
+   "median": -0.97,
    "winRate": 45,
-   "t": 0.46,
+   "t": 0.39,
    "firstHalf": -1.53,
-   "secondHalf": 2.87,
+   "secondHalf": 2.72,
    "verdict": "no reliable edge"
   },
   "sell63_holding": {
-   "n": 279,
+   "n": 280,
    "months": 53,
-   "avgExcess": 0.25,
-   "median": -0.4,
+   "avgExcess": 0.21,
+   "median": -0.47,
    "winRate": 48,
-   "t": 0.2,
+   "t": 0.18,
    "firstHalf": -1.89,
-   "secondHalf": 2.2,
+   "secondHalf": 2.11,
    "verdict": "no reliable edge"
   },
   "bigSell63_holding": {
@@ -700,11 +700,11 @@
    "secondHalf": 1.07,
    "verdict": "no reliable edge"
   },
-  "eventsParsed": 2948,
-  "eventsTested": 1525,
+  "eventsParsed": 2951,
+  "eventsTested": 1526,
   "period": [
    "2018-11-28",
-   "2026-12-17"
+   "2026-12-18"
   ],
   "explain": "Parsed from the JSE\u2019s \u201cTrading in shares\u201d notices (directors, senior officers, connected parties; company buybacks separately). Buy at the close of the trading day after the notice (most notices come after the 1 pm close), hold 1 or 3 months, 1.5% costs each way, compared with the average JSE stock over the same days. Big = at least J$1M and 3\u00d7 the stock\u2019s normal daily trading. Cluster = a second buy notice within a month."
  },
