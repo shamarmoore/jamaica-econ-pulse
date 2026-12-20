@@ -2,20 +2,6 @@
   "items": [
     {
       "src": "JaCars",
-      "id": "jc:2535904",
-      "url": "https://www.jacars.net/adv/2535904_honda-civic-1-5l-2019/",
-      "title": "Honda Civic 1,5L 2019",
-      "price": 2929999,
-      "year": 2019,
-      "where": "Kingston",
-      "posted": "6 days ago",
-      "model": "civic",
-      "lhd": false,
-      "promoted": true,
-      "date": "2026-12-14"
-    },
-    {
-      "src": "JaCars",
       "id": "jc:2536192",
       "url": "https://www.jacars.net/adv/2536192_honda-civic-1-8l-2008/",
       "title": "Honda Civic 1,8L 2008",
@@ -41,20 +27,6 @@
       "lhd": false,
       "promoted": true,
       "date": "2026-12-15"
-    },
-    {
-      "src": "JaCars",
-      "id": "jc:2535907",
-      "url": "https://www.jacars.net/adv/2535907_honda-civic-1-5l-2019/",
-      "title": "Honda Civic 1,5L 2019",
-      "price": 2929999,
-      "year": 2019,
-      "where": "Kingston",
-      "posted": "6 days ago",
-      "model": "civic",
-      "lhd": false,
-      "promoted": true,
-      "date": "2026-12-14"
     },
     {
       "src": "JaCars",
@@ -279,6 +251,20 @@
       "lhd": false,
       "promoted": false,
       "date": "2026-12-15"
+    },
+    {
+      "src": "JaCars",
+      "id": "jc:2535907",
+      "url": "https://www.jacars.net/adv/2535907_honda-civic-1-5l-2019/",
+      "title": "Honda Civic 1,5L 2019",
+      "price": 2929999,
+      "year": 2019,
+      "where": "Kingston",
+      "posted": "6 days ago",
+      "model": "civic",
+      "lhd": false,
+      "promoted": false,
+      "date": "2026-12-14"
     },
     {
       "src": "JaCars",
@@ -799,7 +785,7 @@
       "date": "2026-12-18"
     }
   ],
-  "fetched": "2026-12-20T15:28:03.904593+00:00",
+  "fetched": "2026-12-20T15:38:19.013365+00:00",
   "source": "JaCars",
   "pages": [
     "https://www.jacars.net/cars/honda/civic/right-hand-drive---1/",

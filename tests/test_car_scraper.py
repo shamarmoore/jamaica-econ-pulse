@@ -78,6 +78,51 @@ class FakeSession:
 
 
 CIVIC = 'https://www.jacars.net/cars/honda/civic/right-hand-drive---1/'
+CARD = """
+<article itemscope itemtype="https://schema.org/Product">
+  <meta itemProp="name" content="Honda Civic 1,5L 2019">
+  <article><span>VIP</span><span>Seller</span></article>
+  <div itemProp="offers" itemscope itemtype="http://schema.org/Offer">
+    <meta content="JMD" itemProp="priceCurrency">
+    <meta itemProp="price" content="JA$3,250,000">
+  </div>
+  <p>2 hours ago<!-- --> <br>Kingston</p>
+  <a href="/adv/1000001_honda-civic-1-5l-2019/" itemProp="url">Details</a>
+</article>
+"""
+
+
+class JaCarsLayoutTests(unittest.TestCase):
+    def test_relocated_json_still_takes_priority_over_cards(self):
+        moved = PAGE.replace('"initialState"', '"anotherWrapper"')
+        self.assertEqual(cs.parse_jacars(moved + CARD), cs.parse_jacars(PAGE))
+
+    def test_missing_or_changed_scripts_fall_back_to_product_cards(self):
+        expected = cs.parse_jacars(PAGE)[0]
+        for script in ('', '<script id="__NEXT_DATA__">{"results":[]}</script>',
+                       PAGE.replace('price_without_currency', 'new_price_field'),
+                       '<script>self.__next_f.push([1,"broken)</script>'):
+            with self.subTest(script=script), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(cs.parse_jacars(script + CARD), [expected])
+
+    def test_multiple_cards_do_not_share_prices_or_metadata(self):
+        second = CARD.replace('1000001', '1000002').replace('JMD', 'USD').replace('VIP', '')
+        third = CARD.replace('1000001', '1000003').replace('JA$3,250,000', '')
+        with contextlib.redirect_stderr(io.StringIO()):
+            rows = cs.parse_jacars(CARD + second + third)
+            self.assertTrue(cs.listing_data(CARD + '<a href="?page=2">More</a>')['next_page'])
+            self.assertFalse(cs.listing_data(CARD)['next_page'])
+        self.assertEqual([x.price for x in rows], [3_250_000, None, None])
+        self.assertFalse(rows[1].promoted)
+        self.assertNotIn('Seller', str(rows))
+
+    def test_rejects_incomplete_or_ambiguous_results(self):
+        for page in (CARD + '<a href="/adv/2000002_other/">Another car</a>',
+                     CARD + CARD.split('<p>')[0], CARD.replace('/adv/', 'https://example.org/adv/'),
+                     CARD.replace('JA$3,250,000', '3,250,000 or 100,000 monthly'),
+                     CARD.replace('itemProp="price"', 'itemProp="deposit"')):
+            with self.subTest(page=page), self.assertRaises(ValueError):
+                cs.parse_jacars(page)
 
 
 class JaCarsRscParserTests(unittest.TestCase):

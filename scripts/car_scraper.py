@@ -7,6 +7,7 @@ fetch reads at most 5 pages per model, one at a time, 5+ seconds apart. A failed
 """
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
@@ -102,22 +103,111 @@ def _rsc_listing(html):
     return None
 
 
-def listing_data(html):
-    """Read the current Next.js stream or a legacy saved page."""
+def _next_listing(html):
+    """Look for the listing at any depth in either Next.js format."""
     m = NEXT_DATA_RE.search(html)
-    if m:
-        try:
-            listing = json.loads(m.group(1))['props']['pageProps']['initialState']['adverts']['listing']
-        except (KeyError, TypeError, json.JSONDecodeError) as error:
-            raise ValueError(f'__NEXT_DATA__ has no adverts list (missing {error}); the page layout changed.') from None
-    else:
+    listing = _find_listing(json.loads(m.group(1))) if m else None
+    if listing is None:
         listing = _rsc_listing(html)
-        if listing is None:
-            raise ValueError('No __NEXT_DATA__ or Next.js listing payload. JaCars may have blocked the request or changed layout.')
-    adverts = listing.get('adverts') if isinstance(listing, dict) else None
-    if not isinstance(adverts, list) or any(not isinstance(ad, dict) or not ad.get('id') for ad in adverts):
-        raise ValueError('JaCars has an invalid adverts list; the page layout changed.')
+    if listing is None:
+        if m:
+            raise ValueError('__NEXT_DATA__ has no adverts list.')
+        raise ValueError('No __NEXT_DATA__ or Next.js listing payload. JaCars may have blocked the request or changed layout.')
+    for ad in listing['adverts']:
+        if not isinstance(ad, dict) or not isinstance(ad.get('title'), str) or not ad['title'].strip():
+            raise ValueError('JaCars has an invalid adverts list; the page layout changed.')
+        link = AD_LINK.fullmatch(str(ad.get('url', '')))
+        if not link or link[1] != str(ad.get('id')):
+            raise ValueError('JaCars listing ID and link do not match.')
+    if 'schema.org/Product' in html and not any('price_without_currency' in ad and 'currency' in ad
+                                                for ad in listing['adverts']):
+        raise ValueError('JaCars price fields changed.')
     return listing
+
+
+AD_LINK = re.compile(r'(?:https://(?:www\.)?jacars\.net)?/adv/(\d+)(?:_[^/?#]*)?/?(?:[?#].*)?')
+AGE_TEXT = re.compile(r'(?:just now|today|yesterday|(?:\d+|an?|one) (?:minute|hour|day|week|month)s? ago)', re.I)
+PARISH = re.compile(r'Kingston|Clarendon|Hanover|Manchester|Portland|Trelawny|Westmoreland|'
+                    r'(?:Saint|St\.?) (?:Andrew|Ann|Catherine|Elizabeth|James|Mary|Thomas)', re.I)
+
+
+class ProductCards(HTMLParser):
+    """Fallback for server-rendered schema.org Product cards. Ignore CSS classes and scripts."""
+
+    def __init__(self):
+        super().__init__()
+        self.adverts = []
+        self.links = set()
+        self.has_next = False
+        self.depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        href = attrs.get('href') or ''
+        if tag == 'a':
+            if link := AD_LINK.fullmatch(href):
+                self.links.add(link[1])
+            if 'next' in (attrs.get('rel') or '').split() or re.search(r'[?&]page=\d+', href):
+                self.has_next = True
+        if (attrs.get('itemtype') or '').rstrip('/') in ('http://schema.org/Product', 'https://schema.org/Product'):
+            if self.depth:
+                raise ValueError('Nested JaCars products are ambiguous.')
+            self.container = tag
+            self.card = {}
+        elif not self.depth:
+            return
+        if tag == self.container:
+            self.depth += 1
+        prop = attrs.get('itemprop')
+        if prop == 'url':
+            self.card['url'] = href or attrs.get('content') or ''
+        elif prop in ('name', 'price', 'priceCurrency', 'description') and 'content' in attrs:
+            self.card[prop] = attrs['content'] or ''
+
+    def handle_data(self, data):
+        if not self.depth:
+            return
+        text = data.strip()
+        if AGE_TEXT.fullmatch(text):
+            self.card['published'] = text
+        elif PARISH.fullmatch(text):
+            self.card['location'] = text
+        elif text == 'VIP':
+            self.card['ad_type'] = {'type': 'premium'}
+
+    def handle_endtag(self, tag):
+        if not self.depth or tag != self.container:
+            return
+        self.depth -= 1
+        if self.depth:
+            return
+        card = self.card
+        link = AD_LINK.fullmatch(card.get('url', ''))
+        if not link or not card.get('name', '').strip() or 'price' not in card or not card.get('priceCurrency'):
+            raise ValueError('Incomplete JaCars product card.')
+        price = card['price'].strip()
+        if card['priceCurrency'] == 'JMD' and price:
+            match = re.fullmatch(r'(?:JA\$|J\$|JMD|\$)?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.00)?', price)
+            if not match:
+                raise ValueError('Unrecognized JaCars product price.')
+            price = match[1].replace(',', '')
+        self.adverts.append(dict(card, id=link[1], title=card['name'], currency=card['priceCurrency'],
+                                 price_without_currency=price))
+
+
+def listing_data(html):
+    try:
+        return _next_listing(html)
+    except ValueError:
+        cards = ProductCards()
+        cards.feed(html)
+        cards.close()
+        if not cards.adverts:
+            raise
+        if cards.depth or cards.links != {ad['id'] for ad in cards.adverts}:
+            raise ValueError('JaCars product cards do not cover all ad links. Keeping the previous snapshot.')
+        print('JaCars layout changed. Using schema.org product cards.', file=sys.stderr)
+        return {'adverts': cards.adverts, 'next_page': cards.has_next}
 
 
 def parse_jacars(html, base_url='https://www.jacars.net/'):

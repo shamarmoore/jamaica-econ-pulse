@@ -41,6 +41,8 @@ A loan-rates outlook for the next 3–6 months (inflation vs target, real policy
 ## JaCars listings
 The weekday forecast workflow refreshes right-hand-drive Honda Civic and Toyota GT86 listings. The app reads `data/cars.json` from GitHub's `main` branch and skips snapshots that are seven days old or older.
 
+The scraper looks for listings inside both Next.js page formats. If those scripts disappear or their structure changes, it tries the page's schema.org Product cards and checks them against the ad links. A site redesign that removes both formats may require a parser update.
+
 To refresh the local snapshot with Python 3.10 or newer, run `python scripts/car_scraper.py fetch jacars --output data/cars.json`. The default fetch needs no extra packages. Failed requests, unexpected pages and runs with no matching cars leave the previous snapshot intact. The app sees local changes once the file is published to `main`.
 
 ## How the readings work
