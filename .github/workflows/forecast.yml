@@ -56,6 +56,9 @@ jobs:
         run: python scripts/edge_v2.py > /dev/null && echo "edge v2 ok" || echo "edge v2 study skipped"
       - name: Forecast every stock
         run: if [ -f scripts/forecast.py ]; then python scripts/forecast.py; fi
+      - name: Refresh JaCars listings
+        run: |
+          python scripts/car_scraper.py fetch jacars --output data/cars.json || echo "::warning::JaCars refresh failed. Keeping the last snapshot."
       - name: Save
         run: |
           git config user.name "jse-bot"; git config user.email "actions@users.noreply.github.com"

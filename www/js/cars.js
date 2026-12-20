@@ -55,7 +55,7 @@ const SNAPSHOT_MAX_DAYS = 7;
 async function jacarsSnapshot() {
   let txt;
   try { txt = await getText(JACARS_SNAPSHOT); } catch (e) {
-    throw new Error(/HTTP 404/.test(e.message) ? 'No JaCars snapshot yet (run scripts/car_scraper.py fetch jacars --output data/cars.json)' : `JaCars snapshot: ${e.message}`);
+    throw new Error(/HTTP 404/.test(e.message) ? 'The JaCars snapshot has not been published yet.' : `JaCars snapshot: ${e.message}`);
   }
   const s = JSON.parse(txt); const days = (Date.now() - Date.parse(s.fetched)) / 864e5;
   if (!(days < SNAPSHOT_MAX_DAYS)) throw new Error(`JaCars snapshot is ${Math.floor(days)} days old, so its ads are left out`);
@@ -73,6 +73,6 @@ export async function carListings() {
 }
 
 export const jacarsLinks = [
-  ['Honda Civic on JaCars', 'https://www.jacars.net/cars/honda/civic/'],
-  ['Toyota 86 on JaCars', 'https://www.jacars.net/cars/toyota/86/'],
+  ['Honda Civic on JaCars (RHD)', 'https://www.jacars.net/cars/honda/civic/right-hand-drive---1/'],
+  ['Toyota GT86 on JaCars (RHD)', 'https://www.jacars.net/cars/toyota/gt86/right-hand-drive---1/'],
 ];

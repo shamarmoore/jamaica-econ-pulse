@@ -38,6 +38,11 @@ These are general rule-based readings, not personalised financial advice.
 ## Borrow section
 A loan-rates outlook for the next 3–6 months (inflation vs target, real policy rate, T-bill trend, vehicle-loan rate trend, JMD, oil, US Fed), current loan/deposit/T-bill rates, what saving earns after inflation, a car-loan calculator (payment, total interest, rate sensitivity, fuel cost) and car import-cost signals (yen, US dollar, freight, pump prices).
 
+## JaCars listings
+The weekday forecast workflow refreshes right-hand-drive Honda Civic and Toyota GT86 listings. The app reads `data/cars.json` from GitHub's `main` branch and skips snapshots that are seven days old or older.
+
+To refresh the local snapshot with Python 3.10 or newer, run `python scripts/car_scraper.py fetch jacars --output data/cars.json`. The default fetch needs no extra packages. Failed requests, unexpected pages and runs with no matching cars leave the previous snapshot intact. The app sees local changes once the file is published to `main`.
+
 ## How the readings work
 `www/js/analysis.js` holds about 25 transparent rules plus the borrowing outlook. Each one takes a live number, decides whether it signals **pressure**, **watch**, **relief** or **steady**, and states the transmission channel into Jamaica (for example: oil → import bill → current account → JMD → electricity and transport costs → CPI). The signals add up into four gauges: inflation pressure, growth momentum, external pressure and shock risk. To change a threshold, edit that file and push.
 

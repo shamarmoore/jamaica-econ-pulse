@@ -56,8 +56,7 @@ class JaCarsParserTests(unittest.TestCase):
 
 
 def response(url, html, status=200):
-    from scrapling.engines.toolbelt.custom import Response
-    return Response(url, html, status, 'OK', {}, {}, {})
+    return cs.HttpResponse(url=url, html_content=html, status=status)
 
 
 class FakeSession:
@@ -78,13 +77,48 @@ class FakeSession:
         return FakeSession.pages[url]
 
 
-CIVIC = 'https://www.jacars.net/cars/honda/civic/'
+CIVIC = 'https://www.jacars.net/cars/honda/civic/right-hand-drive---1/'
+
+
+class JaCarsRscParserTests(unittest.TestCase):
+    def test_parses_nextjs_app_router_rsc_chunks(self):
+        listing = {
+            'next_page': 2,
+            'fast_filters': ['x' * 7000],
+            'adverts': [
+                {'id': 2531657, 'title': 'Honda Civic 1,6L 2020', 'description': '', 'currency': 'JMD',
+                 'price_without_currency': '2950000', 'published': '3 days ago',
+                 'url': '/adv/2531657_honda-civic-1-6l-2020/', 'location': 'Kingston',
+                 'ad_type': {'type': 'regular'}},
+                {'id': 2531658, 'title': 'Toyota GT86 2,0L 2015', 'description': 'Clean RHD', 'currency': 'JMD',
+                 'price_without_currency': '3800000', 'published': 'Yesterday',
+                 'url': '/adv/2531658_toyota-gt86-2-0l-2015/', 'location': 'St. Catherine',
+                 'ad_type': {'type': 'premium'}},
+            ],
+        }
+        record = ['$', 'component', None, {'state': {'queries': [{'state': {'data': listing}}]}}]
+        stream = '0:{"next_page":null}\n1a:' + json.dumps(record) + '\n'
+        cut = stream.index('Honda') + 2
+        html = ''.join(f'<script>self.__next_f.push([1,{json.dumps(chunk)}])</script>'
+                       for chunk in (stream[:cut], stream[cut:]))
+        self.assertEqual(cs.listing_data(html)['next_page'], 2)
+        items = cs.parse_jacars(html)
+        self.assertEqual([x.id for x in items], ['jc:2531657', 'jc:2531658'])
+        self.assertEqual(items[0].price, 2_950_000)
+        self.assertEqual(items[0].model, 'civic')
+        self.assertEqual(items[1].model, 'gt86')
+        self.assertTrue(items[1].promoted)
+
+    def test_invalid_streamed_adverts_are_rejected(self):
+        for payload in ('1a:{"adverts":[{}]}', '1a:{"adverts":[{"id":1}'):
+            with self.assertRaises(ValueError):
+                cs.parse_jacars(f'<script>self.__next_f.push([1,{json.dumps(payload)}])</script>')
 
 
 class JaCarsFetchTests(unittest.TestCase):
     def setUp(self):
         FakeSession.fetched = []
-        patches = [mock.patch('scrapling.fetchers.StealthySession', FakeSession), mock.patch.object(cs.time, 'sleep')]
+        patches = [mock.patch.object(cs, 'PlainHttpSession', FakeSession), mock.patch.object(cs.time, 'sleep')]
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)
@@ -123,6 +157,21 @@ class JaCarsFetchTests(unittest.TestCase):
                 self.run_fetch()
             self.assertEqual(self.snapshot.read_text(encoding='utf-8'), 'previous')
         self.assertEqual(list(self.snapshot.parent.iterdir()), [self.snapshot])
+
+    def test_no_matches_keeps_the_last_snapshot(self):
+        self.snapshot.write_text('previous', encoding='utf-8')
+        FakeSession.pages = {CIVIC: response(CIVIC, PAGE.replace('Civic', 'Accord'))}
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            self.run_fetch()
+        self.assertEqual(self.snapshot.read_text(encoding='utf-8'), 'previous')
+
+    def test_a_failed_second_search_keeps_the_last_snapshot(self):
+        self.snapshot.write_text('previous', encoding='utf-8')
+        gt86 = 'https://www.jacars.net/cars/toyota/gt86/right-hand-drive---1/'
+        FakeSession.pages = {CIVIC: response(CIVIC, PAGE), gt86: response(gt86, 'Unavailable', 503)}
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            cs.main(['fetch', 'jacars', '--output', str(self.snapshot)])
+        self.assertEqual(self.snapshot.read_text(encoding='utf-8'), 'previous')
 
 
 if __name__ == '__main__':
