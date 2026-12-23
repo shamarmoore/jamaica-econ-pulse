@@ -8,7 +8,7 @@
       "price": 2850000,
       "year": 2020,
       "where": "Kingston",
-      "posted": "Yesterday",
+      "posted": "2 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": true,
@@ -26,7 +26,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": true,
-      "date": "2026-12-15"
+      "date": "2026-12-16"
     },
     {
       "src": "JaCars",
@@ -36,7 +36,7 @@
       "price": 2900000,
       "year": 2016,
       "where": "Kingston",
-      "posted": "Yesterday",
+      "posted": "2 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -50,7 +50,7 @@
       "price": 2929999,
       "year": 2019,
       "where": "Kingston",
-      "posted": "2 days ago",
+      "posted": "3 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -64,7 +64,7 @@
       "price": 2200000,
       "year": 2017,
       "where": "Saint Andrew",
-      "posted": "5 days ago",
+      "posted": "6 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -78,7 +78,7 @@
       "price": 2000000,
       "year": 2017,
       "where": "Kingston",
-      "posted": "6 days ago",
+      "posted": "1 week ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -96,7 +96,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-15"
+      "date": "2026-12-16"
     },
     {
       "src": "JaCars",
@@ -110,7 +110,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-08"
+      "date": "2026-12-09"
     },
     {
       "src": "JaCars",
@@ -124,7 +124,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-08"
+      "date": "2026-12-09"
     },
     {
       "src": "JaCars",
@@ -138,7 +138,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-01"
+      "date": "2026-12-02"
     },
     {
       "src": "JaCars",
@@ -148,7 +148,7 @@
       "price": 4200000,
       "year": 2021,
       "where": "Clarendon",
-      "posted": "Today",
+      "posted": "Yesterday",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -162,7 +162,7 @@
       "price": 3100000,
       "year": 2020,
       "where": "Kingston",
-      "posted": "Yesterday",
+      "posted": "2 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -176,11 +176,11 @@
       "price": 2490000,
       "year": 2017,
       "where": "Kingston",
-      "posted": "Yesterday",
+      "posted": "3 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-21"
+      "date": "2026-12-20"
     },
     {
       "src": "JaCars",
@@ -190,7 +190,7 @@
       "price": 3300000,
       "year": 2018,
       "where": "Clarendon",
-      "posted": "2 days ago",
+      "posted": "3 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -204,7 +204,7 @@
       "price": 200000,
       "year": 2003,
       "where": "Kingston",
-      "posted": "4 days ago",
+      "posted": "5 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -218,7 +218,7 @@
       "price": 3350000,
       "year": 2018,
       "where": "Clarendon",
-      "posted": "5 days ago",
+      "posted": "6 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -232,7 +232,7 @@
       "price": 5350000,
       "year": 2022,
       "where": "Clarendon",
-      "posted": "5 days ago",
+      "posted": "6 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -246,7 +246,7 @@
       "price": null,
       "year": 2021,
       "where": "Manchester",
-      "posted": "5 days ago",
+      "posted": "6 days ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -260,7 +260,7 @@
       "price": 4899999,
       "year": 2021,
       "where": "Kingston",
-      "posted": "6 days ago",
+      "posted": "1 week ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -274,7 +274,7 @@
       "price": 750000,
       "year": 2004,
       "where": "Kingston",
-      "posted": "6 days ago",
+      "posted": "1 week ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -292,7 +292,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-15"
+      "date": "2026-12-16"
     },
     {
       "src": "JaCars",
@@ -306,7 +306,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-15"
+      "date": "2026-12-16"
     },
     {
       "src": "JaCars",
@@ -320,7 +320,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-15"
+      "date": "2026-12-16"
     },
     {
       "src": "JaCars",
@@ -334,7 +334,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-08"
+      "date": "2026-12-09"
     },
     {
       "src": "JaCars",
@@ -348,7 +348,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-08"
+      "date": "2026-12-09"
     },
     {
       "src": "JaCars",
@@ -362,7 +362,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-08"
+      "date": "2026-12-09"
     },
     {
       "src": "JaCars",
@@ -376,7 +376,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-08"
+      "date": "2026-12-09"
     },
     {
       "src": "JaCars",
@@ -390,7 +390,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-01"
+      "date": "2026-12-02"
     },
     {
       "src": "JaCars",
@@ -404,7 +404,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-01"
+      "date": "2026-12-02"
     },
     {
       "src": "JaCars",
@@ -418,7 +418,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-01"
+      "date": "2026-12-02"
     },
     {
       "src": "JaCars",
@@ -432,7 +432,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-01"
+      "date": "2026-12-02"
     },
     {
       "src": "JaCars",
@@ -442,11 +442,11 @@
       "price": 3590000,
       "year": 2020,
       "where": "Kingston",
-      "posted": "3 weeks ago",
+      "posted": "4 weeks ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-12-01"
+      "date": "2026-11-25"
     },
     {
       "src": "JaCars",
@@ -460,7 +460,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-24"
+      "date": "2026-11-25"
     },
     {
       "src": "JaCars",
@@ -474,7 +474,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-24"
+      "date": "2026-11-25"
     },
     {
       "src": "JaCars",
@@ -488,7 +488,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-24"
+      "date": "2026-11-25"
     },
     {
       "src": "JaCars",
@@ -502,7 +502,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-24"
+      "date": "2026-11-25"
     },
     {
       "src": "JaCars",
@@ -516,21 +516,7 @@
       "model": "civic",
       "lhd": false,
       "promoted": false,
-      "date": "2026-11-24"
-    },
-    {
-      "src": "JaCars",
-      "id": "jc:2533660",
-      "url": "https://www.jacars.net/adv/2533660_honda-civic-1-6l-2017/",
-      "title": "Honda Civic 1,6L 2017",
-      "price": 3050000,
-      "year": 2017,
-      "where": "Manchester",
-      "posted": "4 weeks ago",
-      "model": "civic",
-      "lhd": false,
-      "promoted": false,
-      "date": "2026-11-24"
+      "date": "2026-11-25"
     },
     {
       "src": "JaCars",
@@ -708,7 +694,7 @@
       "price": 4850000,
       "year": 2024,
       "where": "Saint Ann",
-      "posted": "2 months ago",
+      "posted": "3 months ago",
       "model": "civic",
       "lhd": false,
       "promoted": false,
@@ -806,14 +792,14 @@
       "price": 2950000,
       "year": 2015,
       "where": "Manchester",
-      "posted": "5 days ago",
+      "posted": "6 days ago",
       "model": "gt86",
       "lhd": false,
       "promoted": true,
       "date": "2026-12-17"
     }
   ],
-  "fetched": "2026-12-22T23:37:50.399360+00:00",
+  "fetched": "2026-12-23T23:39:03.761249+00:00",
   "source": "JaCars",
   "pages": [
     "https://www.jacars.net/cars/honda/civic/right-hand-drive---1/",

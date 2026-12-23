@@ -132,8 +132,8 @@
    "median": -6.72,
    "winRate": 28,
    "t": -8.17,
-   "firstHalf": -6.13,
-   "secondHalf": -5.87,
+   "firstHalf": -6.21,
+   "secondHalf": -5.81,
    "verdict": "negative edge (avoid)"
   },
   "explain": "Strong results = latest quarter\u2019s profit up more than 25% on the same quarter last year (and positive). Results are assumed public after the company\u2019s usual reporting delay (60 days after quarter end if unknown; at least 90 for year end) because the JSE pages don\u2019t carry release dates. Pullback entry = first close at least 3% below its 5-day high within 15 trading days."
@@ -251,7 +251,7 @@
    "winRate": 45,
    "t": -1.19,
    "firstHalf": -0.2,
-   "secondHalf": -0.14,
+   "secondHalf": -0.13,
    "verdict": "no reliable edge"
   },
   "preExDividend10d": {
@@ -261,7 +261,7 @@
    "median": 0.14,
    "winRate": 52,
    "t": 2.1,
-   "firstHalf": 1.5,
+   "firstHalf": 1.49,
    "secondHalf": 0.29,
    "verdict": "edge"
   },
@@ -272,7 +272,7 @@
    "median": -0.03,
    "winRate": 49,
    "t": 0.4,
-   "firstHalf": -0.15,
+   "firstHalf": -0.14,
    "secondHalf": 0.39,
    "verdict": "no reliable edge"
   },
@@ -447,11 +447,11 @@
    "median": -4.32,
    "winRate": 29,
    "t": -12.41,
-   "firstHalf": -4.1,
-   "secondHalf": -3.49,
+   "firstHalf": -4.13,
+   "secondHalf": -3.45,
    "verdict": "negative edge (avoid)"
   },
-  "coverageDays": 1289,
+  "coverageDays": 1290,
   "explain": "Spread = (closing ask \u2212 closing bid) \u00f7 mid-price. Z-score compares today\u2019s spread with its own 20-day average; a big negative z means buyers and sellers suddenly agree on price."
  },
  "rates": {
@@ -552,7 +552,7 @@
   ],
   "period": [
    "2024-03-04",
-   "2026-12-22"
+   "2026-12-23"
   ],
   "explain": "USD/JMD 20-day change (daily rates from March 2024). \u201cJ$ weakening fast\u201d = more than 0.5% in 20 trading days. USD-linked = stocks quoted in or paying dividends in US dollars."
  },
@@ -663,8 +663,8 @@
    "median": -4.74,
    "winRate": 31,
    "t": -2.18,
-   "firstHalf": -3.7,
-   "secondHalf": -2.39,
+   "firstHalf": -3.55,
+   "secondHalf": -2.56,
    "verdict": "negative edge (avoid)"
   },
   "buy63_holding": {
@@ -700,11 +700,11 @@
    "secondHalf": 0.47,
    "verdict": "no reliable edge"
   },
-  "eventsParsed": 2956,
+  "eventsParsed": 2960,
   "eventsTested": 1530,
   "period": [
    "2018-11-28",
-   "2026-12-22"
+   "2026-12-23"
   ],
   "explain": "Parsed from the JSE\u2019s \u201cTrading in shares\u201d notices (directors, senior officers, connected parties; company buybacks separately). Buy at the close of the trading day after the notice (most notices come after the 1 pm close), hold 1 or 3 months, 1.5% costs each way, compared with the average JSE stock over the same days. Big = at least J$1M and 3\u00d7 the stock\u2019s normal daily trading. Cluster = a second buy notice within a month."
  },
@@ -722,14 +722,14 @@
     "verdict": "edge"
    },
    "mid": {
-    "n": 84,
+    "n": 85,
     "months": 41,
-    "avgExcess": 0.23,
-    "median": -0.8,
-    "winRate": 42,
-    "t": 0.37,
+    "avgExcess": 0.2,
+    "median": -0.84,
+    "winRate": 41,
+    "t": 0.36,
     "firstHalf": 0.97,
-    "secondHalf": -0.33,
+    "secondHalf": -0.36,
     "verdict": "no reliable edge"
    },
    "low": {
@@ -757,14 +757,14 @@
     "verdict": "edge"
    },
    "mid": {
-    "n": 80,
+    "n": 81,
     "months": 39,
-    "avgExcess": -0.78,
-    "median": -0.51,
-    "winRate": 40,
-    "t": -0.37,
+    "avgExcess": -0.6,
+    "median": -0.5,
+    "winRate": 41,
+    "t": -0.15,
     "firstHalf": 0.49,
-    "secondHalf": -1.77,
+    "secondHalf": -1.42,
     "verdict": "no reliable edge"
    },
    "low": {
@@ -819,8 +819,8 @@
    "median": -2.55,
    "winRate": 33,
    "t": -3.25,
-   "firstHalf": -1.97,
-   "secondHalf": -1.97,
+   "firstHalf": -1.94,
+   "secondHalf": -1.99,
    "verdict": "negative edge (avoid)"
   },
   "split21": {
@@ -828,7 +828,7 @@
    "verdict": "too few cases to judge"
   },
   "split63": {
-   "n": 8,
+   "n": 9,
    "verdict": "too few cases to judge"
   },
   "raise63": {
@@ -938,25 +938,25 @@
    "verdict": "no reliable edge"
   },
   "backToProfit63": {
-   "n": 146,
+   "n": 147,
    "months": 39,
-   "avgExcess": -3.96,
-   "median": -6.0,
+   "avgExcess": -4.08,
+   "median": -6.33,
    "winRate": 29,
-   "t": -3.31,
+   "t": -3.33,
    "firstHalf": -2.1,
-   "secondHalf": -5.42,
+   "secondHalf": -5.6,
    "verdict": "negative edge (avoid)"
   },
   "backToProfit126": {
-   "n": 146,
+   "n": 147,
    "months": 39,
-   "avgExcess": -2.36,
-   "median": -6.4,
+   "avgExcess": -2.49,
+   "median": -6.9,
    "winRate": 36,
-   "t": -1.97,
+   "t": -1.98,
    "firstHalf": -2.81,
-   "secondHalf": -2.01,
+   "secondHalf": -2.24,
    "verdict": "weak negative"
   },
   "explain": "\u201cStrong fundamentals\u201d = top third of stocks on the Edge score\u2019s non-price signals (cheap vs profits, dividend yield, profit growth, steady profits, no losses, below dividend value). Quiet = 3-month price change at or below the typical stock and more than 10% under its 52-week high; moving = 3-month change above the typical stock. Held 3 months vs the average JSE stock. Results-based rows pay 1.5% costs each way; \u201cran up\u201d = price rose more than 5% in the month before the results."
