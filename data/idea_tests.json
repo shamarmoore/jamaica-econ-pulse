@@ -659,13 +659,13 @@
   "buyback63": {
    "n": 36,
    "months": 28,
-   "avgExcess": -3.22,
+   "avgExcess": -1.39,
    "median": -4.74,
    "winRate": 31,
-   "t": -2.18,
-   "firstHalf": -3.55,
+   "t": -1.08,
+   "firstHalf": -0.8,
    "secondHalf": -2.56,
-   "verdict": "negative edge (avoid)"
+   "verdict": "no reliable edge"
   },
   "buy63_holding": {
    "n": 334,
@@ -770,11 +770,11 @@
    "low": {
     "n": 190,
     "months": 52,
-    "avgExcess": -2.81,
-    "median": -2.73,
-    "winRate": 25,
-    "t": -1.23,
-    "firstHalf": -2.75,
+    "avgExcess": -2.75,
+    "median": -2.68,
+    "winRate": 26,
+    "t": -1.21,
+    "firstHalf": -2.65,
     "secondHalf": -2.86,
     "verdict": "no reliable edge"
    }
@@ -813,14 +813,14 @@
    "verdict": "negative edge (avoid)"
   },
   "dividendConsideration21": {
-   "n": 441,
+   "n": 442,
    "months": 55,
-   "avgExcess": -2.02,
-   "median": -2.59,
-   "winRate": 33,
-   "t": -3.39,
-   "firstHalf": -1.97,
-   "secondHalf": -2.06,
+   "avgExcess": -1.97,
+   "median": -2.51,
+   "winRate": 34,
+   "t": -3.2,
+   "firstHalf": -1.94,
+   "secondHalf": -1.99,
    "verdict": "negative edge (avoid)"
   },
   "split21": {
