@@ -1,7 +1,7 @@
 {
  "period": [
   "2022-11-15",
-  "2026-12-24"
+  "2026-12-28"
  ],
  "basis": "next-day entry, dividends included, prefs excluded, traded \u226520% of days",
  "h21": {
@@ -593,24 +593,24 @@
    },
    "bs_bp": {
     "all": {
-     "ic": 0.035,
-     "t": 3.53,
-     "top3": 0.63,
-     "hit": 60,
+     "ic": 0.037,
+     "t": 3.6,
+     "top3": 0.62,
+     "hit": 56,
      "n": 145
     },
     "first": {
-     "ic": 0.045,
-     "t": 2.85,
-     "top3": 0.28,
-     "hit": 53,
+     "ic": 0.047,
+     "t": 2.81,
+     "top3": 0.29,
+     "hit": 49,
      "n": 72
     },
     "second": {
-     "ic": 0.026,
-     "t": 2.11,
-     "top3": 0.98,
-     "hit": 67,
+     "ic": 0.027,
+     "t": 2.27,
+     "top3": 0.95,
+     "hit": 63,
      "n": 73
     }
    },
@@ -663,21 +663,21 @@
    "bs_netcash": {
     "all": {
      "ic": 0.03,
-     "t": 2.42,
+     "t": 2.39,
      "top3": -0.03,
      "hit": 53,
      "n": 145
     },
     "first": {
-     "ic": 0.023,
-     "t": 1.17,
+     "ic": 0.022,
+     "t": 1.12,
      "top3": -0.11,
      "hit": 51,
      "n": 72
     },
     "second": {
      "ic": 0.037,
-     "t": 2.44,
+     "t": 2.45,
      "top3": 0.06,
      "hit": 55,
      "n": 73
@@ -708,47 +708,47 @@
    },
    "bs_ocfy": {
     "all": {
-     "ic": 0.06,
-     "t": 4.62,
-     "top3": 0.57,
-     "hit": 59,
+     "ic": 0.062,
+     "t": 5.0,
+     "top3": 0.67,
+     "hit": 63,
      "n": 145
     },
     "first": {
-     "ic": 0.077,
-     "t": 4.14,
-     "top3": 0.49,
-     "hit": 58,
+     "ic": 0.079,
+     "t": 4.39,
+     "top3": 0.53,
+     "hit": 62,
      "n": 72
     },
     "second": {
-     "ic": 0.042,
-     "t": 2.4,
-     "top3": 0.66,
-     "hit": 60,
+     "ic": 0.045,
+     "t": 2.68,
+     "top3": 0.82,
+     "hit": 63,
      "n": 73
     }
    },
    "bs_fcfy": {
     "all": {
-     "ic": 0.057,
-     "t": 4.56,
-     "top3": 0.61,
-     "hit": 59,
+     "ic": 0.06,
+     "t": 4.99,
+     "top3": 0.69,
+     "hit": 61,
      "n": 145
     },
     "first": {
-     "ic": 0.083,
-     "t": 4.66,
-     "top3": 0.94,
+     "ic": 0.086,
+     "t": 5.08,
+     "top3": 0.9,
      "hit": 68,
      "n": 72
     },
     "second": {
-     "ic": 0.031,
-     "t": 1.85,
-     "top3": 0.27,
-     "hit": 49,
+     "ic": 0.034,
+     "t": 2.07,
+     "top3": 0.48,
+     "hit": 53,
      "n": 73
     }
    },
@@ -831,42 +831,42 @@
   "blends": {
    "edge": {
     "oosIC": 0.144,
-    "oosT": 11.6,
+    "oosT": 11.72,
     "portfolio_oos_cost1pct": {
      "periodsPerRun": 24,
      "runs": 3,
-     "annNet": 18.3,
+     "annNet": 17.7,
      "annMarket": 5.6,
      "beatPct": 60,
      "worstPeriod": -5.8,
-     "turnover": 32,
+     "turnover": 33,
      "singlePickBeatPct": 58,
-     "singlePickMedian": 1.3,
-     "singlePickAnn": 30.9
+     "singlePickMedian": 1.1,
+     "singlePickAnn": 28.5
     },
     "portfolio_oos_cost2pct": {
      "periodsPerRun": 24,
      "runs": 3,
-     "annNet": 8.9,
+     "annNet": 8.0,
      "annMarket": 5.6,
-     "beatPct": 45,
+     "beatPct": 44,
      "worstPeriod": -6.4,
-     "turnover": 32,
+     "turnover": 33,
      "singlePickBeatPct": 58,
-     "singlePickMedian": 1.3,
-     "singlePickAnn": 30.9
+     "singlePickMedian": 1.1,
+     "singlePickAnn": 28.5
     },
     "portfolio_all_cost1pct": {
      "periodsPerRun": 48,
      "runs": 3,
      "annNet": 14.4,
      "annMarket": 3.3,
-     "beatPct": 59,
+     "beatPct": 60,
      "worstPeriod": -5.8,
      "turnover": 39,
-     "singlePickBeatPct": 60,
-     "singlePickMedian": 1.1,
-     "singlePickAnn": 26.6
+     "singlePickBeatPct": 59,
+     "singlePickMedian": 0.9,
+     "singlePickAnn": 25.1
     }
    },
    "health_like": {
@@ -1500,24 +1500,24 @@
    },
    "bs_bp": {
     "all": {
-     "ic": 0.063,
+     "ic": 0.066,
      "t": 3.81,
-     "top3": 1.5,
-     "hit": 72,
+     "top3": 1.8,
+     "hit": 74,
      "n": 47
     },
     "first": {
-     "ic": 0.079,
-     "t": 4.38,
-     "top3": 0.98,
-     "hit": 78,
+     "ic": 0.081,
+     "t": 3.61,
+     "top3": 1.11,
+     "hit": 74,
      "n": 23
     },
     "second": {
-     "ic": 0.048,
-     "t": 1.77,
-     "top3": 2.01,
-     "hit": 67,
+     "ic": 0.052,
+     "t": 1.99,
+     "top3": 2.47,
+     "hit": 75,
      "n": 24
     }
    },
@@ -1570,7 +1570,7 @@
    "bs_netcash": {
     "all": {
      "ic": 0.055,
-     "t": 2.3,
+     "t": 2.31,
      "top3": 0.28,
      "hit": 49,
      "n": 47
@@ -1584,7 +1584,7 @@
     },
     "second": {
      "ic": 0.088,
-     "t": 2.75,
+     "t": 2.76,
      "top3": -0.12,
      "hit": 38,
      "n": 24
@@ -1615,47 +1615,47 @@
    },
    "bs_ocfy": {
     "all": {
-     "ic": 0.115,
-     "t": 5.27,
-     "top3": 1.68,
-     "hit": 60,
+     "ic": 0.12,
+     "t": 5.64,
+     "top3": 1.76,
+     "hit": 68,
      "n": 47
     },
     "first": {
-     "ic": 0.169,
-     "t": 4.78,
-     "top3": 2.44,
-     "hit": 65,
+     "ic": 0.172,
+     "t": 5.15,
+     "top3": 2.42,
+     "hit": 70,
      "n": 23
     },
     "second": {
-     "ic": 0.063,
-     "t": 2.99,
-     "top3": 0.96,
-     "hit": 54,
+     "ic": 0.07,
+     "t": 3.14,
+     "top3": 1.13,
+     "hit": 67,
      "n": 24
     }
    },
    "bs_fcfy": {
     "all": {
-     "ic": 0.104,
-     "t": 5.36,
-     "top3": 2.2,
-     "hit": 64,
+     "ic": 0.112,
+     "t": 5.88,
+     "top3": 2.37,
+     "hit": 74,
      "n": 47
     },
     "first": {
-     "ic": 0.155,
-     "t": 5.27,
-     "top3": 3.83,
-     "hit": 87,
+     "ic": 0.164,
+     "t": 5.96,
+     "top3": 3.85,
+     "hit": 96,
      "n": 23
     },
     "second": {
-     "ic": 0.056,
-     "t": 2.6,
-     "top3": 0.65,
-     "hit": 42,
+     "ic": 0.063,
+     "t": 2.82,
+     "top3": 0.95,
+     "hit": 54,
      "n": 24
     }
    },
@@ -1734,8 +1734,8 @@
   },
   "blends": {
    "edge": {
-    "oosIC": 0.195,
-    "oosT": 7.22,
+    "oosIC": 0.197,
+    "oosT": 7.26,
     "portfolio_oos_cost1pct": {
      "periodsPerRun": 8,
      "runs": 3,
@@ -1751,7 +1751,7 @@
     "portfolio_oos_cost2pct": {
      "periodsPerRun": 8,
      "runs": 3,
-     "annNet": 19.1,
+     "annNet": 19.2,
      "annMarket": 2.0,
      "beatPct": 79,
      "worstPeriod": -3.6,
@@ -1819,9 +1819,9 @@
   "all": {
    "periodsPerRun": 15,
    "runs": 3,
-   "annNet": 26.3,
+   "annNet": 26.8,
    "annMarket": 0.1,
-   "beatPct": 87,
+   "beatPct": 89,
    "worstPeriod": -9.9,
    "turnover": 46,
    "singlePickBeatPct": 76,
