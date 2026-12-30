@@ -110,8 +110,8 @@
    "median": -2.52,
    "winRate": 39,
    "t": -1.66,
-   "firstHalf": -0.54,
-   "secondHalf": -1.51,
+   "firstHalf": -0.52,
+   "secondHalf": -1.52,
    "verdict": "weak negative"
   },
   "strongPullback63": {
@@ -121,8 +121,8 @@
    "median": -2.19,
    "winRate": 44,
    "t": 0.13,
-   "firstHalf": 0.74,
-   "secondHalf": 1.36,
+   "firstHalf": 0.79,
+   "secondHalf": 1.32,
    "verdict": "no reliable edge"
   },
   "weakResults63": {
@@ -176,8 +176,8 @@
     "median": -4.67,
     "winRate": 30,
     "t": -4.54,
-    "firstHalf": -4.2,
-    "secondHalf": -4.42,
+    "firstHalf": -4.16,
+    "secondHalf": -4.45,
     "verdict": "negative edge (avoid)"
    },
    "hold63": {
@@ -187,8 +187,8 @@
     "median": -5.64,
     "winRate": 33,
     "t": -2.39,
-    "firstHalf": -3.81,
-    "secondHalf": -3.11,
+    "firstHalf": -3.74,
+    "secondHalf": -3.17,
     "verdict": "negative edge (avoid)"
    }
   },
@@ -200,8 +200,8 @@
     "median": -3.89,
     "winRate": 33,
     "t": -3.81,
-    "firstHalf": -3.96,
-    "secondHalf": -3.58,
+    "firstHalf": -3.91,
+    "secondHalf": -3.62,
     "verdict": "negative edge (avoid)"
    },
    "hold63": {
@@ -211,32 +211,32 @@
     "median": -5.23,
     "winRate": 35,
     "t": -2.76,
-    "firstHalf": -3.64,
-    "secondHalf": -3.48,
+    "firstHalf": -3.55,
+    "secondHalf": -3.56,
     "verdict": "negative edge (avoid)"
    }
   },
   "any_2x": {
    "hold21": {
-    "n": 453,
+    "n": 454,
     "months": 53,
-    "avgExcess": -4.56,
-    "median": -4.73,
+    "avgExcess": -4.48,
+    "median": -4.7,
     "winRate": 29,
-    "t": -6.79,
-    "firstHalf": -4.24,
-    "secondHalf": -4.87,
+    "t": -6.59,
+    "firstHalf": -4.22,
+    "secondHalf": -4.73,
     "verdict": "negative edge (avoid)"
    },
    "hold63": {
-    "n": 453,
+    "n": 454,
     "months": 53,
-    "avgExcess": -3.26,
-    "median": -5.85,
-    "winRate": 34,
-    "t": -3.0,
-    "firstHalf": -3.31,
-    "secondHalf": -3.23,
+    "avgExcess": -3.22,
+    "median": -5.77,
+    "winRate": 35,
+    "t": -2.99,
+    "firstHalf": -3.27,
+    "secondHalf": -3.17,
     "verdict": "negative edge (avoid)"
    }
   },
@@ -261,8 +261,8 @@
    "median": 0.14,
    "winRate": 52,
    "t": 2.1,
-   "firstHalf": 1.49,
-   "secondHalf": 0.29,
+   "firstHalf": 1.53,
+   "secondHalf": 0.25,
    "verdict": "edge"
   },
   "postExDividend5d": {
@@ -272,16 +272,16 @@
    "median": -0.03,
    "winRate": 49,
    "t": 0.4,
-   "firstHalf": -0.05,
-   "secondHalf": 0.32,
+   "firstHalf": -0.06,
+   "secondHalf": 0.33,
    "verdict": "no reliable edge"
   },
   "monthEnd": {
    "last3Days": 1.61,
    "first3DaysNextMonth": -0.57,
    "typical3Days": 0.11,
-   "tLast3": 8.8,
-   "tFirst3": -5.24,
+   "tLast3": 8.78,
+   "tFirst3": -5.28,
    "months": 55,
    "verdict": "edge for timing: prices tend to rise into month end and give some back early next month",
    "tradeAfterCosts": -1.39
@@ -441,17 +441,17 @@
    "verdict": "weak negative"
   },
   "suddenTighteningWithUpClose_trade21": {
-   "n": 1426,
+   "n": 1427,
    "months": 55,
    "avgExcess": -3.83,
-   "median": -4.32,
+   "median": -4.33,
    "winRate": 29,
-   "t": -12.31,
-   "firstHalf": -4.13,
-   "secondHalf": -3.47,
+   "t": -12.26,
+   "firstHalf": -4.11,
+   "secondHalf": -3.49,
    "verdict": "negative edge (avoid)"
   },
-  "coverageDays": 1293,
+  "coverageDays": 1294,
   "explain": "Spread = (closing ask \u2212 closing bid) \u00f7 mid-price. Z-score compares today\u2019s spread with its own 20-day average; a big negative z means buyers and sellers suddenly agree on price."
  },
  "rates": {
@@ -487,9 +487,9 @@
     "avgExcessBeforeCosts": -2.39
    },
    "steady": {
-    "n": 215,
+    "n": 216,
     "winRate": 43,
-    "avgExcessBeforeCosts": 0.09
+    "avgExcessBeforeCosts": 0.18
    }
   },
   "corrRateChangeVsNext3mMarket": -0.02,
@@ -552,7 +552,7 @@
   ],
   "period": [
    "2024-03-04",
-   "2026-12-29"
+   "2026-12-30"
   ],
   "explain": "USD/JMD 20-day change (daily rates from March 2024). \u201cJ$ weakening fast\u201d = more than 0.5% in 20 trading days. USD-linked = stocks quoted in or paying dividends in US dollars."
  },
@@ -624,14 +624,14 @@
    "verdict": "no reliable edge"
   },
   "sell21": {
-   "n": 288,
+   "n": 289,
    "months": 55,
-   "avgExcess": -2.86,
-   "median": -3.58,
+   "avgExcess": -2.83,
+   "median": -3.56,
    "winRate": 28,
-   "t": -5.62,
+   "t": -5.53,
    "firstHalf": -3.65,
-   "secondHalf": -2.17,
+   "secondHalf": -2.14,
    "verdict": "negative edge (avoid)"
   },
   "sell63": {
@@ -659,13 +659,13 @@
   "buyback63": {
    "n": 36,
    "months": 28,
-   "avgExcess": -3.22,
+   "avgExcess": -1.39,
    "median": -4.74,
    "winRate": 31,
-   "t": -2.18,
-   "firstHalf": -3.55,
+   "t": -1.08,
+   "firstHalf": -0.8,
    "secondHalf": -2.56,
-   "verdict": "negative edge (avoid)"
+   "verdict": "no reliable edge"
   },
   "buy63_holding": {
    "n": 334,
@@ -701,7 +701,7 @@
    "verdict": "no reliable edge"
   },
   "eventsParsed": 2966,
-  "eventsTested": 1540,
+  "eventsTested": 1542,
   "period": [
    "2018-11-28",
    "2026-12-29"
@@ -770,11 +770,11 @@
    "low": {
     "n": 190,
     "months": 52,
-    "avgExcess": -2.81,
-    "median": -2.73,
-    "winRate": 25,
-    "t": -1.23,
-    "firstHalf": -2.75,
+    "avgExcess": -2.75,
+    "median": -2.68,
+    "winRate": 26,
+    "t": -1.21,
+    "firstHalf": -2.65,
     "secondHalf": -2.86,
     "verdict": "no reliable edge"
    }
@@ -813,14 +813,14 @@
    "verdict": "negative edge (avoid)"
   },
   "dividendConsideration21": {
-   "n": 443,
+   "n": 442,
    "months": 55,
    "avgExcess": -1.88,
-   "median": -2.52,
+   "median": -2.51,
    "winRate": 34,
-   "t": -3.09,
-   "firstHalf": -2.02,
-   "secondHalf": -1.77,
+   "t": -3.12,
+   "firstHalf": -1.95,
+   "secondHalf": -1.84,
    "verdict": "negative edge (avoid)"
   },
   "split21": {
