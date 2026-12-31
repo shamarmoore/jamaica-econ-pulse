@@ -364,7 +364,7 @@
    "beatMarketPct": 89
   },
   "scoreWeighted": {
-   "annReturn": 22.6,
+   "annReturn": 22.7,
    "quarterlyVol": 5.1,
    "returnPerRisk": 1.05,
    "maxDrawdown": -4.8,
@@ -380,8 +380,8 @@
    "beatMarketPct": 89
   },
   "equalKeepTop20": {
-   "annReturn": 21.6,
-   "quarterlyVol": 4.8,
+   "annReturn": 20.8,
+   "quarterlyVol": 4.6,
    "returnPerRisk": 1.07,
    "maxDrawdown": -3.0,
    "worstQuarter": -4.5,
@@ -441,17 +441,17 @@
    "verdict": "weak negative"
   },
   "suddenTighteningWithUpClose_trade21": {
-   "n": 1427,
+   "n": 1429,
    "months": 55,
    "avgExcess": -3.83,
    "median": -4.33,
    "winRate": 29,
-   "t": -12.26,
+   "t": -12.34,
    "firstHalf": -4.11,
-   "secondHalf": -3.49,
+   "secondHalf": -3.5,
    "verdict": "negative edge (avoid)"
   },
-  "coverageDays": 1294,
+  "coverageDays": 1295,
   "explain": "Spread = (closing ask \u2212 closing bid) \u00f7 mid-price. Z-score compares today\u2019s spread with its own 20-day average; a big negative z means buyers and sellers suddenly agree on price."
  },
  "rates": {
@@ -469,10 +469,10 @@
     "juniorVsMarket3m": 0.2
    },
    "steady": {
-    "months": 24,
-    "market3m": 1.65,
-    "financialsVsMarket3m": -2.17,
-    "juniorVsMarket3m": -0.13
+    "months": 25,
+    "market3m": 2.04,
+    "financialsVsMarket3m": -2.22,
+    "juniorVsMarket3m": -0.16
    }
   },
   "breakoutsByRegime": {
@@ -493,10 +493,10 @@
    }
   },
   "corrRateChangeVsNext3mMarket": -0.02,
-  "monthsTested": 52,
+  "monthsTested": 53,
   "stocksVsTbills": {
    "alwaysStocks": {
-    "ann": -1.3,
+    "ann": -0.1,
     "maxDD": -15.1
    },
    "alwaysTbills": {
@@ -504,7 +504,7 @@
     "maxDD": 0.0
    },
    "switchOnRisingYields": {
-    "ann": 2.0,
+    "ann": 3.2,
     "maxDD": -10.6
    }
   },
@@ -552,7 +552,7 @@
   ],
   "period": [
    "2024-03-04",
-   "2026-12-30"
+   "2026-12-31"
   ],
   "explain": "USD/JMD 20-day change (daily rates from March 2024). \u201cJ$ weakening fast\u201d = more than 0.5% in 20 trading days. USD-linked = stocks quoted in or paying dividends in US dollars."
  },
@@ -591,14 +591,14 @@
    "verdict": "no reliable edge"
   },
   "connectedBuy63": {
-   "n": 179,
+   "n": 180,
    "months": 51,
-   "avgExcess": -2.3,
-   "median": -4.92,
+   "avgExcess": -2.21,
+   "median": -4.86,
    "winRate": 34,
-   "t": -2.21,
+   "t": -2.18,
    "firstHalf": -6.31,
-   "secondHalf": 0.34,
+   "secondHalf": 0.46,
    "verdict": "no reliable edge"
   },
   "bigBuy63": {
@@ -635,14 +635,14 @@
    "verdict": "negative edge (avoid)"
   },
   "sell63": {
-   "n": 282,
+   "n": 283,
    "months": 53,
-   "avgExcess": -3.08,
-   "median": -3.67,
+   "avgExcess": -2.97,
+   "median": -3.54,
    "winRate": 32,
-   "t": -2.91,
+   "t": -2.89,
    "firstHalf": -4.89,
-   "secondHalf": -1.47,
+   "secondHalf": -1.27,
    "verdict": "negative edge (avoid)"
   },
   "bigSell63": {
@@ -679,14 +679,14 @@
    "verdict": "no reliable edge"
   },
   "sell63_holding": {
-   "n": 282,
+   "n": 283,
    "months": 53,
-   "avgExcess": -0.08,
-   "median": -0.67,
+   "avgExcess": 0.03,
+   "median": -0.54,
    "winRate": 47,
-   "t": -0.02,
+   "t": 0.11,
    "firstHalf": -1.89,
-   "secondHalf": 1.53,
+   "secondHalf": 1.73,
    "verdict": "no reliable edge"
   },
   "bigSell63_holding": {
@@ -700,11 +700,11 @@
    "secondHalf": -0.75,
    "verdict": "no reliable edge"
   },
-  "eventsParsed": 2966,
-  "eventsTested": 1542,
+  "eventsParsed": 2977,
+  "eventsTested": 1545,
   "period": [
    "2018-11-28",
-   "2026-12-29"
+   "2026-12-31"
   ],
   "explain": "Parsed from the JSE\u2019s \u201cTrading in shares\u201d notices (directors, senior officers, connected parties; company buybacks separately). Buy at the close of the trading day after the notice (most notices come after the 1 pm close), hold 1 or 3 months, 1.5% costs each way, compared with the average JSE stock over the same days. Big = at least J$1M and 3\u00d7 the stock\u2019s normal daily trading. Cluster = a second buy notice within a month."
  },
@@ -815,11 +815,11 @@
   "dividendConsideration21": {
    "n": 442,
    "months": 55,
-   "avgExcess": -1.88,
+   "avgExcess": -1.9,
    "median": -2.51,
    "winRate": 34,
-   "t": -3.12,
-   "firstHalf": -1.95,
+   "t": -3.14,
+   "firstHalf": -1.98,
    "secondHalf": -1.84,
    "verdict": "negative edge (avoid)"
   },
@@ -916,48 +916,48 @@
    "verdict": "edge"
   },
   "strongResultsQuiet63": {
-   "n": 350,
+   "n": 352,
    "months": 45,
-   "avgExcess": -0.53,
-   "median": -2.85,
+   "avgExcess": -0.61,
+   "median": -2.91,
    "winRate": 39,
-   "t": 0.13,
+   "t": 0.11,
    "firstHalf": -0.32,
-   "secondHalf": -0.79,
+   "secondHalf": -0.98,
    "verdict": "no reliable edge"
   },
   "strongResultsRanUp63": {
-   "n": 118,
+   "n": 120,
    "months": 35,
-   "avgExcess": 0.83,
-   "median": -2.9,
+   "avgExcess": 0.47,
+   "median": -3.03,
    "winRate": 42,
-   "t": -0.29,
+   "t": -0.48,
    "firstHalf": 0.89,
-   "secondHalf": 0.78,
+   "secondHalf": 0.14,
    "verdict": "no reliable edge"
   },
   "backToProfit63": {
-   "n": 147,
+   "n": 151,
    "months": 39,
-   "avgExcess": -4.08,
-   "median": -6.33,
-   "winRate": 29,
-   "t": -3.33,
+   "avgExcess": -4.5,
+   "median": -6.77,
+   "winRate": 28,
+   "t": -3.37,
    "firstHalf": -2.45,
-   "secondHalf": -5.44,
+   "secondHalf": -6.13,
    "verdict": "negative edge (avoid)"
   },
   "backToProfit126": {
-   "n": 147,
+   "n": 151,
    "months": 39,
-   "avgExcess": -2.49,
-   "median": -6.9,
-   "winRate": 36,
-   "t": -1.98,
+   "avgExcess": -3.39,
+   "median": -6.99,
+   "winRate": 35,
+   "t": -2.06,
    "firstHalf": -3.24,
-   "secondHalf": -1.86,
-   "verdict": "weak negative"
+   "secondHalf": -3.51,
+   "verdict": "negative edge (avoid)"
   },
   "explain": "\u201cStrong fundamentals\u201d = top third of stocks on the Edge score\u2019s non-price signals (cheap vs profits, dividend yield, profit growth, steady profits, no losses, below dividend value). Quiet = 3-month price change at or below the typical stock and more than 10% under its 52-week high; moving = 3-month change above the typical stock. Held 3 months vs the average JSE stock. Results-based rows pay 1.5% costs each way; \u201cran up\u201d = price rose more than 5% in the month before the results."
  },
@@ -1107,12 +1107,12 @@
   "bp": {
    "n": 1246,
    "months": 47,
-   "avgExcess": 1.79,
+   "avgExcess": 1.76,
    "median": -0.06,
    "winRate": 50,
-   "t": 4.11,
-   "firstHalf": 1.19,
-   "secondHalf": 2.13,
+   "t": 3.83,
+   "firstHalf": 0.99,
+   "secondHalf": 2.19,
    "verdict": "edge"
   },
   "roe": {
@@ -1162,23 +1162,23 @@
   "ocfy": {
    "n": 882,
    "months": 47,
-   "avgExcess": 1.34,
+   "avgExcess": 1.31,
    "median": 0.1,
    "winRate": 50,
-   "t": 2.92,
+   "t": 2.95,
    "firstHalf": 2.53,
-   "secondHalf": 0.67,
+   "secondHalf": 0.62,
    "verdict": "edge"
   },
   "fcfy": {
    "n": 882,
    "months": 47,
-   "avgExcess": 1.9,
-   "median": 0.21,
-   "winRate": 51,
-   "t": 4.4,
-   "firstHalf": 3.94,
-   "secondHalf": 0.75,
+   "avgExcess": 1.69,
+   "median": 0.05,
+   "winRate": 50,
+   "t": 3.94,
+   "firstHalf": 3.81,
+   "secondHalf": 0.5,
    "verdict": "edge"
   },
   "margin": {
@@ -1236,19 +1236,19 @@
    "1-5": {
     "all": {
      "n": 650,
-     "win": 22.6,
-     "loss": 4.2,
-     "avg": 11.9,
-     "median": 7.6,
+     "win": 22.3,
+     "loss": 3.8,
+     "avg": 11.8,
+     "median": 7.5,
      "p10": -10,
      "p90": 41
     },
     "first": {
      "n": 325,
-     "win": 22.2,
-     "loss": 5.5,
-     "avg": 10.8,
-     "median": 9.0,
+     "win": 21.5,
+     "loss": 4.9,
+     "avg": 10.6,
+     "median": 8.3,
      "p10": -11,
      "p90": 33
     },
@@ -1256,7 +1256,7 @@
      "n": 325,
      "win": 23.1,
      "loss": 2.8,
-     "avg": 13.0,
+     "avg": 13.1,
      "median": 6.0,
      "p10": -9,
      "p90": 50
@@ -1265,21 +1265,21 @@
    "6-10": {
     "all": {
      "n": 650,
-     "win": 10.0,
-     "loss": 10.9,
+     "win": 10.3,
+     "loss": 11.2,
      "avg": 3.3,
      "median": -0.2,
      "p10": -16,
-     "p90": 25
+     "p90": 26
     },
     "first": {
      "n": 325,
-     "win": 7.4,
-     "loss": 10.8,
+     "win": 8.0,
+     "loss": 11.4,
      "avg": 3.7,
-     "median": 1.7,
+     "median": 1.6,
      "p10": -15,
-     "p90": 22
+     "p90": 23
     },
     "second": {
      "n": 325,
@@ -1306,7 +1306,7 @@
      "win": 8.5,
      "loss": 13.4,
      "avg": 1.3,
-     "median": -1.5,
+     "median": -1.4,
      "p10": -17,
      "p90": 22
     },
@@ -1315,7 +1315,7 @@
      "win": 7.8,
      "loss": 19.8,
      "avg": -1.6,
-     "median": -4.8,
+     "median": -4.7,
      "p10": -21,
      "p90": 19
     }
@@ -1323,17 +1323,17 @@
    "21-40": {
     "all": {
      "n": 2600,
-     "win": 6.9,
+     "win": 6.8,
      "loss": 20.3,
      "avg": -2.3,
-     "median": -5.0,
+     "median": -5.1,
      "p10": -22,
      "p90": 19
     },
     "first": {
      "n": 1300,
-     "win": 7.5,
-     "loss": 17.6,
+     "win": 7.4,
+     "loss": 17.7,
      "avg": -1.8,
      "median": -5.0,
      "p10": -20,
@@ -1353,7 +1353,7 @@
     "all": {
      "n": 8052,
      "win": 7.4,
-     "loss": 35.5,
+     "loss": 35.4,
      "avg": -6.6,
      "median": -8.9,
      "p10": -32,
@@ -1551,17 +1551,17 @@
   },
   "top20": {
    "volatile": {
-    "n": 405,
-    "win": 8.1,
+    "n": 406,
+    "win": 8.4,
     "loss": 18.5,
-    "avg": -0.4,
-    "median": -2.4,
+    "avg": -0.3,
+    "median": -2.3,
     "p10": -20,
     "p90": 20
    },
    "notVolatile": {
-    "n": 2195,
-    "win": 13.0,
+    "n": 2194,
+    "win": 12.9,
     "loss": 10.9,
     "avg": 4.5,
     "median": -0.1,
@@ -1569,35 +1569,35 @@
     "p90": 29
    },
    "flagged": {
-    "n": 784,
-    "win": 8.4,
+    "n": 781,
+    "win": 8.6,
     "loss": 15.7,
-    "avg": -0.1,
+    "avg": -0.0,
     "median": -2.5,
     "p10": -18,
     "p90": 22
    },
    "clean": {
-    "n": 1816,
-    "win": 13.9,
+    "n": 1819,
+    "win": 13.8,
     "loss": 10.5,
-    "avg": 5.4,
+    "avg": 5.3,
     "median": 0.3,
     "p10": -15,
     "p90": 31
    },
    "flaggedSecond": {
-    "n": 319,
+    "n": 317,
     "win": 8.8,
-    "loss": 19.4,
+    "loss": 19.6,
     "avg": -2.0,
     "median": -4.8,
     "p10": -21,
     "p90": 19
    },
    "cleanSecond": {
-    "n": 981,
-    "win": 14.2,
+    "n": 983,
+    "win": 14.1,
     "loss": 11.4,
     "avg": 4.9,
     "median": -1.1,
@@ -1607,7 +1607,7 @@
   },
   "rest": {
    "flagged": {
-    "n": 6846,
+    "n": 6849,
     "win": 8.9,
     "loss": 37.5,
     "avg": -6.2,
@@ -1616,7 +1616,7 @@
     "p90": 22
    },
    "clean": {
-    "n": 3806,
+    "n": 3803,
     "win": 4.4,
     "loss": 21.5,
     "avg": -4.4,
